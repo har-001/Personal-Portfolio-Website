@@ -27,6 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initCaseStudyModal();
   renderCertificates();
   initCertificateModal();
+  initInteractive3DCardTilt();
   initContactForm();
 });
 
@@ -187,50 +188,108 @@ function initThemeToggle() {
 }
 
 /* ----------------------------------------------------------------
-   5. SUBTLE STUDIO DEPTH PARTICLE UNIVERSE (Theme-Aware & Throttled)
+   5. ARCHITECTURAL 3D DEPTH STAGE & SCROLL CAMERA (Theme-Aware & Throttled)
    ---------------------------------------------------------------- */
 function initFullPageSpace3D() {
   const canvas = document.getElementById('webglCanvas');
   if (!canvas || typeof THREE === 'undefined' || isReducedMotionPreferred()) return;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 1000);
-  camera.position.z = 110;
+  const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.set(0, 6, 108);
 
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'low-power' });
+    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.setSize(window.innerWidth, window.innerHeight);
   } catch (e) {
     return;
   }
 
-  const starCount = window.innerWidth < 768 ? 260 : 520;
+  const isLightInit = isLightThemeActive();
+
+  // Subtle 3D Architectural Perspective Horizon Grid
+  const gridFloor = new THREE.GridHelper(340, 32, isLightInit ? 0x0284c7 : 0x38bdf8, isLightInit ? 0x94a3b8 : 0x1e3a5f);
+  gridFloor.position.set(0, -32, -25);
+  gridFloor.material.transparent = true;
+  gridFloor.material.opacity = isLightInit ? 0.12 : 0.16;
+  scene.add(gridFloor);
+
+  // Asymmetric 3D Wireframe Geometric Landmarks for Spatial Depth
+  const polyMat = new THREE.MeshBasicMaterial({
+    color: isLightInit ? 0x0284c7 : 0x38bdf8,
+    wireframe: true,
+    transparent: true,
+    opacity: isLightInit ? 0.12 : 0.18
+  });
+  const polyNode = new THREE.Mesh(new THREE.IcosahedronGeometry(18, 1), polyMat);
+  polyNode.position.set(46, 14, -44);
+  scene.add(polyNode);
+
+  const torusMat = new THREE.MeshBasicMaterial({
+    color: isLightInit ? 0x64748b : 0x7dd3fc,
+    wireframe: true,
+    transparent: true,
+    opacity: isLightInit ? 0.10 : 0.13
+  });
+  const torusNode = new THREE.Mesh(new THREE.TorusKnotGeometry(13, 2.8, 64, 10), torusMat);
+  torusNode.position.set(-50, -10, -56);
+  scene.add(torusNode);
+
+  const horizonRingMat = new THREE.MeshBasicMaterial({
+    color: isLightInit ? 0x0284c7 : 0x38bdf8,
+    transparent: true,
+    opacity: isLightInit ? 0.11 : 0.14
+  });
+  const horizonRing = new THREE.Mesh(new THREE.TorusGeometry(36, 0.22, 12, 96), horizonRingMat);
+  horizonRing.position.set(0, -4, -38);
+  horizonRing.rotation.x = Math.PI / 2.25;
+  scene.add(horizonRing);
+
+  // Calibrated 3D Particle Field
+  const starCount = window.innerWidth < 768 ? 280 : 540;
   const starGeo = new THREE.BufferGeometry();
   const positions = new Float32Array(starCount * 3);
   for (let i = 0; i < starCount * 3; i += 3) {
     positions[i] = (Math.random() - 0.5) * 380;
-    positions[i + 1] = (Math.random() - 0.5) * 380;
-    positions[i + 2] = (Math.random() - 0.5) * 240;
+    positions[i + 1] = (Math.random() - 0.5) * 320;
+    positions[i + 2] = (Math.random() - 0.5) * 260;
   }
   starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
 
   const starMat = new THREE.PointsMaterial({
-    color: isLightThemeActive() ? 0x64748b : 0x7dd3fc,
-    size: 1.15,
+    color: isLightInit ? 0x64748b : 0x7dd3fc,
+    size: 1.25,
     transparent: true,
-    opacity: isLightThemeActive() ? 0.28 : 0.36
+    opacity: isLightInit ? 0.26 : 0.38
   });
 
   const starField = new THREE.Points(starGeo, starMat);
   scene.add(starField);
 
-  window.addEventListener('portfolio-theme-change', (e) => {
-    const isLight = Boolean(e.detail && e.detail.isLight);
+  function syncSpaceTheme(isLight) {
     starMat.color.setHex(isLight ? 0x64748b : 0x7dd3fc);
-    starMat.opacity = isLight ? 0.25 : 0.36;
+    starMat.opacity = isLight ? 0.25 : 0.38;
+    polyMat.color.setHex(isLight ? 0x0284c7 : 0x38bdf8);
+    polyMat.opacity = isLight ? 0.12 : 0.18;
+    torusMat.color.setHex(isLight ? 0x64748b : 0x7dd3fc);
+    torusMat.opacity = isLight ? 0.10 : 0.13;
+    horizonRingMat.color.setHex(isLight ? 0x0284c7 : 0x38bdf8);
+    horizonRingMat.opacity = isLight ? 0.11 : 0.14;
+    gridFloor.material.opacity = isLight ? 0.12 : 0.16;
+  }
+
+  window.addEventListener('portfolio-theme-change', (e) => {
+    syncSpaceTheme(Boolean(e.detail && e.detail.isLight));
   });
+
+  let ptrX = 0;
+  let ptrY = 0;
+  window.addEventListener('pointermove', (e) => {
+    ptrX = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
+    ptrY = (e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
+  }, { passive: true });
 
   let rafId = null;
   const clock = new THREE.Clock();
@@ -242,8 +301,27 @@ function initFullPageSpace3D() {
     }
     rafId = requestAnimationFrame(render);
     const t = clock.getElapsedTime();
-    starField.rotation.y = t * 0.008;
-    starField.rotation.x = t * 0.004;
+    const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+    const scrollProgress = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+
+    // Smooth Scroll-Driven & Pointer-Parallax 3D Camera Motion
+    const targetCamX = ptrX * 4.5;
+    const targetCamY = 6 - scrollProgress * 14 - ptrY * 3.0;
+    const targetCamZ = 108 - scrollProgress * 32;
+    camera.position.x += (targetCamX - camera.position.x) * 0.05;
+    camera.position.y += (targetCamY - camera.position.y) * 0.05;
+    camera.position.z += (targetCamZ - camera.position.z) * 0.05;
+    camera.lookAt(0, -scrollProgress * 6, -32);
+
+    polyNode.rotation.x = t * 0.14 + scrollProgress * 1.6;
+    polyNode.rotation.y = t * 0.22;
+    torusNode.rotation.x = t * 0.11 - scrollProgress * 1.4;
+    torusNode.rotation.y = -t * 0.17;
+    horizonRing.rotation.z = t * 0.08 + scrollProgress * 2.2;
+    gridFloor.position.z = -25 + ((scrollProgress * 32) % 10.6);
+
+    starField.rotation.y = t * 0.012 + ptrX * 0.04;
+    starField.rotation.x = t * 0.005 + scrollProgress * 0.25;
     renderer.render(scene, camera);
   }
   render();
@@ -352,7 +430,7 @@ function initPhysical3DIDCard() {
   const cardW = 1.62;
   const cardH = 2.40;
   const cardR = 0.11;
-  const cardDepth = 0.048;
+  const cardDepth = 0.088;
 
   const shape = new THREE.Shape();
   shape.moveTo(-cardW / 2 + cardR, cardH / 2);
@@ -370,15 +448,15 @@ function initPhysical3DIDCard() {
     bevelEnabled: true,
     bevelSegments: 4,
     steps: 1,
-    bevelSize: 0.014,
-    bevelThickness: 0.014,
+    bevelSize: 0.022,
+    bevelThickness: 0.022,
     curveSegments: 20
   });
   chassisGeo.center();
 
   const chassisMat = new THREE.MeshStandardMaterial({
     color: 0x162944,
-    metalness: 0.86,
+    metalness: 0.88,
     roughness: 0.24
   });
   const chassisMesh = new THREE.Mesh(chassisGeo, chassisMat);
@@ -386,9 +464,43 @@ function initPhysical3DIDCard() {
 
   // Top metallic lanyard slot detail
   const claspMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.92, roughness: 0.18 });
-  const claspRing = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.06, 0.078), claspMat);
-  claspRing.position.set(0, cardH / 2 + 0.01, 0);
+  const claspRing = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.075, 0.13), claspMat);
+  claspRing.position.set(0, cardH / 2 + 0.015, 0);
   cardPivot.add(claspRing);
+
+  // Architectural 3D Gyroscopic Orbital Rings Around Card (True Z-Depth)
+  const gyroGroup = new THREE.Group();
+  scene.add(gyroGroup);
+
+  const gyroMat1 = new THREE.MeshStandardMaterial({
+    color: 0x38bdf8,
+    metalness: 0.75,
+    roughness: 0.28,
+    transparent: true,
+    opacity: 0.42
+  });
+  const gyroRing1 = new THREE.Mesh(new THREE.TorusGeometry(1.48, 0.009, 12, 84), gyroMat1);
+  gyroRing1.rotation.set(1.18, 0.34, 0);
+  gyroGroup.add(gyroRing1);
+
+  const gyroMat2 = new THREE.MeshStandardMaterial({
+    color: 0x94a3b8,
+    metalness: 0.8,
+    roughness: 0.25,
+    transparent: true,
+    opacity: 0.32
+  });
+  const gyroRing2 = new THREE.Mesh(new THREE.TorusGeometry(1.70, 0.007, 10, 84), gyroMat2);
+  gyroRing2.rotation.set(0.95, -0.46, 0);
+  gyroGroup.add(gyroRing2);
+
+  const satNodeGeo = new THREE.OctahedronGeometry(0.055, 0);
+  const satNode1 = new THREE.Mesh(satNodeGeo, gyroMat1);
+  satNode1.position.set(1.70, 0, 0);
+  gyroRing2.add(satNode1);
+  const satNode2 = new THREE.Mesh(satNodeGeo, gyroMat1);
+  satNode2.position.set(-1.70, 0, 0);
+  gyroRing2.add(satNode2);
 
   // High-Definition Printed Front & Back Canvas Plates
   const frontCanvas = document.createElement('canvas');
@@ -412,7 +524,7 @@ function initPhysical3DIDCard() {
     metalness: 0.02
   });
   const frontMesh = new THREE.Mesh(faceGeo, frontFaceMat);
-  frontMesh.position.z = cardDepth / 2 + 0.016;
+  frontMesh.position.z = cardDepth / 2 + 0.024;
   cardPivot.add(frontMesh);
 
   const backFaceMat = new THREE.MeshStandardMaterial({
@@ -421,7 +533,7 @@ function initPhysical3DIDCard() {
     metalness: 0.02
   });
   const backMesh = new THREE.Mesh(faceGeo, backFaceMat);
-  backMesh.position.z = -(cardDepth / 2 + 0.016);
+  backMesh.position.z = -(cardDepth / 2 + 0.024);
   backMesh.rotation.y = Math.PI;
   cardPivot.add(backMesh);
 
@@ -682,6 +794,10 @@ function initPhysical3DIDCard() {
     rimLight.intensity = isLight ? 0.32 : 1.15;
     chassisMat.color.setHex(isLight ? 0xcfdbe9 : 0x162944);
     chassisMat.roughness = isLight ? 0.42 : 0.26;
+    gyroMat1.color.setHex(isLight ? 0x0284c7 : 0x38bdf8);
+    gyroMat1.opacity = isLight ? 0.35 : 0.42;
+    gyroMat2.color.setHex(isLight ? 0x64748b : 0x94a3b8);
+    gyroMat2.opacity = isLight ? 0.26 : 0.32;
     shadowMesh.material.opacity = isLight ? 0.24 : 0.58;
     drawCardFaces(loadedAvatar);
   }
@@ -707,8 +823,11 @@ function initPhysical3DIDCard() {
   let prevPtrX = 0;
   let prevPtrY = 0;
 
-  let rotX = 0;
-  let rotY = 0;
+  const BASE_REST_X = 0.07;
+  const BASE_REST_Y = -0.26;
+
+  let rotX = BASE_REST_X;
+  let rotY = BASE_REST_Y;
   let velX = 0;
   let velY = 0;
   let hoverTargetX = 0;
@@ -732,8 +851,8 @@ function initPhysical3DIDCard() {
 
   function resetOrientation() {
     isFlipped = false;
-    rotX = 0;
-    rotY = 0;
+    rotX = BASE_REST_X;
+    rotY = BASE_REST_Y;
     velX = 0;
     velY = 0;
     hoverTargetX = 0;
@@ -858,6 +977,7 @@ function initPhysical3DIDCard() {
   }
 
   let rafId = null;
+  const cardClock = new THREE.Clock();
 
   function animate() {
     if (!isVisible || document.hidden) {
@@ -865,14 +985,18 @@ function initPhysical3DIDCard() {
       return;
     }
     rafId = requestAnimationFrame(animate);
+    const t = cardClock.getElapsedTime();
+    const reduced = isReducedMotionPreferred();
 
-    const restY = (isFlipped ? Math.PI : 0) + hoverTargetY + tiltOffsetY;
-    const restX = hoverTargetX + tiltOffsetX;
+    const idleY = reduced ? 0 : Math.sin(t * 0.72) * 0.13;
+    const idleX = reduced ? 0 : Math.cos(t * 0.55) * 0.03;
+    const restY = (isFlipped ? Math.PI : BASE_REST_Y) + hoverTargetY + tiltOffsetY + idleY;
+    const restX = BASE_REST_X + hoverTargetX + tiltOffsetX + idleX;
 
     if (!isDragging) {
-      if (isReducedMotionPreferred()) {
-        rotX = restX;
-        rotY = restY;
+      if (reduced) {
+        rotX = isFlipped ? 0 : BASE_REST_X;
+        rotY = isFlipped ? Math.PI : BASE_REST_Y;
         velX = 0;
         velY = 0;
       } else {
@@ -887,7 +1011,13 @@ function initPhysical3DIDCard() {
 
     cardPivot.rotation.y = rotY;
     cardPivot.rotation.x = rotX;
-    cardPivot.position.y = Math.abs(Math.sin(rotY)) * 0.025;
+    cardPivot.position.y = (reduced ? 0 : Math.sin(t * 1.4) * 0.03) + Math.abs(Math.sin(rotY)) * 0.02;
+
+    if (!reduced) {
+      gyroRing1.rotation.z = t * 0.24;
+      gyroRing2.rotation.z = -t * 0.18;
+      gyroGroup.rotation.y = rotY * 0.18;
+    }
 
     shadowMesh.scale.x = 0.85 + Math.abs(Math.cos(rotY)) * 0.2;
     renderer.render(scene, camera);
@@ -1971,6 +2101,45 @@ function initContactForm() {
       );
     } finally {
       if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+}
+
+/* ----------------------------------------------------------------
+   13. SPATIAL 3D BENTO CARD PERSPECTIVE TILT (Fine Pointer Desktop)
+   ---------------------------------------------------------------- */
+function initInteractive3DCardTilt() {
+  if (isReducedMotionPreferred()) return;
+  if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+  let activeCard = null;
+
+  document.addEventListener('pointermove', (e) => {
+    const card = e.target && e.target.closest ? e.target.closest('.studio-card') : null;
+    if (activeCard && activeCard !== card) {
+      activeCard.style.setProperty('--rx', '0deg');
+      activeCard.style.setProperty('--ry', '0deg');
+      activeCard = null;
+    }
+    if (!card) return;
+    activeCard = card;
+    const rect = card.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const nx = (e.clientX - rect.left) / rect.width;
+    const ny = (e.clientY - rect.top) / rect.height;
+    const rx = (0.5 - ny) * 6;
+    const ry = (nx - 0.5) * 6;
+    card.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
+    card.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
+    card.style.setProperty('--mx', `${(nx * 100).toFixed(1)}%`);
+    card.style.setProperty('--my', `${(ny * 100).toFixed(1)}%`);
+  }, { passive: true });
+
+  document.addEventListener('pointerleave', () => {
+    if (activeCard) {
+      activeCard.style.setProperty('--rx', '0deg');
+      activeCard.style.setProperty('--ry', '0deg');
+      activeCard = null;
     }
   });
 }
