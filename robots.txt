@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://personal-portfolio-website-26gf.vercel.app/sitemap.xml

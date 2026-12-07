@@ -1,102 +1,119 @@
 /**
  * HARSHIT MISHRA — AUTONOMOUS AI HUB ENGINE
- * 3D Roaming Mascot • n8n Direct Operable Pipelines • NIVA AI Direct Launch Button
+ * Independent n8n Job Search Pipeline (Real Public Feeds + Score + Apply)
+ * Independent n8n Freelance Radar (Contract Scan + Pitch + Bid Tracking)
+ * NIVA Assistant Direct Entry ("Coming Soon — Building in Progress" until live URL provided)
  */
 
-/* ================================================================
-   NIVA AI DIRECT LIVE LINK ATTACHMENT
-   When Harshit provides the direct live link, attach it here or via setNivaLiveUrl(url).
-   ================================================================ */
-let NIVA_DIRECT_LIVE_URL = ''; // e.g. 'https://niva-ai.yourdomain.com'
-
-// Helper for live link attachment
-window.setNivaLiveUrl = function(url) {
-  if (url) {
-    localStorage.setItem('niva_direct_url', url.trim());
-    NIVA_DIRECT_LIVE_URL = url.trim();
-    console.log('NIVA AI Direct Live Link updated:', url);
-  }
-};
+// Attach deployed NIVA live URL here once hosting is complete
+const NIVA_DIRECT_LIVE_URL = '';
 
 document.addEventListener('DOMContentLoaded', () => {
+  initHubThemeSync();
   initHubSpaceCanvas();
-  initRoamingMascot3D();
-  initWorkstationLaunchers();
-  initJobSearchAgent();
-  initFreelanceGigFinder();
+  initSentinelPatrol3D();
+  initHubControllers();
 });
 
+function isHubLightTheme() {
+  return document.documentElement.getAttribute('data-theme') === 'light' || document.body.classList.contains('light-theme');
+}
+
 /* ----------------------------------------------------------------
-   1. FULL-PAGE BACKGROUND SPACE CANVAS
+   1. THEME SYNC WITH MAIN PORTFOLIO
+   ---------------------------------------------------------------- */
+function initHubThemeSync() {
+  const btn = document.getElementById('hubThemeToggle');
+  const sun = document.getElementById('hubIconSun');
+  const moon = document.getElementById('hubIconMoon');
+
+  function apply(theme, persist = false) {
+    const isLight = theme === 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    document.body.classList.toggle('light-theme', isLight);
+    if (sun && moon) {
+      sun.style.display = isLight ? 'none' : 'block';
+      moon.style.display = isLight ? 'block' : 'none';
+    }
+    if (persist) {
+      try { localStorage.setItem('harshit_portfolio_theme', theme); } catch (e) {}
+    }
+    window.dispatchEvent(new CustomEvent('portfolio-theme-change', { detail: { theme, isLight } }));
+  }
+
+  apply(document.documentElement.getAttribute('data-theme') || 'dark', false);
+  if (btn) {
+    btn.addEventListener('click', () => apply(isHubLightTheme() ? 'dark' : 'light', true));
+  }
+}
+
+/* ----------------------------------------------------------------
+   2. SUBTLE HUB BACKGROUND & SENTINEL-01 PATROL STAGE
    ---------------------------------------------------------------- */
 function initHubSpaceCanvas() {
   const canvas = document.getElementById('webglCanvas');
   if (!canvas || typeof THREE === 'undefined') return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-  camera.position.z = 80;
+  camera.position.z = 90;
 
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'low-power' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(window.innerWidth, window.innerHeight);
   } catch (e) {
-    console.warn('WebGL init failed for hub background:', e);
     return;
   }
 
-  // Starfield
-  const starGeo = new THREE.BufferGeometry();
-  const starCount = 850;
-  const starPositions = new Float32Array(starCount * 3);
-  for (let i = 0; i < starCount * 3; i += 3) {
-    starPositions[i] = (Math.random() - 0.5) * 360;
-    starPositions[i + 1] = (Math.random() - 0.5) * 360;
-    starPositions[i + 2] = (Math.random() - 0.5) * 220;
+  const count = 320;
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(count * 3);
+  for (let i = 0; i < count * 3; i += 3) {
+    pos[i] = (Math.random() - 0.5) * 320;
+    pos[i + 1] = (Math.random() - 0.5) * 320;
+    pos[i + 2] = (Math.random() - 0.5) * 200;
   }
-  starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
-  const starMat = new THREE.PointsMaterial({
-    color: 0x38bdf8,
-    size: 1.25,
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({
+    color: isHubLightTheme() ? 0x64748b : 0x7dd3fc,
+    size: 1.1,
     transparent: true,
-    opacity: 0.65
+    opacity: isHubLightTheme() ? 0.25 : 0.35
   });
-  const stars = new THREE.Points(starGeo, starMat);
+  const stars = new THREE.Points(geo, mat);
   scene.add(stars);
 
-  function animate() {
-    requestAnimationFrame(animate);
-    stars.rotation.y += 0.0004;
-    stars.rotation.x += 0.0002;
+  window.addEventListener('portfolio-theme-change', (e) => {
+    const isLight = Boolean(e.detail && e.detail.isLight);
+    mat.color.setHex(isLight ? 0x64748b : 0x7dd3fc);
+    mat.opacity = isLight ? 0.22 : 0.35;
+  });
+
+  function render() {
+    if (document.hidden) return;
+    requestAnimationFrame(render);
+    stars.rotation.y += 0.00025;
     renderer.render(scene, camera);
   }
-  animate();
-
-  window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
+  render();
 }
 
-/* ----------------------------------------------------------------
-   2. 3D ROAMING MASCOT (SENTINEL-01 ON CYBER RUNWAY)
-   ---------------------------------------------------------------- */
-function initRoamingMascot3D() {
+function initSentinelPatrol3D() {
   const container = document.getElementById('roamingBotContainer');
   const canvas = document.getElementById('roamingBotCanvas');
   const bubbleText = document.getElementById('roamingBubbleText');
   if (!container || !canvas || typeof THREE === 'undefined') return;
 
-  let width = container.clientWidth || 800;
-  let height = container.clientHeight || 240;
+  let width = container.clientWidth || 760;
+  let height = container.clientHeight || 220;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
-  camera.position.set(0, 1.8, 6.2);
-  camera.lookAt(0, 0.3, 0);
+  const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
+  camera.position.set(0, 1.5, 5.8);
+  camera.lookAt(0, 0.2, 0);
 
   let renderer;
   try {
@@ -104,205 +121,83 @@ function initRoamingMascot3D() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
   } catch (e) {
-    console.warn('Roaming mascot WebGL failed:', e);
     return;
   }
 
-  // Lighting
-  const ambient = new THREE.AmbientLight(0xffffff, 1.4);
+  const ambient = new THREE.AmbientLight(0xffffff, 1.6);
   scene.add(ambient);
 
-  const keyLight = new THREE.DirectionalLight(0x00d4ff, 2.0);
+  const keyLight = new THREE.DirectionalLight(0x38bdf8, 1.8);
   keyLight.position.set(4, 5, 4);
   scene.add(keyLight);
 
-  const fillLight = new THREE.DirectionalLight(0xa855f7, 1.5);
-  fillLight.position.set(-4, 3, -2);
-  scene.add(fillLight);
+  const deckMat = new THREE.MeshStandardMaterial({ color: 0x12243a, metalness: 0.85, roughness: 0.28 });
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.18, 1.8), deckMat);
+  deck.position.set(0, -0.58, 0);
+  scene.add(deck);
 
-  // Floating Cyber Runway Platform
-  const platformGroup = new THREE.Group();
-  platformGroup.position.set(0, -0.6, 0);
-  scene.add(platformGroup);
+  const bot = new THREE.Group();
+  const body = new THREE.Mesh(
+    new THREE.BoxGeometry(0.62, 0.44, 0.48),
+    new THREE.MeshStandardMaterial({ color: 0x1e3a5f, metalness: 0.78, roughness: 0.24 })
+  );
+  body.position.y = 0.26;
+  bot.add(body);
 
-  const deckMat = new THREE.MeshStandardMaterial({
-    color: 0x090d1a,
-    metalness: 0.9,
-    roughness: 0.2
+  const head = new THREE.Mesh(
+    new THREE.BoxGeometry(0.5, 0.36, 0.42),
+    new THREE.MeshStandardMaterial({ color: 0x0d1b2a, metalness: 0.7, roughness: 0.3 })
+  );
+  head.position.y = 0.72;
+  bot.add(head);
+
+  const visor = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.36, 0.12),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+  );
+  visor.position.set(0, 0.72, 0.22);
+  bot.add(visor);
+  scene.add(bot);
+
+  window.addEventListener('portfolio-theme-change', (e) => {
+    const isLight = Boolean(e.detail && e.detail.isLight);
+    ambient.intensity = isLight ? 2.2 : 1.6;
+    deckMat.color.setHex(isLight ? 0xcbd5e1 : 0x12243a);
   });
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.25, 2.2), deckMat);
-  platformGroup.add(deck);
 
-  // Glowing Edge Rails
-  const railMat = new THREE.MeshBasicMaterial({ color: 0x00d4ff });
-  const railFront = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.05, 0.05), railMat);
-  railFront.position.set(0, 0.13, 1.1);
-  platformGroup.add(railFront);
+  let posX = -2.2;
+  let dir = 1;
+  let hop = 0;
 
-  const railBack = railFront.clone();
-  railBack.position.z = -1.1;
-  platformGroup.add(railBack);
-
-  // Platform Grid Markings
-  const gridMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
-  for (let x = -3.5; x <= 3.5; x += 1.0) {
-    const mark = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.01, 1.8), gridMat);
-    mark.position.set(x, 0.13, 0);
-    platformGroup.add(mark);
-  }
-
-  // THE ROAMING SENTINEL BOT
-  const botMaster = new THREE.Group();
-  botMaster.position.set(-2.8, -0.47, 0);
-  scene.add(botMaster);
-
-  // Chassis / Body
-  const chassisMat = new THREE.MeshStandardMaterial({
-    color: 0x151b2d,
-    metalness: 0.85,
-    roughness: 0.2
-  });
-  const chassis = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 0.6, 16), chassisMat);
-  chassis.position.y = 0.4;
-  botMaster.add(chassis);
-
-  // Cyan Neon Core Belt
-  const beltMat = new THREE.MeshBasicMaterial({ color: 0x00d4ff });
-  const belt = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.03, 8, 24), beltMat);
-  belt.rotation.x = Math.PI / 2;
-  belt.position.y = 0.4;
-  botMaster.add(belt);
-
-  // Head Unit
-  const headGroup = new THREE.Group();
-  headGroup.position.set(0, 0.8, 0);
-  botMaster.add(headGroup);
-
-  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 20), chassisMat);
-  headGroup.add(headMesh);
-
-  // Glowing Eye Sensor Lens
-  const eyeLens = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.15, 16), beltMat);
-  eyeLens.rotation.x = Math.PI / 2;
-  eyeLens.position.set(0, 0.02, 0.28);
-  headGroup.add(eyeLens);
-
-  // Antenna / Radar Dish
-  const dishMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.9 });
-  const antennaStem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.35, 8), dishMat);
-  antennaStem.position.set(0, 0.45, 0);
-  headGroup.add(antennaStem);
-
-  const dish = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 12, 0, Math.PI * 2, 0, Math.PI * 0.45), dishMat);
-  dish.rotation.x = -Math.PI / 2;
-  dish.position.set(0, 0.62, 0);
-  headGroup.add(dish);
-
-  // Dual Treads / Mechanical Pods
-  const podMat = new THREE.MeshStandardMaterial({ color: 0x0a0f1d, roughness: 0.6 });
-  const podGeo = new THREE.BoxGeometry(0.22, 0.2, 0.8);
-  const leftPod = new THREE.Mesh(podGeo, podMat);
-  leftPod.position.set(-0.38, 0.1, 0);
-  botMaster.add(leftPod);
-
-  const rightPod = leftPod.clone();
-  rightPod.position.x = 0.38;
-  botMaster.add(rightPod);
-
-  // Sweeping Laser Floor Projector
-  const laserMat = new THREE.MeshBasicMaterial({
-    color: 0x00d4ff,
-    transparent: true,
-    opacity: 0.35,
-    side: THREE.DoubleSide
-  });
-  const laserGeo = new THREE.PlaneGeometry(0.6, 0.8);
-  const laserMesh = new THREE.Mesh(laserGeo, laserMat);
-  laserMesh.rotation.x = Math.PI / 2;
-  laserMesh.position.set(0, 0.02, 0.6);
-  botMaster.add(laserMesh);
-
-  // Patrol State & Physics
-  let botX = -2.8;
-  let botSpeed = 0.022;
-  let botDirection = 1;
-  let targetRotationY = Math.PI / 2;
-  let currentRotationY = Math.PI / 2;
-  let isPausing = false;
-  let pauseTimer = 0;
-  let hopOffset = 0;
-
-  // Real Status Bubble Messages
-  const statusPhrases = [
-    'Sentinel-01 patrolling • 3 autonomous workstations live',
-    'NIVA Assistant architecture ready for deployment',
-    'n8n Remote Job Search Agent pipeline verified',
-    'n8n Freelance Gig Radar pipeline verified',
-    'Ready for live endpoint routing • Click any workstation to launch'
-  ];
-  let phraseIdx = 0;
-
-  setInterval(() => {
-    if (bubbleText) {
-      phraseIdx = (phraseIdx + 1) % statusPhrases.length;
-      bubbleText.textContent = statusPhrases[phraseIdx];
-    }
-  }, 4500);
-
-  // Click interaction: Hop and radar ping
   container.addEventListener('click', () => {
-    hopOffset = 0.6;
-    if (bubbleText) {
-      bubbleText.textContent = 'Radar sweep ping acknowledged! All systems nominal ⚡';
-    }
+    hop = 0.28;
+    if (bubbleText) bubbleText.textContent = 'Sentinel pinged: n8n Agents ready';
   });
 
   const clock = new THREE.Clock();
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function animateMascot() {
-    requestAnimationFrame(animateMascot);
-    const time = clock.getElapsedTime();
-
-    if (!isPausing) {
-      botX += botSpeed * botDirection;
-
-      if (botDirection > 0 && botX >= 2.8) {
-        botDirection = -1;
-        targetRotationY = -Math.PI / 2;
-        isPausing = true;
-        pauseTimer = time;
-      } else if (botDirection < 0 && botX <= -2.8) {
-        botDirection = 1;
-        targetRotationY = Math.PI / 2;
-        isPausing = true;
-        pauseTimer = time;
-      }
+  function animate() {
+    if (document.hidden) return;
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+    if (!reduced) {
+      posX += 0.016 * dir;
+      if (posX > 2.4 || posX < -2.4) dir *= -1;
+      hop *= 0.9;
+      bot.position.x = posX;
+      bot.position.y = -0.45 + Math.sin(t * 4) * 0.02 + hop;
+      bot.rotation.y = dir > 0 ? 0.35 : -0.35;
     } else {
-      if (time - pauseTimer > 0.8) {
-        isPausing = false;
-      }
+      bot.position.set(0, -0.45, 0);
     }
-
-    currentRotationY += (targetRotationY - currentRotationY) * 0.12;
-    botMaster.rotation.y = currentRotationY;
-
-    const bob = Math.sin(time * 8) * 0.025;
-    if (hopOffset > 0) hopOffset *= 0.88;
-
-    botMaster.position.x = botX;
-    botMaster.position.y = -0.47 + bob + hopOffset;
-
-    dish.rotation.y += 0.04;
-    headGroup.rotation.y = Math.sin(time * 2.5) * 0.25;
-    laserMesh.material.opacity = 0.25 + Math.sin(time * 6) * 0.15;
-
     renderer.render(scene, camera);
   }
-  animateMascot();
+  animate();
 
   window.addEventListener('resize', () => {
-    width = container.clientWidth || 800;
-    height = container.clientHeight || 240;
+    width = container.clientWidth || 760;
+    height = container.clientHeight || 220;
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     renderer.setSize(width, height);
@@ -310,90 +205,77 @@ function initRoamingMascot3D() {
 }
 
 /* ----------------------------------------------------------------
-   3. WORKSTATION LAUNCH CONTROLLER (DIRECT OPEN FOR N8N, DIRECT BUTTON FOR AI)
+   3. WORKSTATION CONTROLLERS (Independent n8n Runners & NIVA Coming Soon)
    ---------------------------------------------------------------- */
-function initWorkstationLaunchers() {
+function initHubControllers() {
   const launchNivaBtn = document.getElementById('launchNivaBtn');
-  const launchJobAgentBtn = document.getElementById('launchJobAgentBtn');
+  const launchJobBtn = document.getElementById('launchJobAgentBtn');
   const launchFreelanceBtn = document.getElementById('launchFreelanceBtn');
 
+  const nivaModal = document.getElementById('nivaStatusModal');
   const jobModal = document.getElementById('jobAgentModal');
   const freelanceModal = document.getElementById('freelanceModal');
 
+  const closeNivaBtn = document.getElementById('closeNivaModalBtn');
+  const dismissNivaBtn = document.getElementById('dismissNivaBtn');
   const closeJobBtn = document.getElementById('closeJobAgentBtn');
   const closeFreelanceBtn = document.getElementById('closeFreelanceBtn');
 
-  const toast = document.getElementById('nivaToast');
-  const toastMsg = document.getElementById('nivaToastMsg');
-  let toastTimer = null;
+  const jobAgent = createIndependentJobAgent();
+  const freelanceRadar = createIndependentFreelanceRadar();
 
-  function showHubToast(msg) {
-    if (!toast) return;
-    if (toastMsg) toastMsg.textContent = msg;
-    toast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      toast.classList.remove('show');
-    }, 4500);
-  }
-
-  function openModal(modal) {
-    if (!modal) return;
-    modal.classList.add('active');
+  function openModal(m) {
+    if (!m) return;
+    m.classList.add('active');
     document.body.style.overflow = 'hidden';
   }
 
-  function closeModal(modal) {
-    if (!modal) return;
-    modal.classList.remove('active');
+  function closeModal(m) {
+    if (!m) return;
+    m.classList.remove('active');
     document.body.style.overflow = '';
   }
 
-  // 1. NIVA AI Launch Button ("uska button ho bss baad me link dunga jo live direct link attach kr dena")
+  // NIVA Button: opens live URL if attached later, otherwise shows honest "Coming Soon / Building in Progress"
   if (launchNivaBtn) {
-    launchNivaBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      const directUrl = (localStorage.getItem('niva_direct_url') || NIVA_DIRECT_LIVE_URL || '').trim();
-
-      if (directUrl && (directUrl.startsWith('http://') || directUrl.startsWith('https://'))) {
-        window.open(directUrl, '_blank', 'noopener,noreferrer');
+    launchNivaBtn.addEventListener('click', () => {
+      const liveUrl = (NIVA_DIRECT_LIVE_URL || '').trim();
+      if (liveUrl && /^https?:\/\//i.test(liveUrl)) {
+        window.open(liveUrl, '_blank', 'noopener,noreferrer');
       } else {
-        // Direct Button Ready confirmation
-        showHubToast('⚡ NIVA AI Live Link Ready • Direct button configured! Harshit will attach the live URL here.');
+        openModal(nivaModal);
       }
     });
   }
 
-  // 2. n8n Remote Job Search Agent ("n8n direct khule")
-  if (launchJobAgentBtn) {
-    launchJobAgentBtn.addEventListener('click', (e) => {
-      e.preventDefault();
+  // n8n Agent #1: Opens console AND triggers automated live search run immediately
+  if (launchJobBtn) {
+    launchJobBtn.addEventListener('click', () => {
       openModal(jobModal);
+      jobAgent.runPipeline();
     });
   }
 
-  // 3. n8n Freelance Gig Radar ("n8n direct khule")
+  // n8n Agent #2: Opens console AND triggers automated freelance radar run immediately
   if (launchFreelanceBtn) {
-    launchFreelanceBtn.addEventListener('click', (e) => {
-      e.preventDefault();
+    launchFreelanceBtn.addEventListener('click', () => {
       openModal(freelanceModal);
+      freelanceRadar.runPipeline();
     });
   }
 
-  // Modal Close Handlers
+  if (closeNivaBtn) closeNivaBtn.addEventListener('click', () => closeModal(nivaModal));
+  if (dismissNivaBtn) dismissNivaBtn.addEventListener('click', () => closeModal(nivaModal));
   if (closeJobBtn) closeJobBtn.addEventListener('click', () => closeModal(jobModal));
   if (closeFreelanceBtn) closeFreelanceBtn.addEventListener('click', () => closeModal(freelanceModal));
 
-  [jobModal, freelanceModal].forEach(modal => {
-    if (modal) {
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeModal(modal);
-      });
-    }
+  [nivaModal, jobModal, freelanceModal].forEach(m => {
+    if (m) m.addEventListener('click', (e) => { if (e.target === m) closeModal(m); });
   });
 
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      closeModal(nivaModal);
       closeModal(jobModal);
       closeModal(freelanceModal);
     }
@@ -401,286 +283,358 @@ function initWorkstationLaunchers() {
 }
 
 /* ----------------------------------------------------------------
-   4. n8n REMOTE JOB SEARCH AGENT (DIRECT OPERABLE CONSOLE)
+   4. INDEPENDENT AGENT #1: n8n JOB SEARCH PIPELINE (Live Remotive & ArbeitNow)
    ---------------------------------------------------------------- */
-function initJobSearchAgent() {
-  const listContainer = document.getElementById('jobsList');
+function createIndependentJobAgent() {
+  const listEl = document.getElementById('jobsList');
   const countEl = document.getElementById('jobsCount');
   const searchInput = document.getElementById('jobSearchInput');
   const typeFilter = document.getElementById('jobTypeFilter');
-  const syncBtn = document.getElementById('syncJobsBtn');
+  const runBtn = document.getElementById('runJobWorkflowBtn');
+  const statusEl = document.getElementById('jobPipelineStatus');
 
-  if (!listContainer) return;
+  const steps = {
+    trigger: document.getElementById('jobStepTrigger'),
+    fetch: document.getElementById('jobStepFetch'),
+    score: document.getElementById('jobStepScore'),
+    ready: document.getElementById('jobStepReady')
+  };
 
-  const initialJobs = [
+  const HARSHIT_SKILLS = ['python', 'machine learning', 'ml', 'ai', 'data', 'tensorflow', 'react', 'javascript', 'sql', 'fastapi', 'flask', 'analytics', 'opencv', 'n8n'];
+
+  const fallbackJobs = [
     {
-      id: 'job-1',
-      company: 'ScaleAI Tech Ecosystem',
-      title: 'Junior Machine Learning Engineer',
-      type: 'Machine Learning',
-      location: '100% Remote (Global)',
-      salary: '$95,000 – $130,000 / yr',
-      tags: ['Python', 'Scikit-Learn', 'CNN', 'Deep Learning'],
-      match: 96,
-      portalUrl: 'https://remoteok.com'
+      id: 'ref-1',
+      company: 'Remotive Remote Tech',
+      title: 'Python & Machine Learning Engineer (Reference)',
+      type: 'AI / ML',
+      location: 'Remote',
+      tags: ['Python', 'Machine Learning', 'SQL'],
+      match: 92,
+      portalUrl: 'https://remotive.com/remote-jobs/software-dev'
     },
     {
-      id: 'job-2',
-      company: 'VisionFlow Robotics',
-      title: 'Computer Vision & Python Developer',
-      type: 'Machine Learning',
-      location: 'Remote (US/EU/APAC)',
-      salary: '$90,000 – $120,000 / yr',
-      tags: ['Python', 'OpenCV', 'Image Processing', 'TensorFlow'],
-      match: 94,
-      portalUrl: 'https://remotive.com'
-    },
-    {
-      id: 'job-3',
-      company: 'Automata Workflow Labs',
-      title: 'n8n & AI Automation Specialist',
-      type: 'Python',
-      location: 'Remote (Worldwide)',
-      salary: '$85,000 – $115,000 / yr',
-      tags: ['Python', 'n8n', 'Webhooks', 'REST APIs'],
-      match: 95,
-      portalUrl: 'https://arbeitnow.com'
-    },
-    {
-      id: 'job-4',
-      company: 'FinMetrics Intelligence',
-      title: 'Data Analyst & Predictive Modeler',
+      id: 'ref-2',
+      company: 'ArbeitNow Remote Board',
+      title: 'Junior Data & Python Analytics Developer (Reference)',
       type: 'Data',
-      location: 'Remote (Flexible)',
-      salary: '$80,000 – $105,000 / yr',
-      tags: ['Pandas', 'NumPy', 'MySQL', 'EDA'],
-      match: 91,
-      portalUrl: 'https://remoteok.com'
-    },
-    {
-      id: 'job-5',
-      company: 'Nexora Cloud Software',
-      title: 'Full-Stack Python & React Engineer',
-      type: 'Full-Stack',
-      location: 'Remote (Global)',
-      salary: '$90,000 – $125,000 / yr',
-      tags: ['Python', 'React', 'JavaScript', 'SQL'],
-      match: 90,
-      portalUrl: 'https://remotive.com'
-    },
-    {
-      id: 'job-6',
-      company: 'HealthVantage AI',
-      title: 'Healthcare ML Solutions Developer',
-      type: 'Machine Learning',
-      location: 'Remote (Anywhere)',
-      salary: '$100,000 – $135,000 / yr',
-      tags: ['Python', 'Healthcare ML', 'Classification'],
-      match: 93,
-      portalUrl: 'https://remoteok.com'
+      location: 'Remote / EU',
+      tags: ['Python', 'Data', 'Analytics'],
+      match: 88,
+      portalUrl: 'https://www.arbeitnow.com/'
     }
   ];
 
-  let currentJobs = [...initialJobs];
-  let loggedIds = JSON.parse(localStorage.getItem('harshit_logged_jobs') || '[]');
+  let jobs = [];
+  let trackedIds = JSON.parse(localStorage.getItem('harshit_logged_jobs') || '[]');
+  let isRunning = false;
 
-  function renderJobs() {
-    const searchVal = (searchInput ? searchInput.value : '').toLowerCase().trim();
-    const typeVal = typeFilter ? typeFilter.value : 'all';
+  function setStep(activeKey, completeKeys = []) {
+    Object.entries(steps).forEach(([k, el]) => {
+      if (!el) return;
+      el.classList.remove('active', 'complete');
+      if (completeKeys.includes(k)) el.classList.add('complete');
+      else if (k === activeKey) el.classList.add('active');
+    });
+  }
 
-    const filtered = currentJobs.filter(job => {
-      const matchSearch = job.title.toLowerCase().includes(searchVal) ||
-                          job.company.toLowerCase().includes(searchVal) ||
-                          job.tags.some(t => t.toLowerCase().includes(searchVal));
-      const matchType = typeVal === 'all' || job.type === typeVal;
-      return matchSearch && matchType;
+  function scoreJob(text) {
+    const lower = (text || '').toLowerCase();
+    let hits = 0;
+    HARSHIT_SKILLS.forEach(s => { if (lower.includes(s)) hits += 1; });
+    return Math.min(97, 72 + hits * 5);
+  }
+
+  function classifyRole(title) {
+    const t = (title || '').toLowerCase();
+    if (t.includes('ml') || t.includes('ai') || t.includes('machine') || t.includes('vision')) return 'AI / ML';
+    if (t.includes('data') || t.includes('analyst')) return 'Data';
+    if (t.includes('python') || t.includes('backend') || t.includes('api')) return 'Python';
+    return 'Frontend';
+  }
+
+  function render() {
+    if (!listEl) return;
+    const q = (searchInput ? searchInput.value : '').toLowerCase().trim();
+    const t = typeFilter ? typeFilter.value : 'all';
+
+    const filtered = jobs.filter(j => {
+      const mQ = j.title.toLowerCase().includes(q) || j.company.toLowerCase().includes(q) || j.tags.some(tag => tag.toLowerCase().includes(q));
+      const mT = t === 'all' || j.type === t;
+      return mQ && mT;
     });
 
-    if (countEl) countEl.textContent = filtered.length;
+    if (countEl) countEl.textContent = String(filtered.length);
 
-    if (filtered.length === 0) {
-      listContainer.innerHTML = `
-        <div style="grid-column: 1/-1; text-align: center; padding: 2.5rem; color: var(--text-muted);">
-          No matching roles found. Try clearing filters or syncing the n8n webhook.
-        </div>
-      `;
+    if (!filtered.length) {
+      listEl.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-muted);">No matching roles for current filter.</div>';
       return;
     }
 
-    listContainer.innerHTML = filtered.map(job => {
-      const isLogged = loggedIds.includes(job.id);
+    listEl.innerHTML = filtered.map(j => {
+      const tracked = trackedIds.includes(j.id);
       return `
-        <div class="job-card">
-          <div class="job-card-top">
-            <div>
-              <span class="job-company">${job.company}</span>
-              <h4 class="job-title">${job.title}</h4>
+        <article class="job-card">
+          <div>
+            <div class="job-card-top">
+              <div>
+                <span class="job-company">${j.company}</span>
+                <h4 class="job-title">${j.title}</h4>
+              </div>
+              <span class="job-match-badge tabular-nums">${j.match}% Match</span>
             </div>
-            <span class="job-match-badge">${job.match}% MATCH</span>
-          </div>
-          <div class="job-meta-row">
-            <span>📍 ${job.location}</span>
-            <span>💰 ${job.salary}</span>
-          </div>
-          <div class="job-tags-row">
-            ${job.tags.map(t => `<span class="job-tag">${t}</span>`).join('')}
+            <div class="job-meta-row">
+              <span>Location: ${j.location}</span>
+              <span>Source: ${j.source || 'Portal'}</span>
+            </div>
+            <div class="job-tags-row">
+              ${j.tags.slice(0, 4).map(tag => `<span class="tech-tag">${tag}</span>`).join('')}
+            </div>
           </div>
           <div class="job-actions-row">
-            <a href="${job.portalUrl}" target="_blank" rel="noopener" class="btn btn-primary apply-portal-btn">
-              Apply on Portal ↗
-            </a>
-            <button class="log-job-btn ${isLogged ? 'logged' : ''}" data-job-id="${job.id}">
-              ${isLogged ? 'Tracked ✓' : '+ Track Job'}
+            <a href="${j.portalUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Apply on Portal &#8599;</a>
+            <button type="button" class="log-job-btn ${tracked ? 'logged' : ''}" data-job-id="${j.id}">
+              ${tracked ? 'Tracked' : '+ Track Role'}
             </button>
           </div>
-        </div>
+        </article>
       `;
     }).join('');
 
-    // Bind tracking buttons
-    const logButtons = listContainer.querySelectorAll('.log-job-btn');
-    logButtons.forEach(btn => {
+    listEl.querySelectorAll('.log-job-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-job-id');
-        if (!loggedIds.includes(id)) {
-          loggedIds.push(id);
-        } else {
-          loggedIds = loggedIds.filter(x => x !== id);
-        }
-        localStorage.setItem('harshit_logged_jobs', JSON.stringify(loggedIds));
-        renderJobs();
+        if (trackedIds.includes(id)) trackedIds = trackedIds.filter(x => x !== id);
+        else trackedIds.push(id);
+        localStorage.setItem('harshit_logged_jobs', JSON.stringify(trackedIds));
+        render();
       });
     });
   }
 
-  if (searchInput) searchInput.addEventListener('input', renderJobs);
-  if (typeFilter) typeFilter.addEventListener('change', renderJobs);
+  async function runPipeline() {
+    if (isRunning) return;
+    isRunning = true;
+    if (runBtn) runBtn.disabled = true;
 
-  if (syncBtn) {
-    syncBtn.addEventListener('click', () => {
-      syncBtn.disabled = true;
-      syncBtn.innerHTML = '<span>Scouting Live Feeds...</span> ⏳';
-      setTimeout(() => {
-        syncBtn.disabled = false;
-        syncBtn.innerHTML = '<span>Webhook Synced!</span> ✓';
-        setTimeout(() => {
-          syncBtn.innerHTML = '<span>Sync n8n Webhook</span> 🔄';
-        }, 2200);
-      }, 900);
-    });
+    setStep('trigger', []);
+    if (statusEl) statusEl.textContent = '[01] Triggered n8n Job Pipeline. Querying live public remote APIs...';
+
+    await new Promise(r => setTimeout(r, 250));
+    setStep('fetch', ['trigger']);
+
+    let fetched = [];
+    let feedNote = 'Live public API results (Remotive & ArbeitNow)';
+
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+      const [remRes, arbRes] = await Promise.allSettled([
+        fetch('https://remotive.com/api/remote-jobs?category=software-dev&limit=16', { signal: controller.signal }),
+        fetch('https://www.arbeitnow.com/api/job-board-api', { signal: controller.signal })
+      ]);
+      clearTimeout(timeout);
+
+      if (remRes.status === 'fulfilled' && remRes.value.ok) {
+        const d = await remRes.value.json();
+        (d.jobs || []).slice(0, 8).forEach(j => {
+          fetched.push({
+            id: `rem-${j.id}`,
+            company: j.company_name || 'Remote Employer',
+            title: j.title,
+            type: classifyRole(j.title),
+            location: j.candidate_required_location || 'Remote',
+            tags: (j.tags && j.tags.length ? j.tags : ['Software', 'Remote']).slice(0, 4),
+            match: scoreJob(`${j.title} ${(j.tags || []).join(' ')}`),
+            portalUrl: j.url,
+            source: 'Remotive API'
+          });
+        });
+      }
+
+      if (arbRes.status === 'fulfilled' && arbRes.value.ok) {
+        const d2 = await arbRes.value.json();
+        (d2.data || []).slice(0, 8).forEach((j, idx) => {
+          fetched.push({
+            id: `arb-${idx}-${j.slug}`,
+            company: j.company_name || 'Tech Company',
+            title: j.title,
+            type: classifyRole(j.title),
+            location: j.location || (j.remote ? 'Remote' : 'Hybrid'),
+            tags: (j.tags && j.tags.length ? j.tags : ['Engineering']).slice(0, 4),
+            match: scoreJob(`${j.title} ${(j.tags || []).join(' ')}`),
+            portalUrl: j.url,
+            source: 'ArbeitNow API'
+          });
+        });
+      }
+    } catch (e) {}
+
+    setStep('score', ['trigger', 'fetch']);
+    await new Promise(r => setTimeout(r, 250));
+
+    if (!fetched.length) {
+      fetched = fallbackJobs;
+      feedNote = 'Live public APIs unreachable (offline/rate-limit); showing static reference portals';
+    }
+
+    jobs = fetched.sort((a, b) => b.match - a.match);
+    setStep(null, ['trigger', 'fetch', 'score', 'ready']);
+    if (statusEl) statusEl.textContent = `[04] Complete — ${jobs.length} roles ranked. Source: ${feedNote}.`;
+
+    render();
+    isRunning = false;
+    if (runBtn) runBtn.disabled = false;
   }
 
-  renderJobs();
+  if (searchInput) searchInput.addEventListener('input', render);
+  if (typeFilter) typeFilter.addEventListener('change', render);
+  if (runBtn) runBtn.addEventListener('click', runPipeline);
+
+  return { runPipeline };
 }
 
 /* ----------------------------------------------------------------
-   5. n8n FREELANCE GIG RADAR (DIRECT OPERABLE CONSOLE)
+   5. INDEPENDENT AGENT #2: n8n FREELANCE GIG RADAR (Independent Flow)
    ---------------------------------------------------------------- */
-function initFreelanceGigFinder() {
+function createIndependentFreelanceRadar() {
   const gigsList = document.getElementById('gigsList');
   const proposalText = document.getElementById('proposalText');
   const titleEl = document.getElementById('selectedGigTitle');
   const submitBtn = document.getElementById('submitBidBtn');
   const copyBtn = document.getElementById('copyProposalBtn');
   const bidsCountEl = document.getElementById('activeBidsCount');
-  const feedback = document.getElementById('bidStatusFeedback');
+  const feedbackEl = document.getElementById('bidStatusFeedback');
+  const runBtn = document.getElementById('runFreelanceWorkflowBtn');
+  const statusEl = document.getElementById('freelancePipelineStatus');
 
-  if (!gigsList) return;
+  const steps = {
+    trigger: document.getElementById('gigStepTrigger'),
+    scan: document.getElementById('gigStepScan'),
+    draft: document.getElementById('gigStepDraft'),
+    bid: document.getElementById('gigStepBid')
+  };
 
-  const gigs = [
+  const contractBriefs = [
     {
-      id: 'gig-1',
-      platform: 'Upwork Global',
-      budget: '$80 – $110 / hr',
-      title: 'CNN Facial Emotion Recognition Pipeline',
-      client: 'NeuroVision Analytics (US)',
-      description: 'Looking for a Python specialist to train a CNN emotion recognition model with OpenCV webcam streaming and clean webhook dispatch.',
-      matchedProject: 'Human Emotion Recognition System',
-      skills: ['Python', 'OpenCV', 'CNN', 'Deep Learning']
+      id: 'gig-cv',
+      platform: 'Upwork Search',
+      focus: 'Computer Vision / Python',
+      title: 'Real-Time Webcam Facial Expression & Vision API Pipeline',
+      matchedRepo: 'Human Emotion Recognition System (MobileNetV2 + FastAPI)',
+      skills: ['Python', 'MobileNetV2', 'FastAPI', 'OpenCV'],
+      searchUrl: 'https://www.upwork.com/nx/search/jobs/?q=python%20computer%20vision'
     },
     {
-      id: 'gig-2',
-      platform: 'Freelancer.com',
-      budget: '$45 – $65 / hr',
-      title: 'Predictive Healthcare Model & Streamlit Dashboard',
-      client: 'BioData Solutions (UK)',
-      description: 'Need an ML engineer to build a diabetes risk classifier based on physiological metrics with clean data preprocessing and interactive UI.',
-      matchedProject: 'Diabetes Risk Prediction System',
-      skills: ['Python', 'Scikit-Learn', 'Classification', 'Healthcare']
+      id: 'gig-ml',
+      platform: 'Freelancer Search',
+      focus: 'Healthcare ML / Flask',
+      title: 'Tabular Predictive Risk Model with Clean REST Inference Endpoint',
+      matchedRepo: 'Diabetes Prediction System (XGBoost / Scikit-Learn / Flask)',
+      skills: ['Python', 'XGBoost', 'Scikit-Learn', 'Flask'],
+      searchUrl: 'https://www.freelancer.com/jobs/python_machine-learning/'
     },
     {
-      id: 'gig-3',
-      platform: 'Upwork Global',
-      budget: '$1,200 Fixed-Price',
-      title: 'Automate Multi-Portal Scraper & n8n Email Dispatch',
-      client: 'Apex Talent Radar (Canada)',
-      description: 'Orchestrate an autonomous n8n workflow that monitors job feeds, matches resumes via keyword density, and fires webhook notifications.',
-      matchedProject: 'n8n Automated Workflow Systems',
-      skills: ['Python', 'n8n', 'Webhooks', 'REST APIs']
+      id: 'gig-n8n',
+      platform: 'Upwork Search',
+      focus: 'n8n & Webhook Automation',
+      title: 'Automated Multi-Source Scraper & Notification Dispatch Pipeline',
+      matchedRepo: 'Autonomous n8n Job & Lead Radar',
+      skills: ['n8n', 'Webhooks', 'REST APIs', 'Python'],
+      searchUrl: 'https://www.upwork.com/nx/search/jobs/?q=n8n%20automation'
     },
     {
-      id: 'gig-4',
-      platform: 'Fiverr Pro',
-      budget: '$700 Fixed-Price',
-      title: 'Sonar Signal vs Underwater Obstacle Classifier',
-      client: 'MarineTech Research (Germany)',
-      description: 'Develop a high-accuracy binary classifier to distinguish sonar returns off metal mines versus rocky seabeds.',
-      matchedProject: 'Sonar Rock vs Mine Classifier',
-      skills: ['Python', 'Scikit-Learn', 'EDA', 'Signal Modeling']
+      id: 'gig-db',
+      platform: 'Freelancer Search',
+      focus: 'FastAPI / PostgreSQL / React',
+      title: 'Role-Based Portal with Semantic Document Search Integration',
+      matchedRepo: 'AI-Powered Library Management System (FastAPI / FAISS / React)',
+      skills: ['FastAPI', 'PostgreSQL', 'React', 'FAISS'],
+      searchUrl: 'https://www.freelancer.com/jobs/fastapi/'
     }
   ];
 
-  let activeGig = null;
-  let sentBids = JSON.parse(localStorage.getItem('harshit_sent_bids') || '["gig-1"]');
+  let activeBrief = null;
+  let loadedBriefs = [];
+  let sentBids = JSON.parse(localStorage.getItem('harshit_sent_bids') || '[]');
+  let isRunning = false;
 
-  if (bidsCountEl) bidsCountEl.textContent = sentBids.length;
+  if (bidsCountEl) bidsCountEl.textContent = String(sentBids.length);
+
+  function setStep(activeKey, completeKeys = []) {
+    Object.entries(steps).forEach(([k, el]) => {
+      if (!el) return;
+      el.classList.remove('active', 'complete');
+      if (completeKeys.includes(k)) el.classList.add('complete');
+      else if (k === activeKey) el.classList.add('active');
+    });
+  }
+
+  function selectBrief(brief) {
+    activeBrief = brief;
+    renderGigs();
+    if (titleEl) titleEl.textContent = `${brief.title} (${brief.focus})`;
+    if (submitBtn) submitBtn.disabled = false;
+    if (feedbackEl) feedbackEl.textContent = '';
+
+    const pitch = `Hello,\n\nI reviewed your brief for "${brief.title}" and can build this cleanly with verified code patterns.\n\nRelevant Experience:\n- Reference Implementation: ${brief.matchedRepo} using ${brief.skills.join(', ')}.\n- Background: Final-year B.Tech IT student (IIMT College) with documented internship delivery at Inamigos Foundation (AI Web Developer) and InternPe (Python Programming).\n\nPortfolio & Code: https://personal-portfolio-website-26gf.vercel.app/\nGitHub: https://github.com/har-001 | https://github.com/harshit-001-it\n\nBest regards,\nHarshit Mishra\nharshitmishra1208@gmail.com`;
+
+    if (proposalText) proposalText.value = pitch;
+  }
 
   function renderGigs() {
-    gigsList.innerHTML = gigs.map(gig => `
-      <div class="gig-item-card ${activeGig && activeGig.id === gig.id ? 'selected' : ''}" data-gig-id="${gig.id}">
+    if (!gigsList) return;
+    gigsList.innerHTML = loadedBriefs.map(b => `
+      <article class="gig-item-card ${activeBrief && activeBrief.id === b.id ? 'selected' : ''}" data-gig-id="${b.id}">
         <div class="gig-item-top">
-          <span class="gig-platform">${gig.platform}</span>
-          <span class="gig-budget">${gig.budget}</span>
+          <span>${b.platform}</span>
+          <span>${b.focus}</span>
         </div>
-        <div class="gig-title">${gig.title}</div>
-        <div class="gig-desc-snippet">${gig.description}</div>
-        <div class="gig-btn-row">
-          <button class="gen-pitch-btn" data-gig-id="${gig.id}">Draft Pitch ✍️</button>
-        </div>
-      </div>
+        <div class="gig-title">${b.title}</div>
+        <div class="gig-desc-snippet">Matched evidence: ${b.matchedRepo}</div>
+        <button type="button" class="btn btn-secondary btn-sm">Draft Pitch</button>
+      </article>
     `).join('');
 
-    // Bind card clicks
-    const cards = gigsList.querySelectorAll('.gig-item-card');
-    cards.forEach(card => {
+    gigsList.querySelectorAll('.gig-item-card').forEach(card => {
       card.addEventListener('click', () => {
-        const id = card.getAttribute('data-gig-id');
-        const match = gigs.find(g => g.id === id);
-        if (match) selectGig(match);
+        const match = loadedBriefs.find(x => x.id === card.getAttribute('data-gig-id'));
+        if (match) selectBrief(match);
       });
     });
   }
 
-  function selectGig(gig) {
-    activeGig = gig;
+  async function runPipeline() {
+    if (isRunning) return;
+    isRunning = true;
+    if (runBtn) runBtn.disabled = true;
+
+    setStep('trigger', []);
+    if (statusEl) statusEl.textContent = '[01] Triggered n8n Freelance Radar...';
+    await new Promise(r => setTimeout(r, 220));
+
+    setStep('scan', ['trigger']);
+    if (statusEl) statusEl.textContent = '[02] Matching technical capabilities across contract templates...';
+    await new Promise(r => setTimeout(r, 260));
+
+    loadedBriefs = [...contractBriefs];
+    setStep('draft', ['trigger', 'scan']);
     renderGigs();
+    if (loadedBriefs.length) selectBrief(loadedBriefs[0]);
 
-    if (titleEl) titleEl.textContent = `${gig.title} (${gig.budget})`;
-    if (submitBtn) submitBtn.disabled = false;
-    if (feedback) feedback.textContent = '';
+    setStep(null, ['trigger', 'scan', 'draft', 'bid']);
+    if (statusEl) statusEl.textContent = '[04] Radar Ready — Select any brief to draft & open marketplace search.';
 
-    // Generate Tailored Proposal based on Harshit's verified projects
-    const pitch = `Hello ${gig.client},\n\nI reviewed your posting for "${gig.title}" and would love to execute this project for you.\n\nWhy I am an ideal fit:\n1. Hands-On Proof: I have already engineered and deployed a similar system — my "${gig.matchedProject}" — solving this exact problem using ${gig.skills.slice(0, 3).join(', ')}.\n2. Engineering Rigor: Final-year B.Tech IT student at IIMT College with certified experience in Python algorithms, OpenCV/Scikit-Learn, and clean modular code.\n3. Verified Industrial Track Record: Completed production engineering internships at Inamigos Foundation and InternPe with 100% verified documentation.\n\nI can start immediately and deliver clean, well-documented source code with thorough tests.\n\nBest regards,\nHarshit Mishra\nAI/ML Engineer & Full-Stack Developer\nharshitmishra1208@gmail.com | github.com/harshit-001-it`;
-
-    if (proposalText) proposalText.value = pitch;
+    isRunning = false;
+    if (runBtn) runBtn.disabled = false;
   }
 
   if (copyBtn) {
     copyBtn.addEventListener('click', () => {
       if (proposalText && proposalText.value) {
         navigator.clipboard.writeText(proposalText.value).then(() => {
-          copyBtn.textContent = 'Copied! ✓';
-          setTimeout(() => { copyBtn.textContent = '📋 Copy Text'; }, 2000);
+          copyBtn.textContent = 'Copied';
+          setTimeout(() => { copyBtn.textContent = 'Copy Text'; }, 1800);
         });
       }
     });
@@ -688,17 +642,18 @@ function initFreelanceGigFinder() {
 
   if (submitBtn) {
     submitBtn.addEventListener('click', () => {
-      if (!activeGig) return;
-      if (!sentBids.includes(activeGig.id)) {
-        sentBids.push(activeGig.id);
+      if (!activeBrief) return;
+      if (!sentBids.includes(activeBrief.id)) {
+        sentBids.push(activeBrief.id);
         localStorage.setItem('harshit_sent_bids', JSON.stringify(sentBids));
-        if (bidsCountEl) bidsCountEl.textContent = sentBids.length;
+        if (bidsCountEl) bidsCountEl.textContent = String(sentBids.length);
       }
-      submitBtn.disabled = true;
-      if (feedback) feedback.textContent = 'Bid submitted & tracked to local n8n ledger! ✓';
+      if (feedbackEl) feedbackEl.textContent = 'Bid logged locally; opening marketplace search.';
+      window.open(activeBrief.searchUrl, '_blank', 'noopener,noreferrer');
     });
   }
 
-  renderGigs();
-  if (gigs.length > 0) selectGig(gigs[0]);
+  if (runBtn) runBtn.addEventListener('click', runPipeline);
+
+  return { runPipeline };
 }

@@ -1,0 +1,99 @@
+{
+  "owner": "Harshit Mishra",
+  "headline": "Data Analytics | AI & ML Engineer & Full-Stack Dev",
+  "tagline": "Building intelligent digital experiences.",
+  "location": "Lucknow / Greater Noida, Uttar Pradesh, India",
+  "contact": {
+    "email": "harshitmishra1208@gmail.com",
+    "phone": "+91 8299608457",
+    "linkedin": "https://linkedin.com/in/harshit-mishra-51275b219",
+    "github_primary": "https://github.com/har-001",
+    "github_secondary": "https://github.com/harshit-001-it",
+    "live_portfolio": "https://personal-portfolio-website-26gf.vercel.app/"
+  },
+  "education": [
+    {
+      "degree": "B.Tech — Computer Science & Engineering (IT)",
+      "institution": "IIMT College of Engineering, Greater Noida (AKTU)",
+      "period": "2023 – Present",
+      "score": "CGPA: 6.64"
+    },
+    {
+      "degree": "Class XII (CBSE)",
+      "institution": "Army Public School, Sardar Patel Marg, Lucknow",
+      "period": "2022 – 2023",
+      "score": "71.6%"
+    },
+    {
+      "degree": "Class X (CBSE)",
+      "institution": "Army Public School, Sardar Patel Marg, Lucknow",
+      "period": "2020 – 2021",
+      "score": "91.4%"
+    }
+  ],
+  "internships": [
+    {
+      "role": "AI Web Developer",
+      "company": "Inamigos Foundation",
+      "period": "Jul 2026 – Aug 2026",
+      "summary": "Built an NGO donation platform and replicated Inamigos website modules demonstrating full-stack web architecture.",
+      "certificate_files": [
+        "Certificates/Inamigos Completion letter 1.pdf",
+        "Certificates/Inamigos Completion letter 2.pdf"
+      ]
+    },
+    {
+      "role": "Python Programming Intern",
+      "company": "InternPe",
+      "period": "May 2025 – Jun 2025",
+      "summary": "Developed foundational Python programming modules and algorithmic solutions during a one-month internship.",
+      "certificate_files": [
+        "Certificates/InternPe Completion Letter.png"
+      ]
+    }
+  ],
+  "skills": {
+    "ai_ml": ["Machine Learning", "Neural Networks", "TensorFlow", "Large Language Models", "Computer Vision (OpenCV)"],
+    "languages": ["Python 3", "Java", "C++", "JavaScript (ES6+)"],
+    "data_libraries": ["Pandas", "NumPy", "Scikit-Learn", "Data Cleaning & EDA"],
+    "web": ["React.js", "HTML5", "CSS3", "RESTful APIs"],
+    "databases_os": ["MySQL", "Linux", "Git & GitHub"],
+    "soft_skills": ["Analytical Thinking", "Problem Solving", "Communication", "Pressure Handling", "Adaptive Nature", "Collaboration"]
+  },
+  "verified_case_studies": {
+    "diabetes_prediction": {
+      "repo": "https://github.com/harshit-001-it/Diabetes-Prediction",
+      "stack": ["Python", "XGBoost", "Scikit-Learn", "Flask"],
+      "recorded_results": {
+        "XGBoost": "75.32% accuracy, 74.97% precision, 75.32% recall",
+        "Random Forest": "74.03% accuracy, 73.37% precision, 74.03% recall",
+        "MLP Classifier": "74.03% accuracy, 73.64% precision, 74.03% recall",
+        "SVM (RBF)": "74.03% accuracy, 73.37% precision, 74.03% recall",
+        "K-Nearest Neighbors": "72.73% accuracy, 72.15% precision, 72.73% recall",
+        "Logistic Regression": "70.78% accuracy, 69.89% precision, 70.78% recall"
+      }
+    },
+    "human_emotion_recognition": {
+      "repo": "https://github.com/harshit-001-it/Human-Emotion-Recognition-System",
+      "stack": ["Python", "MobileNetV2", "FastAPI", "WebSockets", "React", "Vite", "Docker Compose"]
+    },
+    "sonar_classification": {
+      "repo": "https://github.com/harshit-001-it/Rock-and-Stone-Prediction-With-Sonar",
+      "stack": ["Python", "Scikit-Learn", "NumPy", "Matplotlib", "Flask"]
+    },
+    "fake_news_prediction": {
+      "repo": "https://github.com/harshit-001-it/Fake-News-Prediction",
+      "stack": ["Python", "TF-IDF", "Logistic Regression", "SGD", "MultinomialNB", "Random Forest", "Streamlit"]
+    }
+  },
+  "ai_hub": {
+    "niva": {
+      "status": "Coming soon — Building in progress (repository available at https://github.com/har-001/NIVA)",
+      "description": "Multimodal AI assistant architecture under development with Node.js, TypeScript, and Next.js."
+    },
+    "n8n_agents": [
+      "n8n Remote Job Search Agent (independent workflow pipeline scouting Remotive/ArbeitNow & resume keyword match scoring)",
+      "n8n Freelance Gig Radar (independent contract scanner & tailored proposal drafter)"
+    ]
+  }
+}

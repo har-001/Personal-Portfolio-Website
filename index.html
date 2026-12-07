@@ -1,819 +1,848 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Harshit Mishra | AI / ML Engineer &amp; Full-Stack Developer</title>
-  <meta name="description" content="Portfolio of Harshit Mishra — Final-year B.Tech IT student at IIMT College specializing in Machine Learning, Neural Networks, Python Solutions, and Autonomous Workflows." />
+  <title>Harshit Mishra | Data Analytics &amp; AI/ML Portfolio</title>
+  <meta name="description" content="Harshit Mishra — B.Tech IT student at IIMT College (AKTU). Data Analytics, Machine Learning, Neural Networks, Computer Vision, Full-Stack Systems, and n8n Automation." />
   <meta name="author" content="Harshit Mishra" />
+  <link rel="canonical" href="https://personal-portfolio-website-26gf.vercel.app/" />
+
+  <!-- Open Graph & Social Previews -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Harshit Mishra | Data Analytics &amp; AI/ML Engineer" />
+  <meta property="og:description" content="Verified Machine Learning case studies, 3D interactive portfolio, engineering credentials, and AI Hub automations by Harshit Mishra." />
+  <meta property="og:url" content="https://personal-portfolio-website-26gf.vercel.app/" />
+  <meta property="og:image" content="https://personal-portfolio-website-26gf.vercel.app/image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Harshit Mishra | Data Analytics &amp; AI/ML Engineer" />
+  <meta name="twitter:description" content="Machine Learning case studies, Python &amp; Full-Stack engineering portfolio of Harshit Mishra." />
+  <meta name="twitter:image" content="https://personal-portfolio-website-26gf.vercel.app/image.png" />
+
+  <!-- Structured Data (Verified Facts Only) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Harshit Mishra",
+      "url": "https://personal-portfolio-website-26gf.vercel.app/",
+      "image": "https://personal-portfolio-website-26gf.vercel.app/image.png",
+      "jobTitle": "Data Analytics & AI/ML Engineer",
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "IIMT College of Engineering, Greater Noida (AKTU)"
+      },
+      "sameAs": [
+        "https://github.com/har-001",
+        "https://github.com/harshit-001-it",
+        "https://www.linkedin.com/in/harshit-mishra-51275b219"
+      ]
+    }
+  </script>
+
+  <!-- Early Theme Initialization (Zero Flash: System First, Then Remembered Manual Choice) -->
+  <script>
+    (function () {
+      document.documentElement.classList.remove('no-js');
+      try {
+        var saved = localStorage.getItem('harshit_portfolio_theme');
+        var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        var theme = (saved === 'light' || saved === 'dark') ? saved : (prefersLight ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
-  <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="css/styles.css?v=fresh-build-v1" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+  <link rel="stylesheet" href="css/styles.css?v=midnight-studio-v4" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2307111F'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='600' fill='%23F4F7FB'>HM</text></svg>" />
 </head>
 <body>
-  <!-- Full-Page Interactive Space Canvas -->
-  <canvas class="webgl-canvas" id="webglCanvas"></canvas>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
 
-  <!-- Micro-Companion Canvas (Non-blocking) -->
-  <canvas class="companion-canvas" id="companionCanvas"></canvas>
+  <!-- Progressive Background 3D Canvas & Restrained Companion Canvas -->
+  <canvas class="webgl-canvas" id="webglCanvas" aria-hidden="true"></canvas>
+  <canvas class="companion-canvas" id="companionCanvas" aria-hidden="true"></canvas>
 
-  <!-- Ambient Atmospheric Glows -->
-  <div class="ambient-glow glow-1"></div>
-  <div class="ambient-glow glow-2"></div>
-  <div class="ambient-glow glow-3"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
-  <!-- Scroll Progress Indicator -->
-  <div class="scroll-progress" id="scrollProgress"></div>
-
-  <!-- ===== TOP NAVBAR ===== -->
-  <nav class="navbar" id="navbar">
-    <div class="nav-container">
-      <a href="#hero" class="nav-logo">
-        <span class="logo-h">H</span><span class="logo-m">M</span>
-      </a>
-
-      <!-- Desktop Links -->
-      <ul class="nav-links" id="navLinks">
-        <li><a href="#hero" class="nav-link active">Home</a></li>
-        <li><a href="#about" class="nav-link">About</a></li>
-        <li><a href="#experience" class="nav-link">Experience</a></li>
-        <li><a href="#education" class="nav-link">Education</a></li>
-        <li><a href="#skills" class="nav-link">Skills</a></li>
-        <li><a href="#projects" class="nav-link">Projects</a></li>
-        <li><a href="#certificates" class="nav-link">Certificates</a></li>
-        <li><a href="#contact" class="nav-link">Contact</a></li>
-      </ul>
-
-      <!-- Nav Actions -->
-      <div class="nav-actions">
-        <a href="ai-hub.html" class="nav-ai-hub-badge" title="Launch Autonomous AI Hub">
-          <span class="ai-hub-icon">⚡</span>
-          <span class="ai-hub-title">AI HUB</span>
-          <span class="ai-hub-live-dot"></span>
+  <!-- ===== TOP NAVIGATION ===== -->
+  <header>
+    <nav class="navbar" id="navbar" aria-label="Primary navigation">
+      <div class="nav-container">
+        <a href="#hero" class="nav-logo" aria-label="Harshit Mishra Home">
+          <span class="logo-mark" aria-hidden="true">HM</span>
+          <span>Harshit Mishra</span>
         </a>
-        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">🌙</button>
-        <button class="hamburger" id="hamburger" aria-label="Toggle navigation menu">
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
-      </div>
-    </div>
-  </nav>
 
-  <!-- Mobile Drawer Menu -->
-  <div class="mobile-menu" id="mobileMenu">
-    <a href="ai-hub.html" class="mobile-ai-hub-badge">
-      <span>⚡ AI HUB (NIVA &amp; N8N)</span>
-      <span class="ai-hub-live-dot"></span>
-    </a>
-    <a href="#hero" class="mobile-link">Home</a>
-    <a href="#about" class="mobile-link">About</a>
-    <a href="#experience" class="mobile-link">Experience</a>
-    <a href="#education" class="mobile-link">Education</a>
-    <a href="#skills" class="mobile-link">Skills</a>
-    <a href="#projects" class="mobile-link">Projects</a>
-    <a href="#certificates" class="mobile-link">Certificates</a>
-    <a href="#contact" class="mobile-link">Contact</a>
-  </div>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#hero" class="nav-link active">Home</a></li>
+          <li><a href="#about" class="nav-link">About</a></li>
+          <li><a href="#experience" class="nav-link">Experience</a></li>
+          <li><a href="#skills" class="nav-link">Skills</a></li>
+          <li><a href="#projects" class="nav-link">Projects</a></li>
+          <li><a href="#case-studies" class="nav-link">Case Studies</a></li>
+          <li><a href="#certificates" class="nav-link">Certificates</a></li>
+          <li><a href="#contact" class="nav-link">Contact</a></li>
+        </ul>
 
-  <!-- ===== SECTION 1: HERO ===== -->
-  <section class="hero section" id="hero">
-    <div class="hero-container container">
-      <!-- Left Column: Copy & Actions -->
-      <div class="hero-col-left">
-        <div class="hero-status-badge">
-          <span class="status-pulse-dot"></span>
-          <span>Available for Roles &amp; High-Impact Projects</span>
-        </div>
-
-        <h1 class="hero-title">
-          Building Intelligent <br />
-          <span class="gradient-text">Digital Experiences.</span>
-        </h1>
-
-        <div class="hero-role-wrapper">
-          <span class="role-prefix">Specialized in</span>
-          <span class="role-typewriter" id="typewriter">Machine Learning</span>
-          <span class="cursor-blink">|</span>
-        </div>
-
-        <p class="hero-desc">
-          I am <strong>Harshit Mishra</strong>, a final-year B.Tech Information Technology student at <strong>IIMT College</strong> with a robust foundation in machine learning, neural networks, exploratory data analytics, and autonomous AI systems.
-        </p>
-
-        <div class="hero-cta-group">
-          <a href="#projects" class="btn btn-primary">
-            <span>Explore Work</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        <div class="nav-actions">
+          <a href="ai-hub.html" class="nav-ai-hub-badge" title="Open Dedicated AI Hub">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>AI Hub</span>
           </a>
-          <a href="#contact" class="btn btn-secondary">
-            <span>Get In Touch</span>
-          </a>
-        </div>
-
-        <div class="hero-stats-row">
-          <div class="hero-stat-item">
-            <span class="stat-number" data-target="12">12</span>
-            <span class="stat-label">Projects Built</span>
-          </div>
-          <div class="stat-divider"></div>
-          <div class="hero-stat-item">
-            <span class="stat-number" data-target="7">7</span>
-            <span class="stat-label">Certificates</span>
-          </div>
-          <div class="stat-divider"></div>
-          <div class="hero-stat-item">
-            <span class="stat-number" data-target="2">2</span>
-            <span class="stat-label">Internships</span>
-          </div>
+          <button class="theme-toggle" id="themeToggle" aria-label="Switch color theme" title="Toggle Midnight Blue / Light Mode">
+            <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button class="hamburger" id="hamburger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobileMenu">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
         </div>
       </div>
+    </nav>
 
-      <!-- Right Column: Physical Titanium ID Card Stage -->
-      <!-- Right Column: 3D Magnetic Levitation Cyber-Pod & Hologram Chamber -->
-      <div class="hero-col-right">
-        <div class="hero-stage-wrapper">
-          <div class="cyber-pod-stage" id="idCardStage">
-            <button class="card-breakout-trigger-btn" id="cardBreakoutTriggerBtn" title="Click to Pop-Out &amp; Inspect Card in HD 3D" aria-label="Pop Out Card">
-              <span class="btn-sparkle">⚡</span> Pop-Out &amp; Inspect
-            </button>
-            <button class="card-reset-btn" id="cardResetBtn" title="Reset Pod Orientation" aria-label="Reset Pod Orientation">
-              ↺ Reset
-            </button>
-            <div class="id-card-fallback" id="idCardFallback" style="display:none;">
-              <div class="fallback-card glass">
-                <img src="image.png" alt="Harshit Mishra" class="fallback-avatar" />
-                <h3>Harshit Mishra</h3>
-                <p class="fallback-role">Data Analytics &bull; AI / ML</p>
-                <div class="fallback-badge">IIMT College &bull; B.Tech IT</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Interactive 3D Mode Selector Dock -->
-          <div class="holo-mode-dock" id="holoModeDock">
-            <button class="holo-mode-btn active" data-mode="holo-pass" title="Holographic Identity Pass">
-              <span class="mode-icon">🪪</span>
-              <span class="mode-label">Holo-ID</span>
-            </button>
-            <button class="holo-mode-btn" data-mode="neural-core" title="3D Quantum Neural AI Core">
-              <span class="mode-icon">🧠</span>
-              <span class="mode-label">Neural Core</span>
-            </button>
-            <button class="holo-mode-btn" data-mode="telemetry" title="Orbital Systems Telemetry">
-              <span class="mode-icon">📊</span>
-              <span class="mode-label">Telemetry</span>
-            </button>
-          </div>
-
-          <div class="card-hint-badge" id="cardHintBadge">
-            <span class="hint-icon" id="cardHintIcon">⚡</span>
-            <span id="cardHintText">Click Card to Break Out &amp; Inspect in HD • Drag 360° • Switch modes ▴</span>
-          </div>
-        </div>
-      </div>
+    <div class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation">
+      <a href="ai-hub.html" class="mobile-ai-hub-badge">
+        <span>AI Hub (NIVA &amp; n8n Agents)</span>
+        <span>Open &#8594;</span>
+      </a>
+      <a href="#hero" class="mobile-link">Home</a>
+      <a href="#about" class="mobile-link">About</a>
+      <a href="#experience" class="mobile-link">Experience</a>
+      <a href="#education" class="mobile-link">Education</a>
+      <a href="#skills" class="mobile-link">Skills</a>
+      <a href="#projects" class="mobile-link">Projects</a>
+      <a href="#case-studies" class="mobile-link">Case Studies</a>
+      <a href="#certificates" class="mobile-link">Certificates</a>
+      <a href="#contact" class="mobile-link">Contact</a>
     </div>
+  </header>
 
-    <!-- Scroll Down Hint -->
-    <a href="#about" class="scroll-down-hint" aria-label="Scroll to About section">
-      <span class="mouse-icon"><span class="mouse-wheel"></span></span>
-      <span class="scroll-text">Scroll to discover</span>
-    </a>
-  </section>
-
-  <!-- ===== SECTION 2: ABOUT ===== -->
-  <section class="section about-section" id="about">
-    <div class="container">
-      <div class="section-heading reveal">
-        <span class="section-kicker">Background &amp; Profile</span>
-        <h2 class="gradient-text">About Me</h2>
-        <p>B.Tech IT engineer combining statistical modeling, deep learning architectures, and modern web application development.</p>
-        <div class="decor-line"><span class="dot"></span></div>
-      </div>
-
-      <div class="about-grid">
-        <div class="about-profile-card glass tilt-card reveal">
-          <div class="profile-photo-wrapper">
-            <img src="image.png" alt="Harshit Mishra" class="about-avatar" />
-            <div class="photo-glow-ring"></div>
-          </div>
-          <div class="about-quick-details">
-            <h3>Harshit Mishra</h3>
-            <span class="quick-title">AI / ML Engineer &bull; Full-Stack Developer</span>
-            <p class="about-bio">
-              Final-year B.Tech IT student at <strong>IIMT College of Engineering, Greater Noida (AKTU)</strong>. Experienced in building machine learning models, exploratory data analytics pipelines, and interactive full-stack applications. Passionate about applying large language models and autonomous agents to solve real-world challenges.
-            </p>
-            <div class="location-pill">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              <span>Lucknow / Greater Noida, Uttar Pradesh, India</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="about-actions-grid reveal">
-          <!-- Card 1: GitHub -->
-          <div class="action-card tilt-card">
-            <div class="action-card-header">
-              <div class="action-icon">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-              </div>
-              <span class="action-tag">Code Repositories</span>
-            </div>
-            <h4 class="action-title">GitHub Profiles</h4>
-            <p class="action-desc">Explore open-source repositories and machine learning projects across both active profiles.</p>
-            <div class="github-dual-links">
-              <a href="https://github.com/harshit-001-it" target="_blank" rel="noopener" class="sub-link">@harshit-001-it ↗</a>
-              <a href="https://github.com/har-001" target="_blank" rel="noopener" class="sub-link">@har-001 ↗</a>
-            </div>
+  <main id="main-content">
+    <!-- ===== SECTION 1: HERO ===== -->
+    <section class="hero section" id="hero">
+      <div class="hero-container container">
+        <!-- Left Copy -->
+        <div class="hero-col-left">
+          <div class="hero-kicker">
+            <span class="kicker-dot" aria-hidden="true"></span>
+            <span>Final-Year B.Tech IT • IIMT College, Greater Noida</span>
           </div>
 
-          <!-- Card 2: LinkedIn -->
-          <a href="https://linkedin.com/in/harshit-mishra-51275b219" target="_blank" rel="noopener" class="action-card tilt-card">
-            <div class="action-card-header">
-              <div class="action-icon" style="background:rgba(10,102,194,0.18);border-color:rgba(10,102,194,0.4);">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
-              </div>
-              <span class="action-tag">Professional Network</span>
-            </div>
-            <h4 class="action-title">LinkedIn Profile</h4>
-            <p class="action-desc">Connect for professional discussions, internships, and full-time software engineering roles.</p>
-            <span class="action-cta-text">Connect on LinkedIn ↗</span>
-          </a>
+          <h1 class="hero-title">Building intelligent digital experiences</h1>
 
-          <!-- Card 3: Resume PDF -->
-          <a href="Harshit_Mishra_Resume.pdf" target="_blank" rel="noopener" class="action-card tilt-card highlight-card">
-            <div class="action-card-header">
-              <div class="action-icon" style="background:rgba(0,212,255,0.18);border-color:rgba(0,212,255,0.4);">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-              </div>
-              <span class="action-tag" style="color:var(--accent-cyan);">Updated Document</span>
-            </div>
-            <h4 class="action-title">Official Resume</h4>
-            <p class="action-desc">Comprehensive verified academic credentials, technical skills breakdown, and project track record.</p>
-            <span class="action-cta-text" style="color:var(--accent-cyan);">Inspect PDF ↗</span>
-          </a>
-
-          <!-- Card 4: Contact -->
-          <a href="#contact" class="action-card tilt-card">
-            <div class="action-card-header">
-              <div class="action-icon" style="background:rgba(34,197,94,0.18);border-color:rgba(34,197,94,0.4);">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-              </div>
-              <span class="action-tag" style="color:#4ade80;">Direct Inquiry</span>
-            </div>
-            <h4 class="action-title">Get In Touch</h4>
-            <p class="action-desc">Send a message directly with guaranteed quick turnaround for collaborations and opportunities.</p>
-            <span class="action-cta-text" style="color:#4ade80;">Send Message ↓</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== SECTION 3: EXPERIENCE ===== -->
-  <section class="section experience-section" id="experience">
-    <div class="container">
-      <div class="section-heading reveal">
-        <span class="section-kicker">Career Milestones</span>
-        <h2 class="gradient-text">Industrial Experience</h2>
-        <p>Verified internships and production software engineering achievements from official resume.</p>
-        <div class="decor-line"><span class="dot"></span></div>
-      </div>
-
-      <div class="experience-timeline">
-        <!-- Milestone 1: Inamigos Foundation -->
-        <div class="timeline-item reveal">
-          <div class="timeline-dot"></div>
-          <div class="timeline-card glass tilt-card">
-            <div class="timeline-badge-row">
-              <span class="company-badge">Inamigos Foundation</span>
-              <span class="date-badge">Jul 2026 – Aug 2026</span>
-            </div>
-            <h3 class="role-title">AI Web Developer</h3>
-            <p class="role-desc">
-              Engineered an NGO donation platform and replicated core interactive web modules demonstrating modern responsive full-stack architecture, user workflow streamlining, and clean code standards.
-            </p>
-            <div class="tech-tags-row">
-              <span class="tech-tag">HTML5 / CSS3</span>
-              <span class="tech-tag">JavaScript (ES6+)</span>
-              <span class="tech-tag">Full-Stack Modules</span>
-              <span class="tech-tag">Git Collaboration</span>
-            </div>
-            <div class="timeline-cert-link">
-              <a href="Certificates/Inamigos Completion letter 1.pdf" target="_blank" rel="noopener" class="cert-link-btn">
-                <span>View Completion Letter</span> 📜 ↗
-              </a>
-            </div>
+          <div class="hero-headline-meta">
+            Harshit Mishra &bull; Data Analytics &bull; AI / ML Engineer &amp; Full-Stack Dev
           </div>
-        </div>
 
-        <!-- Milestone 2: InternPe -->
-        <div class="timeline-item reveal">
-          <div class="timeline-dot"></div>
-          <div class="timeline-card glass tilt-card">
-            <div class="timeline-badge-row">
-              <span class="company-badge">InternPe</span>
-              <span class="date-badge">May 2025 – Jun 2025</span>
-            </div>
-            <h3 class="role-title">Python Programming Intern</h3>
-            <p class="role-desc">
-              Built foundational Python programming and algorithmic problem-solving scripts, modular utility programs, and data structure implementations with systematic edge-case validation.
-            </p>
-            <div class="tech-tags-row">
-              <span class="tech-tag">Python 3</span>
-              <span class="tech-tag">Data Structures</span>
-              <span class="tech-tag">Algorithmic Scripting</span>
-              <span class="tech-tag">Modular Code</span>
-            </div>
-            <div class="timeline-cert-link">
-              <a href="Certificates/InternPe Completion Letter.png" target="_blank" rel="noopener" class="cert-link-btn">
-                <span>View Completion Document</span> 📜 ↗
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== SECTION 3B: EDUCATION ===== -->
-  <section class="section education-section" id="education">
-    <div class="container">
-      <div class="section-heading reveal">
-        <span class="section-kicker">Academic Foundations</span>
-        <h2 class="gradient-text">Education &amp; Background</h2>
-        <p>Verified university degree and secondary schooling credentials from official resume.</p>
-        <div class="decor-line"><span class="dot"></span></div>
-      </div>
-
-      <div class="experience-timeline" id="educationTimeline">
-        <!-- Injected dynamically by main.js -->
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== SECTION 4: SKILLS ===== -->
-  <section class="section skills-section" id="skills">
-    <div class="container">
-      <div class="section-heading reveal">
-        <span class="section-kicker">Core Competencies</span>
-        <h2 class="gradient-text">Technical Arsenal</h2>
-        <p>Verified programming languages, AI/ML frameworks, databases, and engineering libraries from official resume.</p>
-        <div class="decor-line"><span class="dot"></span></div>
-      </div>
-
-      <!-- Interactive Skill Learning Callout Banner -->
-      <div class="skill-instruction-banner reveal">
-        <div class="instruction-content">
-          <span class="instruction-icon">💡</span>
-          <div>
-            <span class="instruction-title">Interactive Learning Pathways &amp; Free Curated Roadmaps</span>
-            <p class="instruction-desc">Click on any skill badge below to view a comprehensive 5-step curriculum, official documentation, free courses, and hands-on projects so anyone can learn and master it.</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="skills-grid" id="skillsGrid">
-        <!-- Injected dynamically by main.js with 3D tilt -->
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== SECTION 5: PROJECTS ===== -->
-  <section class="section projects-section" id="projects">
-    <div class="container">
-      <div class="section-heading reveal">
-        <span class="section-kicker">Portfolio Works</span>
-        <h2 class="gradient-text">Featured Projects</h2>
-        <p>Verified machine learning models, full-stack systems, and AI engineering repositories across @har-001 and @harshit-001-it — featuring this 3D portfolio live at the top.</p>
-        <div class="decor-line"><span class="dot"></span></div>
-      </div>
-
-      <div class="project-filters reveal" id="projectFilters">
-        <!-- Filter pills injected by main.js -->
-      </div>
-
-      <div class="projects-grid" id="projectsGrid">
-        <!-- Injected dynamically by main.js with 3D tilt -->
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== SECTION 6: CERTIFICATES ===== -->
-  <section class="section certs-section" id="certificates">
-    <div class="container">
-      <div class="section-heading reveal">
-        <span class="section-kicker">Verified Credentials</span>
-        <h2 class="gradient-text">Certifications</h2>
-        <p>Professional training, technical workshops, and authenticated completion credentials.</p>
-        <div class="decor-line"><span class="dot"></span></div>
-      </div>
-
-      <div class="certificates-grid" id="certificatesGrid">
-        <!-- 7 authentic certificate cards injected by main.js -->
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== SECTION 7: CONTACT ===== -->
-  <section class="section contact-section" id="contact">
-    <div class="container">
-      <div class="section-heading reveal">
-        <span class="section-kicker">Direct Communication</span>
-        <h2 class="gradient-text">Get In Touch</h2>
-        <p>Have an engineering inquiry, project proposal, or role opportunity? Send a message directly.</p>
-        <div class="decor-line"><span class="dot"></span></div>
-      </div>
-
-      <div class="contact-grid">
-        <!-- Contact Info -->
-        <div class="contact-info-card glass tilt-card reveal">
-          <h3>Let's Build Something <span class="gradient-text">Remarkable</span></h3>
-          <p class="contact-lead">
-            Whether you are discussing full-time engineering roles, machine learning research, or workflow automation pipelines — I respond promptly.
+          <p class="hero-desc">
+            Engineering student focused on <strong>machine learning</strong>, <strong>data analytics</strong>, computer vision pipelines, and clean web interfaces. Backed by verified project code, model evaluations, and production internship experience.
           </p>
 
-          <div class="contact-channel-list">
-            <a href="mailto:harshitmishra1208@gmail.com" class="channel-item">
-              <div class="channel-icon">✉</div>
-              <div>
-                <span class="channel-label">Email Directly</span>
-                <span class="channel-val">harshitmishra1208@gmail.com</span>
-              </div>
+          <div class="hero-cta-group">
+            <a href="#projects" class="btn btn-primary">
+              <span>Explore Work</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </a>
-
-            <a href="tel:+918299608457" class="channel-item">
-              <div class="channel-icon">📞</div>
-              <div>
-                <span class="channel-label">Phone</span>
-                <span class="channel-val">+91 8299608457</span>
-              </div>
+            <a href="#contact" class="btn btn-secondary">
+              <span>Get in Touch</span>
             </a>
+          </div>
 
-            <a href="https://linkedin.com/in/harshit-mishra-51275b219" target="_blank" rel="noopener" class="channel-item">
-              <div class="channel-icon">💼</div>
-              <div>
-                <span class="channel-label">LinkedIn</span>
-                <span class="channel-val">linkedin.com/in/harshit-mishra-51275b219</span>
-              </div>
-            </a>
-
-            <div class="channel-item">
-              <div class="channel-icon">📍</div>
-              <div>
-                <span class="channel-label">Location</span>
-                <span class="channel-val">Lucknow / Greater Noida, UP, India</span>
-              </div>
+          <div class="hero-stats-row tabular-nums">
+            <div class="hero-stat-item">
+              <span class="stat-number" data-target="11">11</span>
+              <span class="stat-label">Verified Repos</span>
+            </div>
+            <div class="hero-stat-item">
+              <span class="stat-number" data-target="7">7</span>
+              <span class="stat-label">Certificates</span>
+            </div>
+            <div class="hero-stat-item">
+              <span class="stat-number" data-target="2">2</span>
+              <span class="stat-label">Internships</span>
             </div>
           </div>
         </div>
 
-        <!-- Contact Form -->
-        <div class="contact-form-card glass tilt-card reveal">
-          <form class="contact-form" id="contactForm">
-            <div class="form-row">
-              <div class="form-group">
-                <label for="contactName">Your Name</label>
-                <input type="text" id="contactName" name="name" placeholder="John Doe" required />
+        <!-- Right Physical 3D ID Card Stage -->
+        <div class="hero-col-right">
+          <div class="hero-stage-wrapper">
+            <div class="id-card-stage" id="idCardStage" tabindex="0" role="region" aria-label="Interactive 3D Identity Card for Harshit Mishra. Drag to rotate, click to inspect in HD.">
+              <div class="stage-top-bar">
+                <button type="button" class="stage-action-btn" id="cardBreakoutTriggerBtn" aria-label="Expand ID Card in High Definition">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                  <span>Inspect HD</span>
+                </button>
+                <button type="button" class="stage-action-btn" id="cardResetBtn" aria-label="Reset 3D card orientation">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                  <span>Reset</span>
+                </button>
               </div>
-              <div class="form-group">
-                <label for="contactEmail">Your Email</label>
-                <input type="email" id="contactEmail" name="email" placeholder="john@example.com" required />
+
+              <!-- Attractive Static Fallback when WebGL Unavailable or Reduced Motion -->
+              <div class="id-card-fallback" id="idCardFallback">
+                <div class="fallback-card">
+                  <img src="image.png" alt="Harshit Mishra portrait" class="fallback-avatar" />
+                  <h3>Harshit Mishra</h3>
+                  <p class="fallback-role">Data Analytics | AI / ML Engineer &amp; Full-Stack Dev</p>
+                  <div class="fallback-badge">IIMT College (AKTU) &bull; B.Tech IT &bull; CGPA 6.64</div>
+                </div>
               </div>
             </div>
 
-            <div class="form-group">
-              <label for="contactSubject">Subject</label>
-              <input type="text" id="contactSubject" name="subject" placeholder="Project Opportunity / Collaboration" required />
+            <!-- Accessible Non-Drag Card Control Dock -->
+            <div class="card-controls-dock" id="cardControlsDock">
+              <button type="button" class="dock-ctrl-btn" id="cardFlipBtn" aria-label="Flip 3D card between front and back">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+                <span>Flip Card</span>
+              </button>
+              <button type="button" class="dock-ctrl-btn" id="cardDotModeBtn" aria-label="Toggle portrait dot-sculpture view inside inspection modal">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="9" cy="15" r="1"/><circle cx="15" cy="15" r="1"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>
+                <span>Dot Portrait</span>
+              </button>
+              <button type="button" class="dock-ctrl-btn" id="cardTiltSensorBtn" aria-label="Enable optional device orientation tilt" style="display:none;">
+                <span>Enable Tilt</span>
+              </button>
             </div>
 
-            <div class="form-group">
-              <label for="contactMessage">Message</label>
-              <textarea id="contactMessage" name="message" rows="5" placeholder="Write your message here..." required></textarea>
+            <div class="card-hint-caption" id="cardHintText">
+              Drag to swing with physics &bull; Click card or Inspect HD to pop out
             </div>
-
-            <button type="submit" class="btn btn-primary submit-btn">
-              <span>Send Message</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-            </button>
-
-            <div class="form-status" id="formStatus"></div>
-          </form>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Footer -->
+    <!-- ===== SECTION 2: ABOUT ===== -->
+    <section class="section about-section" id="about">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="section-kicker">Background &amp; Profile</span>
+          <h2>About Me</h2>
+          <p>Combining applied machine learning, quantitative data analytics, and structured web software engineering.</p>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-profile-card studio-card reveal">
+            <div class="profile-photo-wrapper">
+              <img src="image.png" alt="Harshit Mishra" class="about-avatar" />
+            </div>
+            <div class="about-quick-details">
+              <h3>Harshit Mishra</h3>
+              <span class="quick-title">Data Analytics &bull; AI / ML Engineer &amp; Full-Stack Dev</span>
+              <p class="about-bio">
+                Final-year B.Tech Information Technology student at <strong>IIMT College of Engineering, Greater Noida (AKTU)</strong>. Experienced in predictive ML classification models, computer vision pipelines, database systems, and full-stack web architecture.
+              </p>
+              <div class="location-pill">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>Lucknow / Greater Noida, Uttar Pradesh, India</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="about-actions-grid reveal">
+            <div class="action-card">
+              <div class="action-card-header">
+                <div class="action-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                </div>
+                <span class="action-tag">Repositories</span>
+              </div>
+              <div>
+                <h4 class="action-title">GitHub Profiles</h4>
+                <p class="action-desc">Public repositories covering machine learning pipelines, vision tools, and web builds.</p>
+                <div class="github-dual-links">
+                  <a href="https://github.com/harshit-001-it" target="_blank" rel="noopener noreferrer" class="sub-link">@harshit-001-it &#8599;</a>
+                  <a href="https://github.com/har-001" target="_blank" rel="noopener noreferrer" class="sub-link">@har-001 &#8599;</a>
+                </div>
+              </div>
+            </div>
+
+            <a href="https://linkedin.com/in/harshit-mishra-51275b219" target="_blank" rel="noopener noreferrer" class="action-card">
+              <div class="action-card-header">
+                <div class="action-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+                </div>
+                <span class="action-tag">Network</span>
+              </div>
+              <div>
+                <h4 class="action-title">LinkedIn Profile</h4>
+                <p class="action-desc">Connect regarding data analytics, ML engineering internships, or full-time software roles.</p>
+                <span class="action-cta-text">Open LinkedIn &#8599;</span>
+              </div>
+            </a>
+
+            <a href="Harshit_Mishra_Resume.pdf" target="_blank" rel="noopener noreferrer" class="action-card highlight-card">
+              <div class="action-card-header">
+                <div class="action-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                </div>
+                <span class="action-tag">Document</span>
+              </div>
+              <div>
+                <h4 class="action-title">Official Resume</h4>
+                <p class="action-desc">Verified academic timeline, industrial internships, technical stack, and project overview.</p>
+                <span class="action-cta-text">View PDF &#8599;</span>
+              </div>
+            </a>
+
+            <a href="#contact" class="action-card">
+              <div class="action-card-header">
+                <div class="action-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                </div>
+                <span class="action-tag">Direct</span>
+              </div>
+              <div>
+                <h4 class="action-title">Direct Contact</h4>
+                <p class="action-desc">Reach out directly via verified contact details or the inquiry form below.</p>
+                <span class="action-cta-text">Go to Contact &#8595;</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 3: EXPERIENCE & EDUCATION ===== -->
+    <section class="section experience-section" id="experience">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="section-kicker">Experience</span>
+          <h2>Industrial Internships</h2>
+          <p>Verified engineering internships documented with official completion letters.</p>
+        </div>
+
+        <div class="experience-timeline">
+          <div class="timeline-item reveal">
+            <div class="timeline-dot" aria-hidden="true"></div>
+            <div class="timeline-card studio-card">
+              <div class="timeline-badge-row">
+                <span class="company-badge">Inamigos Foundation</span>
+                <span class="date-badge tabular-nums">Jul 2026 – Aug 2026</span>
+              </div>
+              <h3 class="role-title">AI Web Developer</h3>
+              <p class="role-desc">
+                Built an NGO donation platform and replicated core interactive web modules demonstrating responsive full-stack structure and clean code organization.
+              </p>
+              <div class="tech-tags-row">
+                <span class="tech-tag">HTML5 / CSS3</span>
+                <span class="tech-tag">JavaScript</span>
+                <span class="tech-tag">Full-Stack Modules</span>
+                <span class="tech-tag">Git</span>
+              </div>
+              <div class="timeline-cert-link">
+                <a href="Certificates/Inamigos Completion letter 1.pdf" target="_blank" rel="noopener noreferrer" class="cert-link-btn">
+                  <span>View Completion Letter</span>
+                  <span aria-hidden="true">&#8599;</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-item reveal">
+            <div class="timeline-dot" aria-hidden="true"></div>
+            <div class="timeline-card studio-card">
+              <div class="timeline-badge-row">
+                <span class="company-badge">InternPe</span>
+                <span class="date-badge tabular-nums">May 2025 – Jun 2025</span>
+              </div>
+              <h3 class="role-title">Python Programming Intern</h3>
+              <p class="role-desc">
+                Developed Python programming and algorithmic utility modules, practicing core data structures and structured problem solving across a one-month internship.
+              </p>
+              <div class="tech-tags-row">
+                <span class="tech-tag">Python 3</span>
+                <span class="tech-tag">Data Structures</span>
+                <span class="tech-tag">Algorithms</span>
+              </div>
+              <div class="timeline-cert-link">
+                <a href="Certificates/InternPe Completion Letter.png" target="_blank" rel="noopener noreferrer" class="cert-link-btn">
+                  <span>View Completion Document</span>
+                  <span aria-hidden="true">&#8599;</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section education-section" id="education">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="section-kicker">Education</span>
+          <h2>Academic Background</h2>
+          <p>Verified university engineering degree and CBSE schooling records.</p>
+        </div>
+
+        <div class="experience-timeline" id="educationTimeline">
+          <!-- Injected by main.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 4: SKILLS & LEARNING ROADMAPS ===== -->
+    <section class="section skills-section" id="skills">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="section-kicker">Capabilities</span>
+          <h2>Technical Skills</h2>
+          <p>Core technologies from Harshit's engineering background. Click any skill pill to inspect a curated 5-step learning roadmap and free documentation links.</p>
+        </div>
+
+        <div class="skill-instruction-banner reveal">
+          <div class="instruction-content">
+            <div class="instruction-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            </div>
+            <div>
+              <span class="instruction-title">Interactive Learning Pathways</span>
+              <p class="instruction-desc">Select any skill pill below to view structured step-by-step study plans, official references, and hands-on practice ideas.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="skills-grid" id="skillsGrid">
+          <!-- Injected by main.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 5: PROJECTS ===== -->
+    <section class="section projects-section" id="projects">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="section-kicker">Portfolio Works</span>
+          <h2>Verified Projects</h2>
+          <p>Source repositories audited across @har-001 and @harshit-001-it. Only currently deployed projects carry a live preview link; NIVA and n8n agents live in the dedicated AI Hub.</p>
+        </div>
+
+        <div class="project-filters reveal" id="projectFilters"></div>
+        <div class="projects-grid" id="projectsGrid"></div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 5B: EVIDENCE-BASED CASE STUDIES ===== -->
+    <section class="section case-studies-section" id="case-studies">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="section-kicker">Engineering Reports</span>
+          <h2>Case Studies &amp; Model Benchmarks</h2>
+          <p>Technical documentation derived directly from repository source files, model evaluation outputs, and documented system constraints.</p>
+        </div>
+
+        <div class="case-studies-grid" id="caseStudiesGrid">
+          <!-- Injected by main.js -->
+        </div>
+
+        <!-- Dedicated AI Hub Entry Banner (NIVA & n8n separated from ordinary gallery) -->
+        <div class="ai-hub-spotlight reveal" style="margin-top: 32px;">
+          <div class="ai-hub-spotlight-info">
+            <span class="section-kicker">Separate Operations Center</span>
+            <h3>Autonomous AI Hub (NIVA &amp; n8n Pipelines)</h3>
+            <p>Dedicated workspace housing both independent n8n automation agents (Remote Job Search &amp; Freelance Gig Radar with live execution triggers) and the NIVA assistant entry.</p>
+          </div>
+          <a href="ai-hub.html" class="btn btn-primary">
+            <span>Open AI Hub</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 6: CERTIFICATES ===== -->
+    <section class="section certs-section" id="certificates">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="section-kicker">Credentials</span>
+          <h2>Certifications &amp; Letters</h2>
+          <p>Verified completion documents stored in the repository archive.</p>
+        </div>
+
+        <div class="certificates-grid" id="certificatesGrid"></div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 7: CONTACT ===== -->
+    <section class="section contact-section" id="contact">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="section-kicker">Contact</span>
+          <h2>Get in Touch</h2>
+          <p>Direct verified communication channels and validated message relay.</p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-info-card studio-card reveal">
+            <div>
+              <h3>Let's connect on engineering opportunities</h3>
+              <p class="contact-lead">
+                Open to Data Analytics, Machine Learning, Python, and Full-Stack Software roles or project collaborations.
+              </p>
+            </div>
+
+            <div class="contact-channel-list">
+              <a href="mailto:harshitmishra1208@gmail.com" class="channel-item">
+                <div class="channel-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                </div>
+                <div>
+                  <span class="channel-label">Email</span>
+                  <span class="channel-val">harshitmishra1208@gmail.com</span>
+                </div>
+              </a>
+
+              <a href="tel:+918299608457" class="channel-item">
+                <div class="channel-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                </div>
+                <div>
+                  <span class="channel-label">Phone</span>
+                  <span class="channel-val tabular-nums">+91 8299608457</span>
+                </div>
+              </a>
+
+              <a href="https://linkedin.com/in/harshit-mishra-51275b219" target="_blank" rel="noopener noreferrer" class="channel-item">
+                <div class="channel-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+                </div>
+                <div>
+                  <span class="channel-label">LinkedIn</span>
+                  <span class="channel-val">linkedin.com/in/harshit-mishra-51275b219</span>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <div class="contact-form-card studio-card reveal">
+            <form class="contact-form" id="contactForm" novalidate>
+              <div class="hp-field" aria-hidden="true">
+                <label for="contactWebsite">Website</label>
+                <input type="text" id="contactWebsite" name="website" tabindex="-1" autocomplete="off" />
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="contactName">Your Name</label>
+                  <input type="text" id="contactName" name="name" placeholder="Full name" required minlength="2" maxlength="80" />
+                </div>
+                <div class="form-group">
+                  <label for="contactEmail">Email Address</label>
+                  <input type="email" id="contactEmail" name="email" placeholder="name@company.com" required maxlength="120" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="contactSubject">Subject</label>
+                <input type="text" id="contactSubject" name="subject" placeholder="Role inquiry or collaboration" required minlength="3" maxlength="140" />
+              </div>
+
+              <div class="form-group">
+                <label for="contactMessage">Message</label>
+                <textarea id="contactMessage" name="message" rows="5" placeholder="Write your inquiry details" required minlength="10" maxlength="2000"></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary submit-btn" id="contactSubmitBtn">
+                <span>Send Message</span>
+              </button>
+
+              <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== FOOTER ===== -->
   <footer class="footer">
     <div class="container footer-content">
       <div class="footer-left">
-        <span class="footer-brand">HARSHIT MISHRA</span>
-        <span class="footer-copy">&copy; 2026 • AI / ML Engineer &bull; Full-Stack Developer. All rights reserved.</span>
+        <span class="footer-brand">Harshit Mishra</span>
+        <span class="footer-copy">&copy; 2026 &bull; Data Analytics &bull; AI / ML Engineer &amp; Full-Stack Dev</span>
       </div>
       <div class="footer-links">
-        <a href="#hero">Back to Top ↑</a>
-        <a href="ai-hub.html">AI Hub ⚡</a>
-        <a href="Harshit_Mishra_Resume.pdf" target="_blank">Resume ↗</a>
+        <a href="#hero">Top</a>
+        <a href="ai-hub.html">AI Hub</a>
+        <a href="Harshit_Mishra_Resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
+        <a href="https://github.com/har-001" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </div>
   </footer>
 
-  <!-- ===== SKILL LEARNING ROADMAP & RESOURCES MODAL ===== -->
+  <!-- ===== MODALS ===== -->
+  <!-- Skill Learning Roadmap Modal -->
   <div class="skill-modal-overlay" id="skillModalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalSkillTitle">
-    <div class="skill-modal glass">
-      <button class="skill-modal-close" id="skillModalClose" aria-label="Close skill learning modal">&times;</button>
+    <div class="skill-modal">
+      <button class="skill-modal-close" id="skillModalClose" aria-label="Close skill roadmap">&times;</button>
       <div class="skill-modal-header">
-        <div class="skill-modal-icon" id="modalSkillIcon">💡</div>
-        <div class="skill-modal-titles">
-          <div class="skill-modal-badge-row">
-            <span class="skill-modal-badge" id="modalSkillCategory">AI &amp; Machine Learning</span>
-            <span class="skill-modal-subtag">Curated Learning Pathway</span>
-          </div>
-          <h3 class="skill-modal-title" id="modalSkillTitle">Skill Name</h3>
-          <p class="skill-modal-subtitle">Master this capability step-by-step with verified documentation, free courses, and practical projects.</p>
+        <div class="skill-modal-icon" id="modalSkillIcon" aria-hidden="true"></div>
+        <div>
+          <span class="skill-modal-badge" id="modalSkillCategory">Category</span>
+          <h3 class="skill-modal-title" id="modalSkillTitle">Skill Title</h3>
+          <p class="skill-modal-subtitle">5-step curriculum with official documentation and practical exercises.</p>
         </div>
       </div>
       <div class="skill-modal-body">
-        <div class="skill-modal-section">
-          <h4 class="section-subtitle">
-            <span class="subtitle-icon">🗺️</span>
-            <span>Step-by-Step Learning Roadmap (Beginner to Production)</span>
-          </h4>
-          <div class="roadmap-timeline" id="modalRoadmapTimeline">
-            <!-- Dynamically injected roadmap steps -->
-          </div>
+        <div>
+          <h4 class="section-subtitle">Learning Roadmap</h4>
+          <div class="roadmap-timeline" id="modalRoadmapTimeline"></div>
         </div>
-
-        <div class="skill-modal-section">
-          <h4 class="section-subtitle">
-            <span class="subtitle-icon">📚</span>
-            <span>Recommended Free Learning Resources &amp; Documentation</span>
-          </h4>
-          <div class="resources-grid" id="modalResourcesGrid">
-            <!-- Dynamically injected resource cards -->
-          </div>
+        <div>
+          <h4 class="section-subtitle">Recommended Free Documentation &amp; Courses</h4>
+          <div class="resources-grid" id="modalResourcesGrid"></div>
         </div>
-
-        <div class="skill-modal-section">
-          <h4 class="section-subtitle">
-            <span class="subtitle-icon">🛠️</span>
-            <span>Suggested Real-World Projects to Build</span>
-          </h4>
-          <ul class="projects-idea-list" id="modalProjectsList">
-            <!-- Dynamically injected project ideas -->
-          </ul>
+        <div>
+          <h4 class="section-subtitle">Suggested Practice Projects</h4>
+          <ul class="projects-idea-list" id="modalProjectsList"></ul>
         </div>
       </div>
       <div class="skill-modal-footer">
-        <button class="btn btn-secondary" id="skillModalCloseFooter">Done Learning</button>
-        <a href="https://github.com/har-001/Personal-Portfolio-Website" target="_blank" rel="noopener" class="btn btn-primary">
-          <span>Star on GitHub ⭐</span>
+        <button class="btn btn-secondary btn-sm" id="skillModalCloseFooter">Close</button>
+        <a href="https://github.com/har-001/Personal-Portfolio-Website" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+          <span>Portfolio Repository &#8599;</span>
         </a>
       </div>
     </div>
   </div>
 
-  <!-- Certificate Modal -->
-  <div class="cert-modal-overlay" id="certModalOverlay">
-    <div class="cert-modal glass">
-      <button class="cert-modal-close" id="certModalClose" aria-label="Close modal">&times;</button>
+  <!-- Evidence-Based Case Study Report Modal -->
+  <div class="case-modal-overlay" id="caseStudyModalOverlay" role="dialog" aria-modal="true" aria-labelledby="caseModalTitle">
+    <div class="case-modal">
+      <button class="case-modal-close" id="caseModalClose" aria-label="Close case study report">&times;</button>
+      <div class="skill-modal-header">
+        <div>
+          <span class="skill-modal-badge" id="caseModalKicker">Engineering Report</span>
+          <h3 class="skill-modal-title" id="caseModalTitle">Case Study Title</h3>
+          <p class="skill-modal-subtitle" id="caseModalSubtitle">Verified architecture and evaluation evidence</p>
+        </div>
+      </div>
+      <div class="skill-modal-body" id="caseModalBody"></div>
+      <div class="skill-modal-footer">
+        <button class="btn btn-secondary btn-sm" id="caseModalCloseFooter">Close Report</button>
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" id="caseModalRepoLink">Open Source Repository &#8599;</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Certificate Detail Modal -->
+  <div class="cert-modal-overlay" id="certModalOverlay" role="dialog" aria-modal="true" aria-labelledby="certModalTitle">
+    <div class="cert-modal">
+      <button class="cert-modal-close" id="certModalClose" aria-label="Close certificate details">&times;</button>
       <div class="cert-modal-header">
-        <div class="cert-modal-icon">🏆</div>
+        <div class="cert-modal-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+        </div>
         <div>
           <h3 class="cert-modal-title" id="certModalTitle">Certificate Title</h3>
-          <p class="cert-modal-issuer" id="certModalIssuer">Issuing Organization • Date</p>
+          <p class="cert-modal-issuer" id="certModalIssuer">Issuer &bull; Date</p>
         </div>
       </div>
-      <div class="cert-modal-body">
-        <div class="cert-verification-badge">
-          <span class="status-indicator-dot"></span>
-          <span>Authentic Document Verified</span>
+      <div class="skill-modal-body">
+        <div class="case-report-block">
+          <h4>Verified File Archive</h4>
+          <p id="certModalDesc"></p>
         </div>
-        <div class="cert-modal-section">
-          <h4>Validated Skills &amp; Domain Knowledge</h4>
+        <div>
+          <h4 class="section-subtitle">Covered Areas</h4>
           <ul class="cert-skills-list" id="certModalSkills"></ul>
         </div>
-        <div class="cert-modal-actions">
-          <a href="#" target="_blank" rel="noopener" class="btn btn-primary" id="certModalVerifyLink">
-            Inspect Original Document 📄 ↗
-          </a>
-        </div>
+      </div>
+      <div class="cert-modal-actions">
+        <button class="btn btn-secondary btn-sm" id="certModalDismissBtn">Close</button>
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" id="certModalVerifyLink">Open Document &#8599;</a>
       </div>
     </div>
   </div>
 
-  <!-- ===== 3D CYBER BREAKOUT INSPECTION MODAL ("TUT KE BAHAR AAYE") ===== -->
-  <div class="card-breakout-modal" id="cardBreakoutModal" aria-hidden="true" role="dialog" aria-label="3D Holographic Identity Pass Quantum Inspection">
+  <!-- 3D Breakout Inspection Modal + Dot-Sculpture Dissolve -->
+  <div class="card-breakout-modal" id="cardBreakoutModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Physical 3D Identity Card Inspection">
     <div class="card-breakout-backdrop" id="cardBreakoutBackdrop"></div>
     <div class="card-breakout-container">
-      <!-- Top Cyber HUD Header -->
       <div class="card-breakout-hud">
-        <div class="breakout-hud-left">
-          <span class="breakout-pulse-dot"></span>
-          <span class="breakout-hud-title">QUANTUM POD BREAKOUT // FULL-DEFINITION 3D INSPECTION</span>
-        </div>
+        <span class="breakout-hud-title">HM-2026 // Identity Pass Inspection</span>
         <div class="breakout-hud-actions">
-          <button class="breakout-hud-btn breakout-flip-trigger" id="breakoutFlipTriggerBtn" title="Flip Card (Front / Back)" aria-label="Flip Card">
-            <span class="btn-icon">🔄</span>
-            <span>Flip Card</span>
-          </button>
-          <button class="breakout-hud-btn breakout-close-trigger" id="breakoutCloseTriggerBtn" title="Return to Hero Pod" aria-label="Close Inspection">
-            <span class="btn-icon">✕</span>
-            <span>Return to Pod</span>
-          </button>
+          <button type="button" class="breakout-hud-btn" id="breakoutDotToggleBtn">Dot Sculpture</button>
+          <button type="button" class="breakout-hud-btn" id="breakoutFlipTriggerBtn">Flip</button>
+          <button type="button" class="breakout-hud-btn breakout-close-trigger" id="breakoutCloseTriggerBtn">Close</button>
         </div>
       </div>
 
-      <!-- 3D Perspective Stage -->
-      <div class="breakout-card-stage" id="breakoutCardStage" title="Click anywhere on card to flip front / back • Move mouse to tilt in 3D">
-        <!-- 3D Card Object -->
+      <div class="breakout-card-stage" id="breakoutCardStage" title="Click card to flip front/back or move pointer to tilt">
         <div class="breakout-card-3d" id="breakoutCard3D">
-          
-          <!-- ================= FRONT FACE ================= -->
+          <!-- Front Face -->
           <div class="breakout-face breakout-face-front">
             <div class="holographic-glare" id="breakoutGlareFront"></div>
-            
-            <!-- Tech Corner Brackets -->
-            <div class="card-corner-bracket top-left"></div>
-            <div class="card-corner-bracket top-right"></div>
-            <div class="card-corner-bracket bottom-left"></div>
-            <div class="card-corner-bracket bottom-right"></div>
-
-            <!-- Card Header -->
             <div class="breakout-card-header">
-              <div class="breakout-header-text">
-                <div class="college-title">IIMT COLLEGE OF ENGINEERING</div>
-                <div class="college-sub">AKTU // DEPT. OF INFORMATION TECHNOLOGY</div>
+              <div>
+                <div class="college-title">IIMT College of Engineering</div>
+                <div class="college-sub">AKTU &bull; Dept. of Information Technology</div>
               </div>
               <div class="breakout-status-pill">
-                <span class="status-live-beacon"></span>
-                <span>ONLINE // ACTIVE</span>
+                <span class="status-live-beacon" aria-hidden="true"></span>
+                <span>Active</span>
               </div>
             </div>
 
-            <!-- Avatar & Identity Core -->
             <div class="breakout-avatar-section">
-              <div class="breakout-avatar-frame">
-                <img src="image.png" alt="Harshit Mishra - AI/ML Engineer" class="breakout-avatar-img" />
-                <div class="avatar-holo-ring ring-1"></div>
-                <div class="avatar-holo-ring ring-2"></div>
+              <div class="breakout-avatar-frame" id="breakoutAvatarFrame" title="Click Dot Sculpture button above or photo to morph">
+                <img src="image.png" alt="Harshit Mishra" class="breakout-avatar-img" id="breakoutPortraitImg" />
+                <canvas class="breakout-dot-canvas" id="breakoutDotCanvas" width="304" height="304" aria-hidden="true"></canvas>
               </div>
-              <h2 class="breakout-name">HARSHIT MISHRA</h2>
-              <div class="breakout-role">AI / ML ENGINEER &amp; FULL-STACK DEVELOPER</div>
-              <div class="breakout-degree">B.Tech CSE (IT) • IIMT College of Engineering • CGPA: 6.64</div>
+              <h2 class="breakout-name">Harshit Mishra</h2>
+              <div class="breakout-role">Data Analytics &bull; AI / ML Engineer &amp; Full-Stack Dev</div>
+              <div class="breakout-degree tabular-nums">B.Tech CSE (IT) &bull; CGPA: 6.64 &bull; Batch 2023–Present</div>
             </div>
 
-            <!-- Verified Skills Badges Grid -->
             <div class="breakout-skills-chips">
-              <span class="breakout-chip">PYTHON 3</span>
-              <span class="breakout-chip">MACHINE LEARNING</span>
-              <span class="breakout-chip">TENSORFLOW</span>
-              <span class="breakout-chip">REACT.JS</span>
-              <span class="breakout-chip">DEEP LEARNING</span>
-              <span class="breakout-chip">OPENCV</span>
+              <span class="breakout-chip">Python 3</span>
+              <span class="breakout-chip">Scikit-Learn</span>
+              <span class="breakout-chip">TensorFlow</span>
+              <span class="breakout-chip">React.js</span>
+              <span class="breakout-chip">OpenCV</span>
+              <span class="breakout-chip">MySQL</span>
             </div>
 
-            <!-- Hardware Security Chip & Clearance -->
             <div class="breakout-chip-row">
-              <div class="breakout-emv-chip" title="Hardware Security Smart Chip">
+              <div class="breakout-emv-chip" aria-hidden="true">
                 <div class="chip-line line-h"></div>
                 <div class="chip-line line-v"></div>
-                <div class="chip-core"></div>
               </div>
-              <div class="breakout-clearance-meta">
-                <div class="clearance-level">CLEARANCE: LEVEL-5 ACTIVE</div>
-                <div class="clearance-batch">ID: HM-2026-IT // BATCH: 2022-2026</div>
-              </div>
-            </div>
-
-            <!-- Quantum Security Verification Console (Zero Barcode) -->
-            <div class="breakout-quantum-console">
-              <div class="quantum-console-left">
-                <div class="console-badge-title">🛡️ SECURE QUANTUM ID</div>
-                <div class="console-badge-sub">● BIOMETRIC-AUTHENTICATED // LEVEL-5</div>
-              </div>
-              <div class="quantum-console-right">
-                <div class="console-sig">SHA-256: 7F8E-HM26-AKTU</div>
-                <div class="console-validity">VALIDITY: 2022 – 2026 ACTIVE</div>
+              <div class="breakout-clearance-meta tabular-nums">
+                <div class="clearance-level">Credential ID: HM-2026-IT</div>
+                <div class="clearance-batch">Lucknow / Greater Noida, UP, India</div>
               </div>
             </div>
 
-            <!-- Interactive Hint Prompt -->
             <div class="breakout-card-prompt">
-              <span>🔄 Click anywhere to flip credentials back face &bull; Tilt mouse in 3D</span>
+              Click card to flip credentials &bull; Toggle Dot Sculpture above
             </div>
           </div>
 
-          <!-- ================= BACK FACE ================= -->
+          <!-- Back Face -->
           <div class="breakout-face breakout-face-back">
             <div class="holographic-glare" id="breakoutGlareBack"></div>
-
-            <!-- Tech Corner Brackets -->
-            <div class="card-corner-bracket top-left"></div>
-            <div class="card-corner-bracket top-right"></div>
-            <div class="card-corner-bracket bottom-left"></div>
-            <div class="card-corner-bracket bottom-right"></div>
-
-            <!-- Magnetic Encrypted Stripe -->
-            <div class="breakout-magnetic-stripe">
-              <div class="mag-holo-track"></div>
-            </div>
+            <div class="breakout-magnetic-stripe"></div>
 
             <div class="breakout-back-header">
-              <div class="back-title">ACADEMIC &amp; PROFESSIONAL CREDENTIALS</div>
-              <div class="back-subtitle">OFFICIAL VERIFIED RECORD // HARSHIT MISHRA</div>
+              <div class="back-title">Verified Academic &amp; Engineering Summary</div>
+              <div class="back-subtitle">Sourced strictly from official resume &amp; repository archives</div>
             </div>
 
-            <!-- Academic Milestones -->
             <div class="breakout-section-box">
-              <div class="box-heading">🎓 Verified Academic Milestones</div>
+              <div class="box-heading">Academic Record</div>
+              <ul class="breakout-list tabular-nums">
+                <li><strong>B.Tech IT</strong> — IIMT College, AKTU (CGPA: 6.64 • 2023–Present)</li>
+                <li><strong>Class XII (CBSE)</strong> — Army Public School, Lucknow (71.6% • 2023)</li>
+                <li><strong>Class X (CBSE)</strong> — Army Public School, Lucknow (91.4% • 2021)</li>
+              </ul>
+            </div>
+
+            <div class="breakout-section-box">
+              <div class="box-heading">Internships</div>
               <ul class="breakout-list">
-                <li><strong>B.Tech in CSE (IT)</strong> — IIMT College of Engineering (CGPA: 6.64)</li>
-                <li><strong>Class XII CBSE</strong> — Army Public School, Lucknow (71.6% • 2023)</li>
-                <li><strong>Class X CBSE</strong> — Army Public School, Lucknow (91.4% • 2021)</li>
+                <li><strong>AI Web Developer</strong> — Inamigos Foundation (Jul–Aug 2026)</li>
+                <li><strong>Python Programming Intern</strong> — InternPe (May–Jun 2025)</li>
               </ul>
             </div>
 
-            <!-- Industrial Internships -->
-            <div class="breakout-section-box purple">
-              <div class="box-heading">💼 Verified Industrial Internships</div>
+            <div class="breakout-section-box">
+              <div class="box-heading">Selected Repositories</div>
               <ul class="breakout-list">
-                <li><strong>AI Web Developer</strong> — Inamigos Foundation (Jul 2026 – Aug 2026)<br /><span class="list-sub">Engineered NGO donation portal and responsive web modules.</span></li>
-                <li><strong>Python Programming Intern</strong> — InternPe (May 2025 – Jun 2025)<br /><span class="list-sub">Built modular Python scripts, algorithms, and data structures.</span></li>
+                <li>Personal Portfolio Website (Live on Vercel)</li>
+                <li>Diabetes &amp; Heart Disease ML Prediction Pipelines</li>
+                <li>Human Emotion Recognition (MobileNetV2 / FastAPI)</li>
+                <li>Sonar Rock vs Mine Classifier &amp; Fake News NLP</li>
               </ul>
             </div>
 
-            <!-- GitHub Repositories -->
-            <div class="breakout-section-box green">
-              <div class="box-heading">🚀 Verified GitHub Repositories (@har-001 &amp; @harshit-001-it)</div>
-              <ul class="breakout-list compact">
-                <li>• Personal Portfolio Website (3D WebGL, Physics) <span class="tag-live">[LIVE DEMO]</span></li>
-                <li>• NIVA AI Task &amp; Conversational Assistant (Python, LLM)</li>
-                <li>• Human Emotion Recognition System (CNN, OpenCV, Deep Learning)</li>
-                <li>• Diabetes &amp; Heart Disease Prediction Models (Scikit-Learn ML)</li>
-                <li>• VedoraAI Trading Market Prediction Bot &amp; Platform (Python)</li>
-              </ul>
-            </div>
-
-            <!-- Digital Holographic Signature & Verification -->
             <div class="breakout-sig-row">
-              <div class="breakout-sig-box">
-                <span class="sig-cursive">Harshit Mishra</span>
-                <span class="sig-label">AUTHORIZED CRYPTOGRAPHIC SIGNATURE</span>
+              <div>
+                <div class="sig-name">Harshit Mishra</div>
+                <div>harshitmishra1208@gmail.com</div>
               </div>
-              <div class="breakout-links-box">
-                <div class="link-item">github.com/har-001</div>
-                <div class="link-item">github.com/harshit-001-it</div>
+              <div style="text-align:right;">
+                <div>github.com/har-001</div>
+                <div>github.com/harshit-001-it</div>
               </div>
             </div>
 
-            <!-- Interactive Hint Prompt -->
             <div class="breakout-card-prompt">
-              <span>↺ Click anywhere to flip front face &bull; [Esc] to return to pod</span>
+              Click anywhere to flip front &bull; Esc to close
             </div>
           </div>
+        </div>
+      </div>
+      <div class="breakout-footer-hud">Move cursor to tilt &bull; Space/Click to flip &bull; Esc to close</div>
+    </div>
+  </div>
 
+  <!-- ===== PORTFOLIO GROUNDED AI CHATBOT WIDGET ===== -->
+  <div class="chatbot-launcher" id="chatbotRoot">
+    <button type="button" class="chatbot-toggle-btn" id="chatbotToggleBtn" aria-expanded="false" aria-controls="chatbotDrawer">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Ask Portfolio AI</span>
+    </button>
+
+    <aside class="chatbot-drawer" id="chatbotDrawer" role="dialog" aria-label="Harshit Mishra Portfolio Assistant">
+      <div class="chatbot-header">
+        <div>
+          <div class="chatbot-header-title">Portfolio Assistant</div>
+          <div class="chatbot-header-sub">Grounded server-side assistant</div>
+        </div>
+        <button type="button" class="chatbot-close-btn" id="chatbotCloseBtn" aria-label="Close assistant">&times;</button>
+      </div>
+
+      <div class="chatbot-messages" id="chatbotMessages" aria-live="polite">
+        <div class="chat-msg bot">
+          Ask about Harshit Mishra's verified skills, education, internships, ML case studies, or public repositories. Responses come strictly from the server-side AI endpoint when configured.
         </div>
       </div>
 
-      <!-- Bottom Hint Bar -->
-      <div class="breakout-footer-hud">
-        <span>⚡ 3D Real-Time Physics Active • Mouse-tilt parallax • Click card or button to rotate 180°</span>
+      <div class="chatbot-suggestions">
+        <button type="button" class="chat-suggest-btn" data-q="What are Harshit's verified ML projects?">ML projects</button>
+        <button type="button" class="chat-suggest-btn" data-q="What is his academic and internship background?">Education &amp; internships</button>
+        <button type="button" class="chat-suggest-btn" data-q="What results did the Diabetes Prediction model achieve?">Diabetes results</button>
       </div>
-    </div>
+
+      <form class="chatbot-form" id="chatbotForm">
+        <input type="text" class="chatbot-input" id="chatbotInput" placeholder="Ask a question..." maxlength="500" autocomplete="off" required />
+        <button type="submit" class="btn btn-primary btn-sm" id="chatbotSendBtn">Send</button>
+      </form>
+    </aside>
   </div>
 
-  <!-- Floating Companion Character Selector Dock -->
+  <!-- ===== FLOATING COMPANION CHARACTER SELECTOR ===== -->
   <div class="companion-dock" id="companionDock">
-    <button class="dock-toggle-btn" id="dockToggleBtn" title="Choose Companion Character" aria-label="Toggle Companion Selector">
-      <span class="dock-icon" id="activeCompanionIcon">🛸</span>
+    <button type="button" class="dock-toggle-btn" id="dockToggleBtn" aria-label="Select 3D companion character" aria-expanded="false">
+      <span class="dock-icon" id="activeCompanionIcon">D1</span>
       <span class="dock-label">Companion</span>
-      <span class="dock-arrow">▾</span>
     </button>
     <div class="dock-menu" id="dockMenu">
-      <div class="dock-header">Choose Companion</div>
-      <button class="dock-char-btn active" data-char="drone"><span class="char-icon">🛸</span><span class="char-name">Cyber Drone</span></button>
-      <button class="dock-char-btn" data-char="astronaut"><span class="char-icon">👨‍🚀</span><span class="char-name">Astronaut</span></button>
-      <button class="dock-char-btn" data-char="robocat"><span class="char-icon">🐱</span><span class="char-name">Robo-Cat</span></button>
-      <button class="dock-char-btn" data-char="spark"><span class="char-icon">✨</span><span class="char-name">Neural Spark</span></button>
-      <button class="dock-char-btn" data-char="mecha"><span class="char-icon">🤖</span><span class="char-name">Mecha Bot</span></button>
+      <div class="dock-header">Select 3D Companion</div>
+      <button type="button" class="dock-char-btn active" data-char="drone"><span class="char-icon">D1</span><span class="char-name">Cyber Drone</span></button>
+      <button type="button" class="dock-char-btn" data-char="astronaut"><span class="char-icon">A2</span><span class="char-name">Astronaut</span></button>
+      <button type="button" class="dock-char-btn" data-char="robocat"><span class="char-icon">R3</span><span class="char-name">Robo-Cat</span></button>
+      <button type="button" class="dock-char-btn" data-char="spark"><span class="char-icon">S4</span><span class="char-name">Neural Spark</span></button>
+      <button type="button" class="dock-char-btn" data-char="mecha"><span class="char-icon">M5</span><span class="char-name">Mecha Bot</span></button>
     </div>
   </div>
 
-  <!-- Three.js Engine -->
-  <script src="js/three.min.js"></script>
-  <!-- 5-in-1 Interactive Companion Engine -->
-  <script src="js/companion.js?v=v3-companion-upgrade"></script>
-  <!-- Main Application Script -->
-  <script src="js/main.js?v=v3-companion-upgrade"></script>
+  <!-- Engines & Application Scripts -->
+  <script src="js/three.min.js" defer></script>
+  <script src="js/companion.js?v=midnight-studio-v4" defer></script>
+  <script src="js/chatbot.js?v=midnight-studio-v4" defer></script>
+  <script src="js/main.js?v=midnight-studio-v4" defer></script>
 </body>
 </html>
-

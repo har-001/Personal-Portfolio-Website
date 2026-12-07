@@ -1,318 +1,313 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Autonomous AI Hub | Harshit Mishra</title>
-  <meta name="description" content="Autonomous AI Operations Center: NIVA Assistant, n8n Remote Job Search Agent, and n8n Freelance Gig Radar by Harshit Mishra." />
+  <meta name="description" content="Dedicated operations showcase for Harshit Mishra's NIVA Assistant and two independent n8n automation agents (Remote Job Search &amp; Freelance Gig Radar)." />
+  <link rel="canonical" href="https://personal-portfolio-website-26gf.vercel.app/ai-hub" />
 
-  <!-- Google Fonts -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Autonomous AI Hub | Harshit Mishra" />
+  <meta property="og:description" content="Dedicated showcase for NIVA Assistant (in development) and dual independent n8n job &amp; freelance workflow runners." />
+  <meta property="og:url" content="https://personal-portfolio-website-26gf.vercel.app/ai-hub" />
+
+  <script>
+    (function () {
+      document.documentElement.classList.remove('no-js');
+      try {
+        var saved = localStorage.getItem('harshit_portfolio_theme');
+        var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        var theme = (saved === 'light' || saved === 'dark') ? saved : (prefersLight ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
-  <!-- Base and Hub Stylesheets -->
-  <link rel="stylesheet" href="css/styles.css?v=fresh-build-v2" />
-  <link rel="stylesheet" href="css/ai-hub.css?v=fresh-build-v2" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+  <link rel="stylesheet" href="css/styles.css?v=midnight-studio-v4" />
+  <link rel="stylesheet" href="css/ai-hub.css?v=midnight-studio-v4" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2307111F'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='600' fill='%23F4F7FB'>HM</text></svg>" />
 </head>
 <body class="ai-hub-body">
+  <a href="#hub-main" class="skip-link">Skip to workstations</a>
 
-  <!-- Full-Page Background WebGL Space Canvas -->
-  <canvas class="webgl-canvas" id="webglCanvas"></canvas>
-
-  <!-- Non-blocking Micro-Companion Canvas -->
-  <canvas class="companion-canvas" id="companionCanvas"></canvas>
-
-  <!-- Atmospheric Glows -->
-  <div class="ambient-glow glow-1"></div>
-  <div class="ambient-glow glow-2"></div>
+  <canvas class="webgl-canvas" id="webglCanvas" aria-hidden="true"></canvas>
+  <canvas class="companion-canvas" id="companionCanvas" aria-hidden="true"></canvas>
 
   <!-- ===== TOP HEADER ===== -->
   <header class="hub-header">
     <div class="hub-header-container">
       <div class="hub-header-left">
         <a href="index.html" class="hub-back-btn" title="Return to Main Portfolio">
-          <span class="back-arrow">←</span>
-          <span>Back to Portfolio</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <span>Portfolio</span>
         </a>
         <div class="hub-brand-block">
-          <span class="hub-badge-pill">
-            <span class="hub-live-dot"></span>
-            OPERATIONAL ENVIRONMENT
-          </span>
-          <h1 class="hub-main-title">Autonomous AI Hub</h1>
+          <span class="hub-badge-pill">Autonomous Operations</span>
+          <h1 class="hub-main-title">AI &amp; n8n Automation Hub</h1>
         </div>
       </div>
 
       <div class="hub-header-right">
-        <div class="hub-system-status">
-          <span class="status-indicator-dot"></span>
-          <span class="status-label">3 Autonomous Workstations</span>
-        </div>
+        <span class="hub-system-status">2 n8n Agents &bull; 1 AI Entry</span>
+        <button class="theme-toggle" id="hubThemeToggle" aria-label="Switch color theme">
+          <svg id="hubIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="display:none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="hubIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- ===== MAIN CONTENT ===== -->
-  <main class="hub-main container">
+  <!-- ===== MAIN WORKSTATIONS ===== -->
+  <main id="hub-main" class="hub-main container">
+    <!-- Compact Workstations Section (Visible Immediately Without Long Intro) -->
+    <section class="workstations-intro">
+      <div class="section-heading">
+        <span class="section-kicker">Dedicated Hub</span>
+        <h2>Autonomous Systems &amp; n8n Pipelines</h2>
+        <p>Launch either n8n agent independently with one-click automated execution and apply/bid flows, or check NIVA deployment status.</p>
+      </div>
 
-    <!-- 3D Roaming Mascot Section -->
+      <div class="workstations-grid">
+        <!-- WORKSTATION 1: NIVA ASSISTANT -->
+        <article class="hub-workstation-card studio-card" id="nivaCard">
+          <div>
+            <div class="workstation-top">
+              <div class="workstation-icon-wrapper" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></svg>
+              </div>
+              <span class="workstation-status-tag">Building in progress</span>
+            </div>
+
+            <div class="workstation-info">
+              <h3 class="workstation-name">NIVA Assistant</h3>
+              <span class="workstation-role">Multimodal Personal AI System</span>
+              <p class="workstation-desc">
+                Standalone conversational and task automation assistant under active development using Node.js, TypeScript, and Next.js (@har-001/NIVA).
+              </p>
+            </div>
+
+            <div class="workstation-features">
+              <span class="tech-tag">Node.js</span>
+              <span class="tech-tag">TypeScript</span>
+              <span class="tech-tag">Next.js 15</span>
+            </div>
+          </div>
+
+          <div class="workstation-action">
+            <button type="button" class="btn btn-primary hub-launch-btn" id="launchNivaBtn">
+              <span>Open NIVA Assistant</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- WORKSTATION 2: n8n JOB SEARCH AGENT (#1 INDEPENDENT) -->
+        <article class="hub-workstation-card studio-card" id="jobAgentCard">
+          <div>
+            <div class="workstation-top">
+              <div class="workstation-icon-wrapper" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </div>
+              <span class="workstation-status-tag ok">n8n Agent 01 &bull; Live Feeds</span>
+            </div>
+
+            <div class="workstation-info">
+              <h3 class="workstation-name">n8n Remote Job Search Agent</h3>
+              <span class="workstation-role">Automated Role Fetcher &amp; Resume Matcher</span>
+              <p class="workstation-desc">
+                Independent n8n-style execution pipeline querying live public remote APIs (Remotive &amp; ArbeitNow), scoring resume keyword match, and routing directly to Apply links.
+              </p>
+            </div>
+
+            <div class="workstation-features">
+              <span class="tech-tag">Remotive API</span>
+              <span class="tech-tag">ArbeitNow API</span>
+              <span class="tech-tag">Skill Scoring</span>
+            </div>
+          </div>
+
+          <div class="workstation-action">
+            <button type="button" class="btn btn-primary hub-launch-btn" id="launchJobAgentBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>Run n8n Job Agent</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- WORKSTATION 3: n8n FREELANCE GIG RADAR (#2 INDEPENDENT) -->
+        <article class="hub-workstation-card studio-card" id="freelanceCard">
+          <div>
+            <div class="workstation-top">
+              <div class="workstation-icon-wrapper" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+              </div>
+              <span class="workstation-status-tag ok">n8n Agent 02 &bull; Bid Studio</span>
+            </div>
+
+            <div class="workstation-info">
+              <h3 class="workstation-name">n8n Freelance Gig Radar</h3>
+              <span class="workstation-role">Contract Scanner &amp; Proposal Drafter</span>
+              <p class="workstation-desc">
+                Independent pipeline filtering Python, ML, OpenCV, and n8n freelance briefs, auto-generating repo-grounded bid pitches with marketplace search dispatch.
+              </p>
+            </div>
+
+            <div class="workstation-features">
+              <span class="tech-tag">Opportunity Scan</span>
+              <span class="tech-tag">Pitch Draft</span>
+              <span class="tech-tag">Bid Log</span>
+            </div>
+          </div>
+
+          <div class="workstation-action">
+            <button type="button" class="btn btn-primary hub-launch-btn" id="launchFreelanceBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>Run n8n Freelance Agent</span>
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Restrained 3D Sentinel Patrol Stage -->
     <section class="roaming-bot-section">
-      <div class="roaming-stage-card glass">
+      <div class="roaming-stage-card studio-card">
         <div class="roaming-header-row">
-          <div class="roaming-title-block">
-            <span class="roaming-kicker">Autonomous Cyber Mascot</span>
-            <h2 class="roaming-title">Patrol Bot &bull; Sentinel-01</h2>
+          <div>
+            <span class="roaming-kicker">Telemetry View</span>
+            <h2 class="roaming-title">Sentinel-01 Patrol Stage</h2>
           </div>
           <div class="roaming-speech-bubble" id="roamingSpeechBubble">
-            <span class="bubble-icon">💬</span>
-            <span class="bubble-text" id="roamingBubbleText">Patrolling cyber runway • All 3 workstations ready for launch</span>
+            <span class="bubble-text" id="roamingBubbleText">Both n8n workstations ready for independent execution</span>
           </div>
         </div>
 
         <div class="roaming-canvas-container" id="roamingBotContainer">
-          <canvas id="roamingBotCanvas"></canvas>
-          <div class="roaming-canvas-hint">Click Sentinel-01 to ping radar sweep 📡</div>
+          <canvas id="roamingBotCanvas" aria-label="Interactive 3D sentinel patrol unit"></canvas>
+          <div class="roaming-canvas-hint">Click canvas to ping sentinel telemetry</div>
         </div>
       </div>
     </section>
-
-    <!-- Workstations Showcase Header -->
-    <section class="workstations-intro">
-      <div class="section-heading text-center">
-        <span class="section-kicker">Autonomous Intelligence Systems</span>
-        <h2 class="gradient-text">Operations Workstations</h2>
-        <p>Direct launch access to Harshit's conversational assistant, automated job search pipeline, and freelance gig radar.</p>
-        <div class="decor-line"><span class="dot"></span></div>
-      </div>
-
-      <!-- 3 Workstation Launch Cards -->
-      <div class="workstations-grid">
-
-        <!-- WORKSTATION 1: NIVA CONVERSATIONAL ASSISTANT -->
-        <div class="hub-workstation-card glass tilt-card" id="nivaCard">
-          <div class="card-glow-bg"></div>
-          <div class="workstation-top">
-            <div class="workstation-icon-wrapper niva-icon-glow">
-              <span class="workstation-icon">🤖</span>
-            </div>
-            <div class="workstation-status">
-              <span class="status-dot green"></span>
-              <span>READY FOR LAUNCH</span>
-            </div>
-          </div>
-
-          <div class="workstation-info">
-            <h3 class="workstation-name">NIVA Autonomous Assistant</h3>
-            <span class="workstation-role">Conversational Knowledge Terminal</span>
-            <p class="workstation-desc">
-              Grounded conversational assistant trained on Harshit Mishra's authentic resume credentials, machine learning models, research projects, and verified industrial experience at Inamigos Foundation &amp; InternPe.
-            </p>
-          </div>
-
-          <div class="workstation-features">
-            <span class="feat-pill">Context Grounded</span>
-            <span class="feat-pill">Resume Intelligence</span>
-            <span class="feat-pill">Natural Dialogue</span>
-          </div>
-
-          <div class="workstation-action">
-            <button class="btn btn-primary hub-launch-btn" id="launchNivaBtn" data-system="niva">
-              <span>⚡ Launch NIVA AI Assistant</span>
-              <span class="btn-arrow">↗</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- WORKSTATION 2: n8n JOB SEARCH AGENT (DIRECT OPEN) -->
-        <div class="hub-workstation-card glass tilt-card" id="jobAgentCard">
-          <div class="card-glow-bg"></div>
-          <div class="workstation-top">
-            <div class="workstation-icon-wrapper job-icon-glow">
-              <span class="workstation-icon">⚡</span>
-            </div>
-            <div class="workstation-status">
-              <span class="status-dot cyan"></span>
-              <span>DIRECT PIPELINE READY</span>
-            </div>
-          </div>
-
-          <div class="workstation-info">
-            <h3 class="workstation-name">n8n Remote Job Search Agent</h3>
-            <span class="workstation-role">Autonomous Remote Career Radar</span>
-            <p class="workstation-desc">
-              Automated workflow pipeline scouting remote AI/ML, Python, and Software roles across global aggregators (RemoteOK, Remotive, ArbeitNow) with intelligent keyword match scoring and direct apply routing.
-            </p>
-          </div>
-
-          <div class="workstation-features">
-            <span class="feat-pill">Multi-Portal Ingest</span>
-            <span class="feat-pill">AI Match Scorer</span>
-            <span class="feat-pill">Direct Apply ↗</span>
-          </div>
-
-          <div class="workstation-action">
-            <button class="btn btn-primary hub-launch-btn" id="launchJobAgentBtn" data-system="n8n-jobs">
-              <span>⚡ Open Job Search Agent</span>
-              <span class="btn-arrow">↗</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- WORKSTATION 3: n8n FREELANCE GIG FINDER (DIRECT OPEN) -->
-        <div class="hub-workstation-card glass tilt-card" id="freelanceCard">
-          <div class="card-glow-bg"></div>
-          <div class="workstation-top">
-            <div class="workstation-icon-wrapper freelance-icon-glow">
-              <span class="workstation-icon">💼</span>
-            </div>
-            <div class="workstation-status">
-              <span class="status-dot violet"></span>
-              <span>DIRECT RADAR READY</span>
-            </div>
-          </div>
-
-          <div class="workstation-info">
-            <h3 class="workstation-name">n8n Freelance Gig Radar</h3>
-            <span class="workstation-role">Client Contract Scanner &amp; Proposal Bot</span>
-            <p class="workstation-desc">
-              Monitors global contract marketplaces (Upwork, Freelancer, Fiverr) for Python scripts, computer vision models, and data pipelines. Features automated AI proposal generator tailored to Harshit's portfolio.
-            </p>
-          </div>
-
-          <div class="workstation-features">
-            <span class="feat-pill">Market Radar</span>
-            <span class="feat-pill">AI Proposal Bot</span>
-            <span class="feat-pill">Bid Management</span>
-          </div>
-
-          <div class="workstation-action">
-            <button class="btn btn-primary hub-launch-btn" id="launchFreelanceBtn" data-system="n8n-freelance">
-              <span>⚡ Open Freelance Radar</span>
-              <span class="btn-arrow">↗</span>
-            </button>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
   </main>
 
-  <!-- ===== MODAL 1: n8n JOB SEARCH AGENT CONSOLE (DIRECT OPEN) ===== -->
-  <div class="hub-modal-overlay" id="jobAgentModal">
-    <div class="hub-modal-window glass wide-window">
+  <!-- ===== MODAL 1: n8n JOB SEARCH AGENT CONSOLE ===== -->
+  <div class="hub-modal-overlay" id="jobAgentModal" role="dialog" aria-modal="true" aria-labelledby="jobModalTitle">
+    <div class="hub-modal-window wide-window">
       <div class="hub-modal-header">
-        <div class="modal-header-left">
-          <div class="modal-header-icon job-color">⚡</div>
-          <div>
-            <h3 class="modal-header-title">n8n Remote Job Search Agent</h3>
-            <span class="modal-header-sub">Continuous Opportunity Radar &bull; Multi-Portal Aggregator</span>
-          </div>
+        <div>
+          <h3 class="modal-header-title" id="jobModalTitle">n8n Remote Job Search Agent</h3>
+          <span class="modal-header-sub">Queries Remotive &amp; ArbeitNow public APIs &bull; Matches against Harshit's skills</span>
         </div>
         <div class="modal-header-right">
-          <button class="btn btn-secondary trigger-sync-btn" id="syncJobsBtn">
-            <span>Sync n8n Webhook</span> 🔄
+          <button type="button" class="btn btn-primary btn-sm" id="runJobWorkflowBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Run Pipeline</span>
           </button>
-          <button class="hub-modal-close" id="closeJobAgentBtn" aria-label="Close Job Agent">&times;</button>
+          <button type="button" class="hub-modal-close" id="closeJobAgentBtn" aria-label="Close Job Agent">&times;</button>
         </div>
       </div>
 
       <div class="job-console-body">
-        <!-- Controls & Filters Bar -->
+        <div class="n8n-workflow-strip" id="jobWorkflowStrip">
+          <div class="workflow-node" id="jobStepTrigger">01 Trigger</div>
+          <span class="workflow-arrow" aria-hidden="true">&#8594;</span>
+          <div class="workflow-node" id="jobStepFetch">02 API Search</div>
+          <span class="workflow-arrow" aria-hidden="true">&#8594;</span>
+          <div class="workflow-node" id="jobStepScore">03 Resume Match</div>
+          <span class="workflow-arrow" aria-hidden="true">&#8594;</span>
+          <div class="workflow-node" id="jobStepReady">04 Apply Routing</div>
+        </div>
+
+        <div class="pipeline-log-line tabular-nums" id="jobPipelineStatus">
+          Click Run Pipeline above to execute automated job discovery.
+        </div>
+
         <div class="job-filter-bar">
           <div class="search-input-wrapper">
-            <input type="text" id="jobSearchInput" class="hub-search-field" placeholder="Search title or technology (e.g. Python, Machine Learning)..." />
+            <input type="text" id="jobSearchInput" class="hub-search-field" placeholder="Filter company, title, or tag..." aria-label="Filter jobs" />
           </div>
           <div class="filter-dropdowns">
-            <select id="jobTypeFilter" class="hub-select-field">
-              <option value="all">All Role Types</option>
-              <option value="Machine Learning">Machine Learning / AI</option>
-              <option value="Python">Python Developer</option>
+            <select id="jobTypeFilter" class="hub-select-field" aria-label="Filter role type">
+              <option value="all">All Roles</option>
+              <option value="AI / ML">AI &amp; ML</option>
+              <option value="Python">Python &amp; Backend</option>
               <option value="Data">Data Analytics</option>
-              <option value="Full-Stack">Full-Stack / Web</option>
+              <option value="Frontend">Web &amp; Full-Stack</option>
             </select>
-            <div class="job-counter-pill">
-              <span id="jobsCount">0</span> Roles Loaded
-            </div>
+            <div class="job-counter-pill tabular-nums"><span id="jobsCount">0</span> Roles</div>
           </div>
         </div>
 
-        <!-- Workflow Execution Status Strip -->
-        <div class="n8n-workflow-strip">
-          <div class="workflow-node complete"><span class="node-icon">⏱</span> Cron Trigger</div>
-          <div class="workflow-arrow">→</div>
-          <div class="workflow-node complete"><span class="node-icon">🌐</span> Multi-Portal API</div>
-          <div class="workflow-arrow">→</div>
-          <div class="workflow-node complete"><span class="node-icon">🔍</span> Resume Matcher (85%+)</div>
-          <div class="workflow-arrow">→</div>
-          <div class="workflow-node active"><span class="node-icon">📬</span> Dispatch &amp; Alerts</div>
-        </div>
-
-        <!-- Jobs Grid Container -->
-        <div class="jobs-list-container" id="jobsList">
-          <!-- Dynamic Job Cards injected here -->
-        </div>
+        <div class="jobs-list-container" id="jobsList"></div>
       </div>
     </div>
   </div>
 
-  <!-- ===== MODAL 2: n8n FREELANCE GIG FINDER CONSOLE (DIRECT OPEN) ===== -->
-  <div class="hub-modal-overlay" id="freelanceModal">
-    <div class="hub-modal-window glass wide-window">
+  <!-- ===== MODAL 2: n8n FREELANCE GIG RADAR CONSOLE ===== -->
+  <div class="hub-modal-overlay" id="freelanceModal" role="dialog" aria-modal="true" aria-labelledby="freelanceModalTitle">
+    <div class="hub-modal-window wide-window">
       <div class="hub-modal-header">
-        <div class="modal-header-left">
-          <div class="modal-header-icon freelance-color">💼</div>
-          <div>
-            <h3 class="modal-header-title">n8n Freelance Gig Finder &amp; Proposal Bot</h3>
-            <span class="modal-header-sub">Global Contract Radar &bull; Automated Tailored Proposals</span>
-          </div>
+        <div>
+          <h3 class="modal-header-title" id="freelanceModalTitle">n8n Freelance Gig Radar</h3>
+          <span class="modal-header-sub">Filters technical contract briefs &bull; Drafts proposals grounded in verified repos</span>
         </div>
         <div class="modal-header-right">
-          <div class="bids-tracker-badge">
-            Bids Sent: <strong id="activeBidsCount">0</strong>
-          </div>
-          <button class="hub-modal-close" id="closeFreelanceBtn" aria-label="Close Freelance Finder">&times;</button>
+          <span class="bids-tracker-badge tabular-nums">Tracked Bids: <strong id="activeBidsCount">0</strong></span>
+          <button type="button" class="btn btn-primary btn-sm" id="runFreelanceWorkflowBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Run Radar</span>
+          </button>
+          <button type="button" class="hub-modal-close" id="closeFreelanceBtn" aria-label="Close Freelance Radar">&times;</button>
         </div>
       </div>
 
       <div class="freelance-console-body">
+        <div class="n8n-workflow-strip" id="freelanceWorkflowStrip">
+          <div class="workflow-node" id="gigStepTrigger">01 Radar Trigger</div>
+          <span class="workflow-arrow" aria-hidden="true">&#8594;</span>
+          <div class="workflow-node" id="gigStepScan">02 Contract Scan</div>
+          <span class="workflow-arrow" aria-hidden="true">&#8594;</span>
+          <div class="workflow-node" id="gigStepDraft">03 Proposal Generator</div>
+          <span class="workflow-arrow" aria-hidden="true">&#8594;</span>
+          <div class="workflow-node" id="gigStepBid">04 Bid / Marketplace</div>
+        </div>
+
+        <div class="pipeline-log-line tabular-nums" id="freelancePipelineStatus">
+          Client showcase pipeline using verified project capabilities; external bids open marketplace search directly.
+        </div>
+
         <div class="freelance-layout-grid">
-          <!-- Left: Available Gigs Feed -->
           <div class="gigs-feed-column">
             <div class="column-header-row">
-              <h4>Active Contract Opportunities</h4>
-              <span class="pulse-tag">Live Feed</span>
+              <h4>Matched Contract Briefs</h4>
             </div>
-            <div class="gigs-list" id="gigsList">
-              <!-- Dynamically populated gigs -->
-            </div>
+            <div class="gigs-list" id="gigsList"></div>
           </div>
 
-          <!-- Right: Intelligent Proposal Generator -->
           <div class="proposal-generator-column">
-            <div class="proposal-box glass">
+            <div class="proposal-box">
               <div class="proposal-header">
                 <div>
-                  <h4>Automated Proposal Generator</h4>
-                  <p class="subtext">Customized with Harshit's verified competencies</p>
+                  <h4>Tailored Proposal Output</h4>
+                  <p class="subtext">Grounded in Harshit's verified repos &amp; internships</p>
                 </div>
-                <button class="btn btn-secondary btn-sm" id="copyProposalBtn" title="Copy proposal to clipboard">
-                  📋 Copy Text
-                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="copyProposalBtn">Copy Text</button>
               </div>
 
-              <div class="selected-gig-banner" id="selectedGigBanner">
-                <span>Selected Contract:</span> <strong id="selectedGigTitle">Select any contract on the left</strong>
+              <div class="selected-gig-banner">
+                <span>Selected Brief:</span> <strong id="selectedGigTitle">Run radar to load briefs</strong>
               </div>
 
-              <textarea class="proposal-textarea" id="proposalText" readonly placeholder="Click 'Generate Proposal' on any gig to draft an authentic bid pitch..."></textarea>
+              <textarea class="proposal-textarea" id="proposalText" readonly placeholder="Click Draft Pitch on any contract brief..."></textarea>
 
               <div class="proposal-footer-actions">
-                <button class="btn btn-primary" id="submitBidBtn" disabled>
-                  <span>Submit &amp; Track Bid</span> 🚀
-                </button>
+                <button type="button" class="btn btn-primary btn-sm" id="submitBidBtn" disabled>Track Bid &amp; Open Portal &#8599;</button>
                 <span class="bid-status-feedback" id="bidStatusFeedback"></span>
               </div>
             </div>
@@ -322,34 +317,50 @@
     </div>
   </div>
 
-  <!-- NIVA AI Direct Link Toast Notification -->
-  <div class="ai-hub-toast" id="nivaToast">
-    <span class="toast-icon">⚡</span>
-    <span id="nivaToastMsg">NIVA AI Live Link: Harshit will attach the direct live link here!</span>
-  </div>
-
-  <!-- Floating Companion Character Selector Dock (Same as Main Page) -->
-  <div class="companion-dock" id="companionDock">
-    <button class="dock-toggle-btn" id="dockToggleBtn" title="Choose Companion Character" aria-label="Toggle Companion Selector">
-      <span class="dock-icon" id="activeCompanionIcon">🛸</span>
-      <span class="dock-label">Companion</span>
-      <span class="dock-arrow">▾</span>
-    </button>
-    <div class="dock-menu" id="dockMenu">
-      <div class="dock-header">Choose Companion</div>
-      <button class="dock-char-btn active" data-char="drone"><span class="char-icon">🛸</span><span class="char-name">Cyber Drone</span></button>
-      <button class="dock-char-btn" data-char="astronaut"><span class="char-icon">👨‍🚀</span><span class="char-name">Astronaut</span></button>
-      <button class="dock-char-btn" data-char="robocat"><span class="char-icon">🐱</span><span class="char-name">Robo-Cat</span></button>
-      <button class="dock-char-btn" data-char="spark"><span class="char-icon">✨</span><span class="char-name">Neural Spark</span></button>
-      <button class="dock-char-btn" data-char="mecha"><span class="char-icon">🤖</span><span class="char-name">Mecha Bot</span></button>
+  <!-- ===== MODAL 3: NIVA ASSISTANT COMING SOON STATUS ===== -->
+  <div class="hub-modal-overlay" id="nivaStatusModal" role="dialog" aria-modal="true" aria-labelledby="nivaStatusTitle">
+    <div class="hub-modal-window status-window">
+      <div class="hub-modal-header">
+        <div>
+          <h3 class="modal-header-title" id="nivaStatusTitle">NIVA AI Assistant</h3>
+          <span class="modal-header-sub">Status Notice</span>
+        </div>
+        <button type="button" class="hub-modal-close" id="closeNivaModalBtn" aria-label="Close NIVA status">&times;</button>
+      </div>
+      <div class="niva-status-body">
+        <div class="niva-status-badge">Coming Soon &bull; Building in Progress</div>
+        <p>
+          NIVA is Harshit Mishra's standalone multimodal assistant project built with Node.js, TypeScript, and Next.js. Public cloud hosting is currently in progress.
+        </p>
+        <p class="niva-status-note">
+          Once deployment is live, clicking Open NIVA Assistant will link directly to the hosted instance.
+        </p>
+        <div class="niva-status-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="dismissNivaBtn">Close</button>
+          <a href="https://github.com/har-001/NIVA" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Inspect Source on GitHub &#8599;</a>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- Three.js Engine -->
-  <script src="js/three.min.js"></script>
-  <!-- 5-in-1 Interactive Companion Engine -->
-  <script src="js/companion.js?v=v3-companion-upgrade"></script>
-  <!-- AI Hub Application Engine -->
-  <script src="js/ai-hub.js?v=v3-companion-upgrade"></script>
+  <!-- Floating Companion Selector -->
+  <div class="companion-dock" id="companionDock">
+    <button type="button" class="dock-toggle-btn" id="dockToggleBtn" aria-label="Select 3D companion character" aria-expanded="false">
+      <span class="dock-icon" id="activeCompanionIcon">D1</span>
+      <span class="dock-label">Companion</span>
+    </button>
+    <div class="dock-menu" id="dockMenu">
+      <div class="dock-header">Select 3D Companion</div>
+      <button type="button" class="dock-char-btn active" data-char="drone"><span class="char-icon">D1</span><span class="char-name">Cyber Drone</span></button>
+      <button type="button" class="dock-char-btn" data-char="astronaut"><span class="char-icon">A2</span><span class="char-name">Astronaut</span></button>
+      <button type="button" class="dock-char-btn" data-char="robocat"><span class="char-icon">R3</span><span class="char-name">Robo-Cat</span></button>
+      <button type="button" class="dock-char-btn" data-char="spark"><span class="char-icon">S4</span><span class="char-name">Neural Spark</span></button>
+      <button type="button" class="dock-char-btn" data-char="mecha"><span class="char-icon">M5</span><span class="char-name">Mecha Bot</span></button>
+    </div>
+  </div>
+
+  <script src="js/three.min.js" defer></script>
+  <script src="js/companion.js?v=midnight-studio-v4" defer></script>
+  <script src="js/ai-hub.js?v=midnight-studio-v4" defer></script>
 </body>
 </html>

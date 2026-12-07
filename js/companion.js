@@ -45,7 +45,7 @@
     dirLight1.position.set(120, -120, 250);
     scene.add(dirLight1);
 
-    const dirLight2 = new THREE.DirectionalLight(0xa855f7, 1.4);
+    const dirLight2 = new THREE.DirectionalLight(0x64748b, 1.2);
     dirLight2.position.set(-120, 120, 200);
     scene.add(dirLight2);
 
@@ -114,19 +114,17 @@
 
     let bubbleHideTimeout = null;
     const speechPhrases = [
-      'Systems 100% nominal! 🚀',
-      'Check out Harshit\'s 3D Cyber-Pod above! 🛸',
-      'Click any skill below to see its roadmap! 🗺️',
-      'Autonomous AI Hub workstations online! ⚡',
-      '12 projects verified across @har-001 & @harshit-001-it! 🛡️',
-      'Harshit Mishra • AI / ML Engineer 🧠',
-      'Double-click me for an acrobatic flip! ✨',
-      'Patrolling Harshit\'s digital portfolio! 🛰️'
+      'Systems nominal.',
+      'Drag the 3D ID pass above to test spring physics.',
+      'Click any skill pill to view its 5-step roadmap.',
+      'Dedicated n8n & NIVA entries live in the AI Hub.',
+      'Verified ML benchmarks live in Case Studies.'
     ];
     let phraseIndex = 0;
 
-    function showSpeech(text, duration = 3200) {
+    function showSpeech(text, duration = 2800) {
       if (!bubbleEl) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       bubbleEl.textContent = text;
       bubbleEl.classList.add('visible');
       if (bubbleHideTimeout) clearTimeout(bubbleHideTimeout);
@@ -168,13 +166,13 @@
 
       if (announce) {
         const greetings = {
-          drone: 'Cyber Drone Sentinel active! 🛸',
-          astronaut: 'Astro-Explorer reporting for duty! 👨‍🚀',
-          robocat: 'Robo-Cat telemetry online! 🐱',
-          spark: 'Neural Spark quantum core firing! ✨',
-          mecha: 'Mecha Bot systems fully armed! 🤖'
+          drone: 'Cyber Drone active',
+          astronaut: 'Astro-Explorer active',
+          robocat: 'Robo-Cat active',
+          spark: 'Neural Spark active',
+          mecha: 'Mecha Bot active'
         };
-        showSpeech(greetings[key] || 'Companion ready! 🚀');
+        showSpeech(greetings[key] || 'Companion active');
         triggerTrick();
       }
     }
@@ -599,32 +597,72 @@
     // Initialize Active Character
     buildCharacter(activeCharKey, false);
 
-    // Initial greeting after 1.5 seconds
-    setTimeout(() => {
-      showSpeech('Systems active! Click me for tricks 🚀', 3800);
-    }, 1200);
+    // Theme adaptation for studio companion lighting
+    function syncCompanionTheme(isLight) {
+      ambientLight.intensity = isLight ? 2.2 : 1.7;
+      dirLight1.color.setHex(isLight ? 0x0284c7 : 0x38bdf8);
+      dirLight2.color.setHex(isLight ? 0x475569 : 0x64748b);
+    }
+    syncCompanionTheme(document.documentElement.getAttribute('data-theme') === 'light' || document.body.classList.contains('light-theme'));
+    window.addEventListener('portfolio-theme-change', (e) => {
+      syncCompanionTheme(Boolean(e.detail && e.detail.isLight));
+    });
 
-    // Mouse Tracking (Smooth following with comfortable offset)
+    // Exclusion Zone Helper (Never obstruct nav, modals, forms, buttons, or hero copy)
+    function avoidContentZones(tx, ty) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      let safeX = Math.min(Math.max(54, tx), vw - 54);
+      let safeY = Math.min(Math.max(88, ty), vh - 90);
+
+      // Hide gracefully when a modal overlay is open
+      const modalOpen = document.querySelector('.card-breakout-modal.active, .skill-modal-overlay.active, .case-modal-overlay.active, .cert-modal-overlay.active, .hub-modal-overlay.active, .chatbot-drawer.open');
+      masterGroup.visible = !modalOpen;
+
+      // On compact screens, keep companion parked calmly in open lower-right corner above dock
+      if (vw < 768) {
+        return { x: vw - 54, y: Math.max(150, vh - 118) };
+      }
+
+      const blockers = document.querySelectorAll('.hero-col-left, form, .nav-container, .btn, .ai-hub-spotlight');
+      for (let i = 0; i < blockers.length; i++) {
+        const rect = blockers[i].getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) continue;
+        if (safeX >= rect.left - 36 && safeX <= rect.right + 36 && safeY >= rect.top - 36 && safeY <= rect.bottom + 36) {
+          // Shift horizontally toward clearest viewport margin
+          const spaceRight = vw - rect.right;
+          const spaceLeft = rect.left;
+          if (spaceRight > 95) {
+            safeX = rect.right + 52;
+          } else if (spaceLeft > 95) {
+            safeX = rect.left - 52;
+          } else {
+            safeX = vw - 58;
+            safeY = Math.max(92, rect.top - 48);
+          }
+        }
+      }
+
+      safeX = Math.min(Math.max(48, safeX), vw - 48);
+      safeY = Math.min(Math.max(88, safeY), vh - 86);
+      return { x: safeX, y: safeY };
+    }
+
+    // Mouse Tracking (Smooth lagged follow with exclusion zone avoidance)
     window.addEventListener('mousemove', (e) => {
       isUserActive = true;
       lastMoveTime = performance.now();
 
       const mx = e.clientX;
       const my = e.clientY;
+      const rawTx = mx + 72 > window.innerWidth ? mx - 72 : mx + 64;
+      const rawTy = my + 64 > window.innerHeight ? my - 64 : my + 42;
 
-      let tx = mx + 45;
-      let ty = my + 38;
-
-      // Keep companion comfortably within screen bounds
-      if (tx + 55 > window.innerWidth) tx = mx - 60;
-      if (ty + 55 > window.innerHeight) ty = my - 60;
-      if (tx < 30) tx = 30;
-      if (ty < 40) ty = 40;
-
-      targetX = tx;
-      targetY = ty;
-      anchorX = tx;
-      anchorY = ty;
+      const safe = avoidContentZones(rawTx, rawTy);
+      targetX = safe.x;
+      targetY = safe.y;
+      anchorX = safe.x;
+      anchorY = safe.y;
     }, { passive: true });
 
     // Touch Support
@@ -632,67 +670,75 @@
       if (e.touches && e.touches[0]) {
         isUserActive = true;
         lastMoveTime = performance.now();
-
         const touch = e.touches[0];
-        let tx = touch.clientX + 35;
-        let ty = touch.clientY - 45;
-
-        if (tx + 55 > window.innerWidth) tx = touch.clientX - 55;
-        if (ty < 40) ty = 40;
-
-        targetX = tx;
-        targetY = ty;
-        anchorX = tx;
-        anchorY = ty;
+        const safe = avoidContentZones(touch.clientX + 44, touch.clientY - 48);
+        targetX = safe.x;
+        targetY = safe.y;
+        anchorX = safe.x;
+        anchorY = safe.y;
       }
     }, { passive: true });
 
-    // Click Detection on Companion (Triggers flip & remarks!)
+    // Click Detection on Companion
     window.addEventListener('pointerdown', (e) => {
       const dist = Math.hypot(e.clientX - currentX, e.clientY - currentY);
-      if (dist < 75) {
+      if (dist < 65 && masterGroup.visible) {
         triggerTrick();
       }
     });
 
-    // Hover detection over interactive buttons (companion leans curiously)
-    document.addEventListener('mouseover', (e) => {
-      if (e.target && e.target.closest && e.target.closest('button, a, .skill-badge-pill, .project-card, .tilt-card')) {
-        // Subtle curiosity lean
-        velX *= 0.7;
+    // Reduced motion and background tab throttling
+    const reducedMotionQuery = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+    let isTabHidden = document.hidden;
+    let rafId = null;
+
+    document.addEventListener('visibilitychange', () => {
+      isTabHidden = document.hidden;
+      if (!isTabHidden && !rafId) {
+        renderLoop();
       }
-    }, { passive: true });
+    });
 
     // Animation & Physics Loop
     const clock = new THREE.Clock();
 
     function renderLoop() {
-      requestAnimationFrame(renderLoop);
+      if (isTabHidden) {
+        rafId = null;
+        return;
+      }
+      rafId = requestAnimationFrame(renderLoop);
 
+      const isReducedMotion = reducedMotionQuery && reducedMotionQuery.matches;
       const elapsed = clock.getElapsedTime();
       const now = performance.now();
       const timeSinceMove = (now - lastMoveTime) / 1000;
 
-      // Autonomous Patrol & Roaming when user is idle
-      if (timeSinceMove > 1.8) {
-        isUserActive = false;
-        // Smooth figure-8 / Lissajous autonomous patrol
-        targetX = anchorX + Math.sin(elapsed * 0.75) * 85 + Math.cos(elapsed * 1.5) * 35;
-        targetY = anchorY + Math.cos(elapsed * 0.85) * 55 + Math.sin(elapsed * 1.6) * 25;
-
-        // Ensure patrol stays on screen
-        if (targetX > window.innerWidth - 60) targetX = window.innerWidth - 60;
-        if (targetX < 50) targetX = 50;
-        if (targetY > window.innerHeight - 60) targetY = window.innerHeight - 60;
-        if (targetY < 60) targetY = 60;
+      if (isReducedMotion) {
+        const safeStatic = avoidContentZones(window.innerWidth - 72, 120);
+        currentX = safeStatic.x;
+        currentY = safeStatic.y;
+        masterGroup.position.set(currentX, currentY, 0);
+        renderer.render(scene, camera);
+        return;
       }
 
-      // Smooth spring lerp motion
+      // Calm autonomous hover when user is idle
+      if (timeSinceMove > 2.2) {
+        isUserActive = false;
+        const idleX = anchorX + Math.sin(elapsed * 0.65) * 42;
+        const idleY = anchorY + Math.cos(elapsed * 0.75) * 28;
+        const safeIdle = avoidContentZones(idleX, idleY);
+        targetX = safeIdle.x;
+        targetY = safeIdle.y;
+      }
+
+      // Smooth damped lerp motion
       const prevX = currentX;
       const prevY = currentY;
 
-      currentX += (targetX - currentX) * 0.085;
-      currentY += (targetY - currentY) * 0.085;
+      currentX += (targetX - currentX) * 0.065;
+      currentY += (targetY - currentY) * 0.065;
 
       velX = currentX - prevX;
       velY = currentY - prevY;
@@ -781,7 +827,7 @@
 
     toggleBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      const isOpen = menu.style.display === 'flex';
+      const isOpen = menu.classList.contains('open');
       if (isOpen) {
         closeMenu();
       } else {
@@ -790,24 +836,25 @@
     });
 
     function openMenu() {
-      menu.style.display = 'flex';
-      setTimeout(() => {
-        menu.style.opacity = '1';
-        menu.style.transform = 'translateY(0)';
-      }, 10);
+      menu.classList.add('open');
+      toggleBtn.setAttribute('aria-expanded', 'true');
     }
 
     function closeMenu() {
-      menu.style.opacity = '0';
-      menu.style.transform = 'translateY(10px)';
-      setTimeout(() => {
-        menu.style.display = 'none';
-      }, 250);
+      menu.classList.remove('open');
+      toggleBtn.setAttribute('aria-expanded', 'false');
     }
 
     document.addEventListener('click', (e) => {
       if (!dock.contains(e.target)) {
         closeMenu();
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.classList.contains('open')) {
+        closeMenu();
+        toggleBtn.focus();
       }
     });
 
@@ -825,16 +872,16 @@
 
   function updateDockUI(charKey) {
     const iconMap = {
-      drone: '🛸',
-      astronaut: '👨‍🚀',
-      robocat: '🐱',
-      spark: '✨',
-      mecha: '🤖'
+      drone: 'D1',
+      astronaut: 'A2',
+      robocat: 'R3',
+      spark: 'S4',
+      mecha: 'M5'
     };
 
     const activeIcon = document.getElementById('activeCompanionIcon');
     if (activeIcon) {
-      activeIcon.textContent = iconMap[charKey] || '🛸';
+      activeIcon.textContent = iconMap[charKey] || 'D1';
     }
 
     const charButtons = document.querySelectorAll('.dock-char-btn');
