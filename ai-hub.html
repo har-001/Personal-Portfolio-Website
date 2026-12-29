@@ -68,10 +68,30 @@
   <main id="hub-main" class="hub-main container">
     <!-- Compact Workstations Section (Visible Immediately Without Long Intro) -->
     <section class="workstations-intro">
-      <div class="section-heading">
-        <span class="section-kicker">Dedicated Hub</span>
-        <h2>Autonomous Systems &amp; n8n Pipelines</h2>
-        <p>Launch either n8n agent independently with one-click automated execution and apply/bid flows, or check NIVA deployment status.</p>
+      <div class="section-heading hub-section-heading">
+        <div>
+          <span class="section-kicker">Dedicated Hub</span>
+          <h2>Autonomous Systems &amp; n8n Pipelines</h2>
+          <p>Search live remote jobs &amp; active Freelancer projects by keyword, prepare 1-click auto-fill packets, or dispatch directly to your connected n8n webhook.</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="toggleWebhookConfigBtn">n8n Webhook Settings</button>
+      </div>
+
+      <div class="webhook-config-drawer studio-card" id="webhookConfigDrawer" style="display:none;">
+        <div class="webhook-config-grid">
+          <div>
+            <label for="n8nJobWebhookInput" class="webhook-label">n8n Job Apply Webhook URL (Optional, Saved Locally)</label>
+            <input type="url" id="n8nJobWebhookInput" class="hub-search-field" placeholder="https://your-n8n-instance/webhook/job-apply" />
+          </div>
+          <div>
+            <label for="n8nFreelanceWebhookInput" class="webhook-label">n8n Freelance Bid Webhook URL (Optional, Saved Locally)</label>
+            <input type="url" id="n8nFreelanceWebhookInput" class="hub-search-field" placeholder="https://your-n8n-instance/webhook/freelance-bid" />
+          </div>
+          <div class="webhook-save-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="saveWebhookConfigBtn">Save Locally</button>
+            <span class="webhook-save-status" id="webhookSaveStatus">For Vercel deployment, configure N8N_JOB_WEBHOOK_URL &amp; N8N_FREELANCE_WEBHOOK_URL in env vars.</span>
+          </div>
+        </div>
       </div>
 
       <div class="workstations-grid">
@@ -119,9 +139,9 @@
 
             <div class="workstation-info">
               <h3 class="workstation-name">n8n Remote Job Search Agent</h3>
-              <span class="workstation-role">Automated Role Fetcher &amp; Resume Matcher</span>
+              <span class="workstation-role">Live API Search, Resume Match &amp; 1-Click Dispatch</span>
               <p class="workstation-desc">
-                Independent n8n-style execution pipeline querying live public remote APIs (Remotive &amp; ArbeitNow), scoring resume keyword match, and routing directly to Apply links.
+                Searches live public job feeds (Remotive &amp; ArbeitNow) by custom keyword, scores resume skill overlap, builds ready-to-paste application packets, and dispatches to connected n8n webhooks.
               </p>
             </div>
 
@@ -152,9 +172,9 @@
 
             <div class="workstation-info">
               <h3 class="workstation-name">n8n Freelance Gig Radar</h3>
-              <span class="workstation-role">Contract Scanner &amp; Proposal Drafter</span>
+              <span class="workstation-role">Live Freelancer Search, Pitch Engine &amp; 1-Click Bid</span>
               <p class="workstation-desc">
-                Independent pipeline filtering Python, ML, OpenCV, and n8n freelance briefs, auto-generating repo-grounded bid pitches with marketplace search dispatch.
+                Queries Freelancer live active projects API by skill keyword, drafts proposals grounded in Harshit's verified repos &amp; updated resume, and triggers connected n8n bid webhooks or marketplace submission.
               </p>
             </div>
 
@@ -225,12 +245,17 @@
         </div>
 
         <div class="pipeline-log-line tabular-nums" id="jobPipelineStatus">
-          Click Run Pipeline above to execute automated job discovery.
+          Enter a keyword or click Run Pipeline to search live remote job APIs.
         </div>
+
+        <form class="live-query-bar" id="jobApiQueryForm">
+          <input type="text" id="jobApiQueryInput" class="hub-search-field" value="python" placeholder="Live API Search (e.g. python, ml, react, data analyst)..." aria-label="Search remote job APIs by keyword" />
+          <button type="submit" class="btn btn-primary btn-sm" id="searchJobsApiBtn">Search Live Jobs</button>
+        </form>
 
         <div class="job-filter-bar">
           <div class="search-input-wrapper">
-            <input type="text" id="jobSearchInput" class="hub-search-field" placeholder="Filter company, title, or tag..." aria-label="Filter jobs" />
+            <input type="text" id="jobSearchInput" class="hub-search-field" placeholder="Filter fetched results by company, title, or tag..." aria-label="Filter jobs" />
           </div>
           <div class="filter-dropdowns">
             <select id="jobTypeFilter" class="hub-select-field" aria-label="Filter role type">
@@ -243,6 +268,8 @@
             <div class="job-counter-pill tabular-nums"><span id="jobsCount">0</span> Roles</div>
           </div>
         </div>
+
+        <div class="dispatch-packet-banner" id="jobDispatchPacket" style="display:none;"></div>
 
         <div class="jobs-list-container" id="jobsList"></div>
       </div>
@@ -279,13 +306,18 @@
         </div>
 
         <div class="pipeline-log-line tabular-nums" id="freelancePipelineStatus">
-          Client showcase pipeline using verified project capabilities; external bids open marketplace search directly.
+          Queries live Freelancer active projects API, drafts custom bid proposals, and dispatches via connected n8n webhook or portal auto-fill kit.
         </div>
+
+        <form class="live-query-bar" id="freelanceQueryForm">
+          <input type="text" id="freelanceQueryInput" class="hub-search-field" value="python" placeholder="Search Freelancer API (e.g. python, fastapi, machine learning, react)..." aria-label="Search live freelance gigs by skill keyword" />
+          <button type="submit" class="btn btn-primary btn-sm" id="searchFreelanceApiBtn">Search Live Gigs</button>
+        </form>
 
         <div class="freelance-layout-grid">
           <div class="gigs-feed-column">
             <div class="column-header-row">
-              <h4>Matched Contract Briefs</h4>
+              <h4>Live Active Contract Briefs (<span id="gigsCount">0</span>)</h4>
             </div>
             <div class="gigs-list" id="gigsList"></div>
           </div>
@@ -294,20 +326,25 @@
             <div class="proposal-box">
               <div class="proposal-header">
                 <div>
-                  <h4>Tailored Proposal Output</h4>
-                  <p class="subtext">Grounded in Harshit's verified repos &amp; internships</p>
+                  <h4>Tailored Proposal &amp; Bid Output</h4>
+                  <p class="subtext">Grounded in Harshit's verified repos &amp; updated resume</p>
                 </div>
                 <button type="button" class="btn btn-secondary btn-sm" id="copyProposalBtn">Copy Text</button>
               </div>
 
               <div class="selected-gig-banner">
-                <span>Selected Brief:</span> <strong id="selectedGigTitle">Run radar to load briefs</strong>
+                <span>Selected Project:</span> <strong id="selectedGigTitle">Run radar to fetch live projects</strong>
               </div>
 
-              <textarea class="proposal-textarea" id="proposalText" readonly placeholder="Click Draft Pitch on any contract brief..."></textarea>
+              <div class="bid-amount-row">
+                <label for="bidAmountInput" class="bid-label">Proposed Bid (<span id="bidCurrencyCode">USD</span>):</label>
+                <input type="number" id="bidAmountInput" class="hub-search-field bid-num-input" min="1" placeholder="Auto" />
+              </div>
+
+              <textarea class="proposal-textarea" id="proposalText" placeholder="Click Draft Proposal on any live gig card..."></textarea>
 
               <div class="proposal-footer-actions">
-                <button type="button" class="btn btn-primary btn-sm" id="submitBidBtn" disabled>Track Bid &amp; Open Portal &#8599;</button>
+                <button type="button" class="btn btn-primary btn-sm" id="submitBidBtn" disabled>1-Click Bid Dispatch &#8599;</button>
                 <span class="bid-status-feedback" id="bidStatusFeedback"></span>
               </div>
             </div>
@@ -360,7 +397,8 @@
   </div>
 
   <script src="js/three.min.js" defer></script>
-  <script src="js/companion.js?v=midnight-studio-v4" defer></script>
-  <script src="js/ai-hub.js?v=midnight-studio-v4" defer></script>
+  <script src="js/studio-three-fx.js?v=pbr-studio-v1" defer></script>
+  <script src="js/companion.js?v=pbr-studio-v1" defer></script>
+  <script src="js/ai-hub.js?v=pbr-studio-v1" defer></script>
 </body>
 </html>

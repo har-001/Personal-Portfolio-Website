@@ -153,6 +153,9 @@
               <span>Explore Work</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </a>
+            <button type="button" class="btn btn-secondary" data-open-resume="true">
+              <span>View Resume</span>
+            </button>
             <a href="#contact" class="btn btn-secondary">
               <span>Get in Touch</span>
             </a>
@@ -282,19 +285,19 @@
               </div>
             </a>
 
-            <a href="Harshit_Mishra_Resume.pdf" target="_blank" rel="noopener noreferrer" class="action-card highlight-card">
+            <button type="button" class="action-card highlight-card resume-trigger-card" data-open-resume="true">
               <div class="action-card-header">
                 <div class="action-icon" aria-hidden="true">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                 </div>
-                <span class="action-tag">Document</span>
+                <span class="action-tag">Updated PDF</span>
               </div>
               <div>
                 <h4 class="action-title">Official Resume</h4>
-                <p class="action-desc">Verified academic timeline, industrial internships, technical stack, and project overview.</p>
-                <span class="action-cta-text">View PDF &#8599;</span>
+                <p class="action-desc">Updated 2026 academic timeline, internships, ML &amp; full-stack stack — opens right here.</p>
+                <span class="action-cta-text">Open Resume Viewer</span>
               </div>
-            </a>
+            </button>
 
             <a href="#contact" class="action-card">
               <div class="action-card-header">
@@ -575,7 +578,7 @@
       <div class="footer-links">
         <a href="#hero">Top</a>
         <a href="ai-hub.html">AI Hub</a>
-        <a href="Harshit_Mishra_Resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
+        <a href="Harshit_Mishra_Resume%20New.pdf" data-open-resume="true">Resume</a>
         <a href="https://github.com/har-001" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </div>
@@ -662,6 +665,26 @@
       <div class="cert-modal-actions">
         <button class="btn btn-secondary btn-sm" id="certModalDismissBtn">Close</button>
         <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" id="certModalVerifyLink">Open Document &#8599;</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inline Resume Preview Modal (Opens Updated Resume Without Leaving Page) -->
+  <div class="resume-modal-overlay" id="resumeModalOverlay" role="dialog" aria-modal="true" aria-labelledby="resumeModalTitle">
+    <div class="resume-modal">
+      <div class="resume-modal-header">
+        <div>
+          <span class="skill-modal-badge">Updated 2026 Document</span>
+          <h3 class="skill-modal-title" id="resumeModalTitle">Harshit Mishra — Official Resume</h3>
+        </div>
+        <div class="resume-modal-actions">
+          <a href="Harshit_Mishra_Resume%20New.pdf" download="Harshit_Mishra_Resume.pdf" class="btn btn-secondary btn-sm">Download PDF</a>
+          <a href="Harshit_Mishra_Resume%20New.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open Tab &#8599;</a>
+          <button type="button" class="resume-modal-close" id="resumeModalClose" aria-label="Close resume viewer">&times;</button>
+        </div>
+      </div>
+      <div class="resume-frame-wrap">
+        <iframe id="resumePdfFrame" class="resume-pdf-frame" title="Harshit Mishra Official Resume PDF" loading="lazy"></iframe>
       </div>
     </div>
   </div>
@@ -841,8 +864,9 @@
 
   <!-- Engines & Application Scripts -->
   <script src="js/three.min.js" defer></script>
-  <script src="js/companion.js?v=midnight-studio-v4" defer></script>
-  <script src="js/chatbot.js?v=midnight-studio-v4" defer></script>
-  <script src="js/main.js?v=midnight-studio-v4" defer></script>
+  <script src="js/studio-three-fx.js?v=pbr-studio-v1" defer></script>
+  <script src="js/companion.js?v=pbr-studio-v1" defer></script>
+  <script src="js/chatbot.js?v=pbr-studio-v1" defer></script>
+  <script src="js/main.js?v=pbr-studio-v1" defer></script>
 </body>
 </html>

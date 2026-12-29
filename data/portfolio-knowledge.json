@@ -11,11 +11,11 @@
     "github_secondary": "https://github.com/harshit-001-it",
     "live_portfolio": "https://personal-portfolio-website-26gf.vercel.app/"
   },
-  "education": [
+    "education": [
     {
       "degree": "B.Tech — Computer Science & Engineering (IT)",
       "institution": "IIMT College of Engineering, Greater Noida (AKTU)",
-      "period": "2023 – Present",
+      "period": "2023 – 2027",
       "score": "CGPA: 6.64"
     },
     {
@@ -53,12 +53,12 @@
     }
   ],
   "skills": {
-    "ai_ml": ["Machine Learning", "Neural Networks", "TensorFlow", "Large Language Models", "Computer Vision (OpenCV)"],
+    "ai_ml": ["Machine Learning", "Neural Networks", "TensorFlow / Keras", "Scikit-Learn", "XGBoost", "Large Language Models (LLMs)", "NLP", "Computer Vision (OpenCV)"],
     "languages": ["Python 3", "Java", "C++", "JavaScript (ES6+)"],
-    "data_libraries": ["Pandas", "NumPy", "Scikit-Learn", "Data Cleaning & EDA"],
-    "web": ["React.js", "HTML5", "CSS3", "RESTful APIs"],
+    "data_libraries": ["Pandas", "NumPy", "Matplotlib", "Data Cleaning & EDA"],
+    "web": ["React.js", "Next.js", "Flask", "FastAPI", "Streamlit", "HTML5", "CSS3", "RESTful APIs"],
     "databases_os": ["MySQL", "Linux", "Git & GitHub"],
-    "soft_skills": ["Analytical Thinking", "Problem Solving", "Communication", "Pressure Handling", "Adaptive Nature", "Collaboration"]
+    "soft_skills": ["Analytical Thinking", "Problem Solving", "Communication", "Collaboration", "Adaptability"]
   },
   "verified_case_studies": {
     "diabetes_prediction": {
@@ -86,14 +86,15 @@
       "stack": ["Python", "TF-IDF", "Logistic Regression", "SGD", "MultinomialNB", "Random Forest", "Streamlit"]
     }
   },
+  "resume_file": "Harshit_Mishra_Resume New.pdf",
   "ai_hub": {
     "niva": {
       "status": "Coming soon — Building in progress (repository available at https://github.com/har-001/NIVA)",
-      "description": "Multimodal AI assistant architecture under development with Node.js, TypeScript, and Next.js."
+      "description": "Multimodal AI assistant architecture under development with Python, NLP, Node.js, TypeScript, and Next.js."
     },
     "n8n_agents": [
-      "n8n Remote Job Search Agent (independent workflow pipeline scouting Remotive/ArbeitNow & resume keyword match scoring)",
-      "n8n Freelance Gig Radar (independent contract scanner & tailored proposal drafter)"
+      "n8n Remote Job Search Agent (live search across Remotive & ArbeitNow APIs with resume keyword match & 1-click n8n/kit dispatch)",
+      "n8n Freelance Gig Radar (live search across Freelancer Active Projects API, matched proposal generator & 1-click n8n/kit dispatch)"
     ]
   }
 }

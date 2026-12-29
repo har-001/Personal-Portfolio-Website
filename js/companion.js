@@ -23,6 +23,9 @@
     camera.position.z = 200;
 
     let renderer;
+    const fx = window.PortfolioStudioFX;
+    const isLightInit = document.documentElement.getAttribute('data-theme') === 'light' || document.body.classList.contains('light-theme');
+
     try {
       renderer = new THREE.WebGLRenderer({
         canvas: canvas,
@@ -32,36 +35,83 @@
       });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(width, height);
+      if (fx) fx.applyColorGrading(renderer, isLightInit);
     } catch (e) {
       console.warn('WebGL not available for companion:', e);
       return;
     }
 
-    // Dynamic Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1.8);
+    // Procedural HDRI Studio Environment & Subtle Depth Fog
+    let compEnv = fx ? fx.createStudioEnvironment(renderer, isLightInit) : null;
+    if (compEnv) scene.environment = compEnv;
+    scene.fog = new THREE.FogExp2(isLightInit ? 0xf5f7fa : 0x07111f, 0.00055);
+
+    // Dynamic Studio Lighting with Real Soft Shadows
+    const ambientLight = new THREE.AmbientLight(0xffffff, isLightInit ? 0.95 : 1.3);
     scene.add(ambientLight);
 
-    const dirLight1 = new THREE.DirectionalLight(0x00d4ff, 1.8);
-    dirLight1.position.set(120, -120, 250);
+    const dirLight1 = new THREE.DirectionalLight(0x38bdf8, 1.5);
+    dirLight1.position.set(120, -140, 260);
+    dirLight1.castShadow = true;
+    dirLight1.shadow.mapSize.width = 512;
+    dirLight1.shadow.mapSize.height = 512;
+    dirLight1.shadow.radius = 4.0;
     scene.add(dirLight1);
 
-    const dirLight2 = new THREE.DirectionalLight(0x64748b, 1.2);
+    const dirLight2 = new THREE.DirectionalLight(0x64748b, 1.15);
     dirLight2.position.set(-120, 120, 200);
     scene.add(dirLight2);
 
-    const pointLight = new THREE.PointLight(0x00d4ff, 2.5, 300);
+    const pointLight = new THREE.PointLight(0x38bdf8, 1.8, 280);
     pointLight.position.set(0, 0, 50);
     scene.add(pointLight);
 
     // Master Hierarchy
     const masterGroup = new THREE.Group();
-    masterGroup.visible = true; // Always visible from launch!
+    masterGroup.visible = true;
     scene.add(masterGroup);
 
-    // Stardust Particle Trail
+    // Overhead Volumetric Spotlight Cone attached subtly to companion
+    const compBeam = fx
+      ? fx.createVolumetricCone({ radiusTop: 10, radiusBot: 36, height: 68, color: 0x38bdf8, opacity: 0.12 })
+      : null;
+    if (compBeam) {
+      compBeam.mesh.rotation.x = Math.PI;
+      compBeam.mesh.position.set(0, -12, -14);
+      masterGroup.add(compBeam.mesh);
+    }
+
+    // Soft Reflective Hover Pad + Contact Shadow Catcher beneath Companion
+    const padGeo = new THREE.CircleGeometry(28, 36);
+    const padMat = new THREE.MeshPhysicalMaterial({
+      color: isLightInit ? 0xdbe4ef : 0x0d1b2a,
+      metalness: 0.85,
+      roughness: 0.14,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.08,
+      envMapIntensity: 1.4,
+      transparent: true,
+      opacity: 0.34,
+      side: THREE.DoubleSide
+    });
+    const hoverPad = new THREE.Mesh(padGeo, padMat);
+    hoverPad.rotation.x = -Math.PI * 0.42;
+    hoverPad.position.set(0, 32, -8);
+    hoverPad.receiveShadow = true;
+    masterGroup.add(hoverPad);
+
+    // Soft Bokeh Sprite Particle Trail (Zero Hard Pixels)
     const TRAIL_COUNT = 16;
-    const trailGeo = new THREE.SphereGeometry(1.6, 8, 8);
-    const trailMat = new THREE.MeshBasicMaterial({ color: 0x00d4ff, transparent: true, opacity: 0.6 });
+    const spriteTex = fx ? fx.createSoftSpriteTexture() : null;
+    const trailGeo = new THREE.PlaneGeometry(7.5, 7.5);
+    const trailMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      map: spriteTex,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      opacity: 0.72
+    });
     const trailParticles = [];
     const trailPositions = [];
 
@@ -180,22 +230,31 @@
     // -------------------------------------------------------------
     // 1. CYBER DRONE (Sentient Multi-Axis Surveillance Drone)
     // -------------------------------------------------------------
+    function pbrMat(opts) {
+      return new THREE.MeshPhysicalMaterial(Object.assign({
+        clearcoat: 0.85,
+        clearcoatRoughness: 0.14,
+        envMapIntensity: 1.35
+      }, opts));
+    }
+
     function createCyberDrone() {
       const drone = new THREE.Group();
 
-      // Main core sphere (dark titanium)
+      // Main core sphere (PBR dark titanium)
       const coreGeo = new THREE.SphereGeometry(9, 24, 24);
-      const coreMat = new THREE.MeshStandardMaterial({
+      const coreMat = pbrMat({
         color: 0x0f172a,
-        metalness: 0.95,
+        metalness: 0.94,
         roughness: 0.18
       });
       const core = new THREE.Mesh(coreGeo, coreMat);
+      core.castShadow = true;
       drone.add(core);
 
-      // Glowing Cyan Cyclops Eye Lens
+      // Glowing Cobalt Cyclops Eye Lens
       const eyeGeo = new THREE.SphereGeometry(4.5, 20, 20);
-      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
       const eye = new THREE.Mesh(eyeGeo, eyeMat);
       eye.position.set(0, 0, 7.2);
       drone.add(eye);
@@ -207,30 +266,31 @@
       pupil.position.set(0, 0, 9.5);
       drone.add(pupil);
 
-      // Outer Spinning Gimbal Ring (Cyan)
+      // Outer Spinning Gimbal Ring (Cobalt PBR)
       const ring1Geo = new THREE.TorusGeometry(14, 1.4, 12, 36);
-      const ring1Mat = new THREE.MeshStandardMaterial({
-        color: 0x00d4ff,
-        metalness: 0.9,
-        roughness: 0.1
+      const ring1Mat = pbrMat({
+        color: 0x38bdf8,
+        metalness: 0.88,
+        roughness: 0.12
       });
       const ring1 = new THREE.Mesh(ring1Geo, ring1Mat);
+      ring1.castShadow = true;
       drone.add(ring1);
 
-      // Secondary Cross Gimbal Ring (Violet)
+      // Secondary Cross Gimbal Ring (Chrome Slate)
       const ring2Geo = new THREE.TorusGeometry(12, 1.1, 10, 32);
-      const ring2Mat = new THREE.MeshStandardMaterial({
-        color: 0xa855f7,
+      const ring2Mat = pbrMat({
+        color: 0x94a3b8,
         metalness: 0.9,
-        roughness: 0.15
+        roughness: 0.16
       });
       const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
       ring2.rotation.y = Math.PI / 2;
       drone.add(ring2);
 
       // 4 Angular Thruster Nacelles
-      const podMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8 });
-      const flameMat = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
+      const podMat = pbrMat({ color: 0x1e293b, metalness: 0.82, roughness: 0.24 });
+      const flameMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
       const flames = [];
 
       for (let i = 0; i < 4; i++) {
@@ -285,22 +345,24 @@
     function createAstronaut() {
       const astro = new THREE.Group();
 
-      // Helmet (Glossy white space suit)
+      // Helmet (Glossy ceramic space suit PBR)
       const helmetGeo = new THREE.SphereGeometry(9, 24, 24);
-      const helmetMat = new THREE.MeshStandardMaterial({
+      const helmetMat = pbrMat({
         color: 0xf8fafc,
-        roughness: 0.2,
-        metalness: 0.15
+        roughness: 0.18,
+        metalness: 0.18
       });
       const helmet = new THREE.Mesh(helmetGeo, helmetMat);
+      helmet.castShadow = true;
       astro.add(helmet);
 
       // Gold Metallic Reflective Visor
       const visorGeo = new THREE.SphereGeometry(6.2, 20, 20, 0, Math.PI * 2, 0, Math.PI * 0.6);
-      const visorMat = new THREE.MeshStandardMaterial({
+      const visorMat = pbrMat({
         color: 0xf59e0b,
-        metalness: 0.95,
-        roughness: 0.05
+        metalness: 0.96,
+        roughness: 0.06,
+        clearcoat: 1.0
       });
       const visor = new THREE.Mesh(visorGeo, visorMat);
       visor.rotation.x = Math.PI / 2;
@@ -356,18 +418,19 @@
     function createRoboCat() {
       const cat = new THREE.Group();
 
-      // Rounded Cyber Head
+      // Rounded Cyber Head (PBR)
       const headGeo = new THREE.SphereGeometry(9, 24, 24);
-      const headMat = new THREE.MeshStandardMaterial({
+      const headMat = pbrMat({
         color: 0x1e293b,
-        metalness: 0.85,
-        roughness: 0.2
+        metalness: 0.86,
+        roughness: 0.18
       });
       const head = new THREE.Mesh(headGeo, headMat);
+      head.castShadow = true;
       cat.add(head);
 
       // Left & Right Pointed Cyber Ears
-      const earMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.9 });
+      const earMat = pbrMat({ color: 0x0f172a, metalness: 0.9, roughness: 0.22 });
       const earL = new THREE.Mesh(new THREE.ConeGeometry(4, 7, 4), earMat);
       earL.position.set(-5.5, 8.5, 0);
       earL.rotation.z = 0.35;
@@ -441,27 +504,29 @@
     function createNeuralSpark() {
       const spark = new THREE.Group();
 
-      // Pulsing Quantum Core
+      // Pulsing Quantum Core (PBR Cool Cobalt & Gold)
       const coreGeo = new THREE.IcosahedronGeometry(7, 2);
-      const coreMat = new THREE.MeshStandardMaterial({
-        color: 0xf43f5e,
-        emissive: 0xff1e56,
-        emissiveIntensity: 0.6,
-        roughness: 0.1
+      const coreMat = pbrMat({
+        color: 0x0284c7,
+        emissive: 0x0369a1,
+        emissiveIntensity: 0.55,
+        metalness: 0.72,
+        roughness: 0.12
       });
       const core = new THREE.Mesh(coreGeo, coreMat);
+      core.castShadow = true;
       spark.add(core);
 
       // 3 Concentric Gyroscopic Wireframe Rings
       const ring1 = new THREE.Mesh(
         new THREE.TorusGeometry(14, 0.8, 8, 32),
-        new THREE.MeshBasicMaterial({ color: 0x00d4ff, wireframe: true })
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true })
       );
       spark.add(ring1);
 
       const ring2 = new THREE.Mesh(
         new THREE.TorusGeometry(12, 0.8, 8, 32),
-        new THREE.MeshBasicMaterial({ color: 0xa855f7, wireframe: true })
+        new THREE.MeshBasicMaterial({ color: 0x94a3b8, wireframe: true })
       );
       spark.add(ring2);
 
@@ -513,19 +578,20 @@
     function createMechaBot() {
       const mecha = new THREE.Group();
 
-      // Angular Chassis Head
+      // Angular Chassis Head (PBR)
       const headGeo = new THREE.BoxGeometry(12, 11, 11);
-      const headMat = new THREE.MeshStandardMaterial({
+      const headMat = pbrMat({
         color: 0x0f172a,
         metalness: 0.9,
-        roughness: 0.25
+        roughness: 0.22
       });
       const head = new THREE.Mesh(headGeo, headMat);
+      head.castShadow = true;
       mecha.add(head);
 
-      // Glowing Neon Visor Bar (Cylon/Sentinel style)
+      // Glowing Cobalt Visor Bar
       const visorGeo = new THREE.BoxGeometry(10.5, 2.8, 1.5);
-      const visorMat = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
+      const visorMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
       const visor = new THREE.Mesh(visorGeo, visorMat);
       visor.position.set(0, 1.2, 5.8);
       mecha.add(visor);
@@ -599,14 +665,33 @@
 
     // Theme adaptation for studio companion lighting
     function syncCompanionTheme(isLight) {
-      ambientLight.intensity = isLight ? 2.2 : 1.7;
+      if (fx) {
+        fx.applyColorGrading(renderer, isLight);
+        const newEnv = fx.createStudioEnvironment(renderer, isLight);
+        if (newEnv) {
+          if (compEnv && compEnv.dispose) compEnv.dispose();
+          compEnv = newEnv;
+          scene.environment = compEnv;
+        }
+      }
+      if (scene.fog) scene.fog.color.setHex(isLight ? 0xf5f7fa : 0x07111f);
+      ambientLight.intensity = isLight ? 0.95 : 1.3;
       dirLight1.color.setHex(isLight ? 0x0284c7 : 0x38bdf8);
       dirLight2.color.setHex(isLight ? 0x475569 : 0x64748b);
+      padMat.color.setHex(isLight ? 0xdbe4ef : 0x0d1b2a);
+      if (compBeam) {
+        compBeam.material.uniforms.uColor.value.setHex(isLight ? 0x0284c7 : 0x38bdf8);
+        compBeam.material.uniforms.uOpacity.value = isLight ? 0.07 : 0.12;
+      }
     }
-    syncCompanionTheme(document.documentElement.getAttribute('data-theme') === 'light' || document.body.classList.contains('light-theme'));
+    syncCompanionTheme(isLightInit);
     window.addEventListener('portfolio-theme-change', (e) => {
       syncCompanionTheme(Boolean(e.detail && e.detail.isLight));
     });
+
+    // Cursor coordinates tracked so neither companion nor bubble disturbs pointer
+    let lastPtrX = -9999;
+    let lastPtrY = -9999;
 
     // Exclusion Zone Helper (Never obstruct nav, modals, forms, buttons, or hero copy)
     function avoidContentZones(tx, ty) {
@@ -616,7 +701,7 @@
       let safeY = Math.min(Math.max(88, ty), vh - 90);
 
       // Hide gracefully when a modal overlay is open
-      const modalOpen = document.querySelector('.card-breakout-modal.active, .skill-modal-overlay.active, .case-modal-overlay.active, .cert-modal-overlay.active, .hub-modal-overlay.active, .chatbot-drawer.open');
+      const modalOpen = document.querySelector('.card-breakout-modal.active, .skill-modal-overlay.active, .case-modal-overlay.active, .cert-modal-overlay.active, .resume-modal-overlay.active, .hub-modal-overlay.active, .chatbot-drawer.open');
       masterGroup.visible = !modalOpen;
 
       // On compact screens, keep companion parked calmly in open lower-right corner above dock
@@ -624,7 +709,7 @@
         return { x: vw - 54, y: Math.max(150, vh - 118) };
       }
 
-      const blockers = document.querySelectorAll('.hero-col-left, form, .nav-container, .btn, .ai-hub-spotlight');
+      const blockers = document.querySelectorAll('.hero-col-left, .id-card-stage, form, .nav-container, .btn, .ai-hub-spotlight');
       for (let i = 0; i < blockers.length; i++) {
         const rect = blockers[i].getBoundingClientRect();
         if (rect.width === 0 || rect.height === 0) continue;
@@ -648,15 +733,18 @@
       return { x: safeX, y: safeY };
     }
 
-    // Mouse Tracking (Smooth lagged follow with exclusion zone avoidance)
+    // Mouse Tracking (Peripheral Orbit — Keeps Safe Buffer Away From Cursor & Bubble)
     window.addEventListener('mousemove', (e) => {
       isUserActive = true;
       lastMoveTime = performance.now();
 
       const mx = e.clientX;
       const my = e.clientY;
-      const rawTx = mx + 72 > window.innerWidth ? mx - 72 : mx + 64;
-      const rawTy = my + 64 > window.innerHeight ? my - 64 : my + 42;
+      lastPtrX = mx;
+      lastPtrY = my;
+
+      const rawTx = mx > width * 0.55 ? mx - 185 : mx + 175;
+      const rawTy = my > height * 0.55 ? my - 130 : my + 120;
 
       const safe = avoidContentZones(rawTx, rawTy);
       targetX = safe.x;
@@ -671,7 +759,7 @@
         isUserActive = true;
         lastMoveTime = performance.now();
         const touch = e.touches[0];
-        const safe = avoidContentZones(touch.clientX + 44, touch.clientY - 48);
+        const safe = avoidContentZones(touch.clientX + 54, touch.clientY - 56);
         targetX = safe.x;
         targetY = safe.y;
         anchorX = safe.x;
@@ -679,10 +767,13 @@
       }
     }, { passive: true });
 
-    // Click Detection on Companion
+    // Click Detection on Companion (Ignore interactive page controls so clicks never collide)
     window.addEventListener('pointerdown', (e) => {
+      if (e.target && e.target.closest('a, button, input, textarea, select, label, .studio-card, .modal-overlay, .hub-modal-overlay, .resume-modal-overlay, .chatbot-drawer, .nav-container, .id-card-stage')) {
+        return;
+      }
       const dist = Math.hypot(e.clientX - currentX, e.clientY - currentY);
-      if (dist < 65 && masterGroup.visible) {
+      if (dist < 62 && masterGroup.visible) {
         triggerTrick();
       }
     });
@@ -790,11 +881,20 @@
         }
       });
 
-      // Update Speech Bubble Position
+      // Update Speech Bubble Position (Zero Cursor Interference — Flips/Hides Away From Pointer)
       if (bubbleEl && bubbleEl.classList.contains('visible')) {
         const bubbleW = bubbleEl.offsetWidth || 180;
-        const bx = Math.min(Math.max(10, currentX - bubbleW / 2), window.innerWidth - bubbleW - 10);
-        const by = Math.max(15, currentY - 72);
+        const bx = Math.min(Math.max(12, currentX - bubbleW / 2), window.innerWidth - bubbleW - 12);
+        let by = currentY - 82;
+        if (by < 76) by = currentY + 58;
+        const bxCenter = bx + bubbleW / 2;
+        const pointerNearBubble = Math.hypot(lastPtrX - bxCenter, lastPtrY - (by + 16)) < 115;
+        if (pointerNearBubble) {
+          by = lastPtrY > currentY ? Math.max(76, currentY - 88) : Math.min(window.innerHeight - 48, currentY + 62);
+          if (Math.hypot(lastPtrX - bxCenter, lastPtrY - (by + 16)) < 95) {
+            bubbleEl.classList.remove('visible');
+          }
+        }
         bubbleEl.style.transform = `translate(${bx}px, ${by}px)`;
       }
 

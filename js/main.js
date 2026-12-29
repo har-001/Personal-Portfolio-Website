@@ -27,6 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initCaseStudyModal();
   renderCertificates();
   initCertificateModal();
+  initResumeModal();
   initInteractive3DCardTilt();
   initContactForm();
 });
@@ -146,6 +147,7 @@ function initThemeToggle() {
 
   function applyTheme(theme, persist = false) {
     const isLight = theme === 'light';
+    if (persist) document.documentElement.classList.add('theme-switching');
     document.documentElement.setAttribute('data-theme', theme);
     document.body.classList.toggle('light-theme', isLight);
 
@@ -158,6 +160,11 @@ function initThemeToggle() {
     }
     if (persist) {
       try { localStorage.setItem('harshit_portfolio_theme', theme); } catch (e) {}
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          document.documentElement.classList.remove('theme-switching');
+        });
+      });
     }
     window.dispatchEvent(new CustomEvent('portfolio-theme-change', { detail: { theme, isLight } }));
   }
@@ -208,6 +215,10 @@ function initFullPageSpace3D() {
   }
 
   const isLightInit = isLightThemeActive();
+  const fx = window.PortfolioStudioFX;
+
+  if (fx) fx.applyColorGrading(renderer, isLightInit);
+  scene.fog = new THREE.FogExp2(isLightInit ? 0xf5f7fa : 0x07111f, 0.0042);
 
   // Subtle 3D Architectural Perspective Horizon Grid
   const gridFloor = new THREE.GridHelper(340, 32, isLightInit ? 0x0284c7 : 0x38bdf8, isLightInit ? 0x94a3b8 : 0x1e3a5f);
@@ -260,17 +271,21 @@ function initFullPageSpace3D() {
 
   const starMat = new THREE.PointsMaterial({
     color: isLightInit ? 0x64748b : 0x7dd3fc,
-    size: 1.25,
+    map: fx ? fx.createSoftSpriteTexture() : null,
+    size: 2.8,
     transparent: true,
-    opacity: isLightInit ? 0.26 : 0.38
+    depthWrite: false,
+    opacity: isLightInit ? 0.34 : 0.56
   });
 
   const starField = new THREE.Points(starGeo, starMat);
   scene.add(starField);
 
   function syncSpaceTheme(isLight) {
+    if (fx) fx.applyColorGrading(renderer, isLight);
+    if (scene.fog) scene.fog.color.setHex(isLight ? 0xf5f7fa : 0x07111f);
     starMat.color.setHex(isLight ? 0x64748b : 0x7dd3fc);
-    starMat.opacity = isLight ? 0.25 : 0.38;
+    starMat.opacity = isLight ? 0.34 : 0.56;
     polyMat.color.setHex(isLight ? 0x0284c7 : 0x38bdf8);
     polyMat.opacity = isLight ? 0.12 : 0.18;
     torusMat.color.setHex(isLight ? 0x64748b : 0x7dd3fc);
@@ -372,10 +387,14 @@ function initPhysical3DIDCard() {
   camera.position.set(0, 0.08, 4.9);
 
   let renderer;
+  const fx = window.PortfolioStudioFX;
+  const isLightInit = isLightThemeActive();
+
   try {
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
+    if (fx) fx.applyColorGrading(renderer, isLightInit);
     stage.insertBefore(renderer.domElement, stage.firstChild);
     if (fallback) fallback.style.display = 'none';
   } catch (e) {
@@ -383,44 +402,109 @@ function initPhysical3DIDCard() {
     return;
   }
 
-  // Calibrated 3-Point Studio Lighting (Soft Hemisphere + Key, Zero Front Glare Hotspot)
-  const ambientLight = new THREE.AmbientLight(0xffffff, 1.35);
+  // Procedural Studio HDRI Environment & Volumetric Fog
+  let envTexture = fx ? fx.createStudioEnvironment(renderer, isLightInit) : null;
+  if (envTexture) scene.environment = envTexture;
+  scene.fog = new THREE.FogExp2(isLightInit ? 0xeef3f9 : 0x07111f, 0.042);
+
+  // Calibrated Studio Lighting with Real Soft Shadows
+  const ambientLight = new THREE.AmbientLight(0xffffff, isLightInit ? 0.65 : 1.05);
   scene.add(ambientLight);
 
-  const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
-  keyLight.position.set(3.4, 4.6, 3.8);
+  const keyLight = new THREE.DirectionalLight(0xffffff, isLightInit ? 0.65 : 1.45);
+  keyLight.position.set(2.8, 4.2, 3.4);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.width = 1024;
+  keyLight.shadow.mapSize.height = 1024;
+  keyLight.shadow.camera.near = 0.5;
+  keyLight.shadow.camera.far = 14;
+  keyLight.shadow.camera.left = -2.4;
+  keyLight.shadow.camera.right = 2.4;
+  keyLight.shadow.camera.top = 2.6;
+  keyLight.shadow.camera.bottom = -2.6;
+  keyLight.shadow.radius = 4.5;
+  keyLight.shadow.bias = -0.0005;
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.15);
-  rimLight.position.set(-3.2, 2.0, -2.5);
+  const rimLight = new THREE.DirectionalLight(0x38bdf8, isLightInit ? 0.45 : 1.15);
+  rimLight.position.set(-3.2, 2.2, -2.6);
   scene.add(rimLight);
 
-  const hemiFill = new THREE.HemisphereLight(0xf8fafc, 0x0f172a, 0.72);
+  const hemiFill = new THREE.HemisphereLight(0xf8fafc, 0x0f172a, isLightInit ? 0.35 : 0.68);
   scene.add(hemiFill);
 
-  // Soft Grounded Floor Contact Shadow
+  // Overhead Volumetric Spotlight Cone positioned behind card depth so face text remains crystal clear
+  const volBeam = fx
+    ? fx.createVolumetricCone({ radiusTop: 0.28, radiusBot: 1.85, height: 3.4, color: isLightInit ? 0x0284c7 : 0x38bdf8, opacity: isLightInit ? 0.05 : 0.10 })
+    : null;
+  if (volBeam) {
+    volBeam.mesh.position.set(0, 0.38, -0.95);
+    volBeam.mesh.renderOrder = 0;
+    scene.add(volBeam.mesh);
+  }
+
+  const pCount = 44;
+  const pGeo = new THREE.BufferGeometry();
+  const pPos = new Float32Array(pCount * 3);
+  for (let i = 0; i < pCount; i++) {
+    const ang = (i / pCount) * Math.PI * 2;
+    const rad = 1.25 + (i % 5) * 0.22;
+    pPos[i * 3] = Math.cos(ang) * rad;
+    pPos[i * 3 + 1] = ((i % 9) - 4) * 0.32;
+    pPos[i * 3 + 2] = Math.sin(ang) * rad * 0.7;
+  }
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+  const pMat = new THREE.PointsMaterial({
+    color: isLightInit ? 0x0284c7 : 0x7dd3fc,
+    map: fx ? fx.createSoftSpriteTexture() : null,
+    size: 0.12,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    opacity: isLightInit ? 0.45 : 0.78
+  });
+  const cardParticles = new THREE.Points(pGeo, pMat);
+  scene.add(cardParticles);
+
+  // Real-Time Planar Reflection Floor + Soft Shadow Receiver
+  const FLOOR_Y = -1.36;
+  const mirrorFloor = fx
+    ? fx.createPlanarMirrorFloor(renderer, camera, {
+        floorY: FLOOR_Y,
+        radius: 2.2,
+        resolution: 512,
+        isLight: isLightInit,
+        lookTarget: new THREE.Vector3(0, 0, 0)
+      })
+    : null;
+  if (mirrorFloor) {
+    scene.add(mirrorFloor.floorMesh);
+    scene.add(mirrorFloor.shadowMesh);
+  }
+
+  // Soft Fallback Shadow Disc if Mirror Unavailable
   const sCanvas = document.createElement('canvas');
   sCanvas.width = 256;
   sCanvas.height = 128;
   const sCtx = sCanvas.getContext('2d');
   const sGrad = sCtx.createRadialGradient(128, 64, 8, 128, 64, 118);
-  sGrad.addColorStop(0, 'rgba(0, 0, 0, 0.55)');
-  sGrad.addColorStop(0.6, 'rgba(0, 0, 0, 0.18)');
+  sGrad.addColorStop(0, 'rgba(0, 0, 0, 0.48)');
+  sGrad.addColorStop(0.6, 'rgba(0, 0, 0, 0.14)');
   sGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
   sCtx.fillStyle = sGrad;
   sCtx.fillRect(0, 0, 256, 128);
 
   const shadowMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.4, 0.9),
+    new THREE.PlaneGeometry(2.3, 0.88),
     new THREE.MeshBasicMaterial({
       map: new THREE.CanvasTexture(sCanvas),
       transparent: true,
-      opacity: 0.65,
+      opacity: mirrorFloor ? 0.22 : 0.58,
       depthWrite: false
     })
   );
   shadowMesh.rotation.x = -Math.PI / 2;
-  shadowMesh.position.set(0, -1.32, 0);
+  shadowMesh.position.set(0, FLOOR_Y + 0.008, 0);
   scene.add(shadowMesh);
 
   // Physical ID Card Assembly
@@ -454,43 +538,101 @@ function initPhysical3DIDCard() {
   });
   chassisGeo.center();
 
-  const chassisMat = new THREE.MeshStandardMaterial({
-    color: 0x162944,
+  const chassisMat = new THREE.MeshPhysicalMaterial({
+    color: isLightInit ? 0xcfdbe9 : 0x162944,
     metalness: 0.88,
-    roughness: 0.24
+    roughness: 0.22,
+    clearcoat: 0.78,
+    clearcoatRoughness: 0.14,
+    envMapIntensity: 1.35
   });
   const chassisMesh = new THREE.Mesh(chassisGeo, chassisMat);
+  chassisMesh.castShadow = true;
+  chassisMesh.receiveShadow = true;
   cardPivot.add(chassisMesh);
 
-  // Top metallic lanyard slot detail
-  const claspMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.92, roughness: 0.18 });
+  // Top metallic lanyard slot detail (PBR)
+  const claspMat = new THREE.MeshPhysicalMaterial({
+    color: 0x94a3b8,
+    metalness: 0.94,
+    roughness: 0.16,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.1,
+    envMapIntensity: 1.4
+  });
   const claspRing = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.075, 0.13), claspMat);
   claspRing.position.set(0, cardH / 2 + 0.015, 0);
+  claspRing.castShadow = true;
   cardPivot.add(claspRing);
 
-  // Architectural 3D Gyroscopic Orbital Rings Around Card (True Z-Depth)
+  // Raised Hollow 3D Portrait Photo Frame & Optical Glass Glaze over Harshit's Portrait
+  const pFrameW = 0.595;
+  const pFrameH = 0.595;
+  const pFrameCenterY = 0.45;
+  const barThick = 0.022;
+  const barZ = cardDepth / 2 + 0.028;
+
+  const topBar = new THREE.Mesh(new THREE.BoxGeometry(pFrameW + barThick * 2, barThick, 0.018), claspMat);
+  topBar.position.set(0, pFrameCenterY + pFrameH / 2 + barThick / 2, barZ);
+  cardPivot.add(topBar);
+
+  const botBar = new THREE.Mesh(new THREE.BoxGeometry(pFrameW + barThick * 2, barThick, 0.018), claspMat);
+  botBar.position.set(0, pFrameCenterY - pFrameH / 2 - barThick / 2, barZ);
+  cardPivot.add(botBar);
+
+  const leftBar = new THREE.Mesh(new THREE.BoxGeometry(barThick, pFrameH, 0.018), claspMat);
+  leftBar.position.set(-(pFrameW / 2 + barThick / 2), pFrameCenterY, barZ);
+  cardPivot.add(leftBar);
+
+  const rightBar = new THREE.Mesh(new THREE.BoxGeometry(barThick, pFrameH, 0.018), claspMat);
+  rightBar.position.set(pFrameW / 2 + barThick / 2, pFrameCenterY, barZ);
+  cardPivot.add(rightBar);
+
+  const glassCoverMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: isLightInit ? 0.06 : 0.10,
+    roughness: 0.06,
+    metalness: 0.08,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.05,
+    reflectivity: 0.95,
+    envMapIntensity: isLightInit ? 0.75 : 1.25,
+    depthWrite: false
+  });
+  const glassCover = new THREE.Mesh(new THREE.PlaneGeometry(pFrameW, pFrameH), glassCoverMat);
+  glassCover.position.set(0, pFrameCenterY, cardDepth / 2 + 0.036);
+  cardPivot.add(glassCover);
+
+  // Architectural 3D Gyroscopic Orbital Rings Around Card (PBR Clearcoat)
   const gyroGroup = new THREE.Group();
   scene.add(gyroGroup);
 
-  const gyroMat1 = new THREE.MeshStandardMaterial({
-    color: 0x38bdf8,
-    metalness: 0.75,
-    roughness: 0.28,
+  const gyroMat1 = new THREE.MeshPhysicalMaterial({
+    color: isLightInit ? 0x0284c7 : 0x38bdf8,
+    metalness: 0.78,
+    roughness: 0.22,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.12,
+    envMapIntensity: 1.3,
     transparent: true,
-    opacity: 0.42
+    opacity: isLightInit ? 0.38 : 0.46
   });
-  const gyroRing1 = new THREE.Mesh(new THREE.TorusGeometry(1.48, 0.009, 12, 84), gyroMat1);
+  const gyroRing1 = new THREE.Mesh(new THREE.TorusGeometry(1.48, 0.011, 14, 84), gyroMat1);
   gyroRing1.rotation.set(1.18, 0.34, 0);
+  gyroRing1.castShadow = true;
   gyroGroup.add(gyroRing1);
 
-  const gyroMat2 = new THREE.MeshStandardMaterial({
-    color: 0x94a3b8,
-    metalness: 0.8,
-    roughness: 0.25,
+  const gyroMat2 = new THREE.MeshPhysicalMaterial({
+    color: isLightInit ? 0x64748b : 0x94a3b8,
+    metalness: 0.84,
+    roughness: 0.22,
+    clearcoat: 0.85,
+    envMapIntensity: 1.25,
     transparent: true,
-    opacity: 0.32
+    opacity: isLightInit ? 0.28 : 0.34
   });
-  const gyroRing2 = new THREE.Mesh(new THREE.TorusGeometry(1.70, 0.007, 10, 84), gyroMat2);
+  const gyroRing2 = new THREE.Mesh(new THREE.TorusGeometry(1.70, 0.008, 12, 84), gyroMat2);
   gyroRing2.rotation.set(0.95, -0.46, 0);
   gyroGroup.add(gyroRing2);
 
@@ -518,37 +660,47 @@ function initPhysical3DIDCard() {
   backTex.anisotropy = 8;
 
   const faceGeo = new THREE.PlaneGeometry(cardW - 0.04, cardH - 0.04);
-  const frontFaceMat = new THREE.MeshStandardMaterial({
+  const frontFaceMat = new THREE.MeshPhysicalMaterial({
     map: frontTex,
-    roughness: 0.72,
-    metalness: 0.02
+    roughness: isLightInit ? 0.78 : 0.62,
+    metalness: 0.03,
+    clearcoat: isLightInit ? 0.16 : 0.32,
+    clearcoatRoughness: 0.28,
+    envMapIntensity: isLightInit ? 0.22 : 0.45
   });
   const frontMesh = new THREE.Mesh(faceGeo, frontFaceMat);
-  frontMesh.position.z = cardDepth / 2 + 0.024;
+  frontMesh.position.z = cardDepth / 2 + 0.025;
+  frontMesh.castShadow = true;
+  frontMesh.receiveShadow = true;
   cardPivot.add(frontMesh);
 
-  const backFaceMat = new THREE.MeshStandardMaterial({
+  const backFaceMat = new THREE.MeshPhysicalMaterial({
     map: backTex,
-    roughness: 0.72,
-    metalness: 0.02
+    roughness: isLightInit ? 0.78 : 0.62,
+    metalness: 0.03,
+    clearcoat: isLightInit ? 0.16 : 0.32,
+    clearcoatRoughness: 0.28,
+    envMapIntensity: isLightInit ? 0.22 : 0.45
   });
   const backMesh = new THREE.Mesh(faceGeo, backFaceMat);
-  backMesh.position.z = -(cardDepth / 2 + 0.024);
+  backMesh.position.z = -(cardDepth / 2 + 0.025);
   backMesh.rotation.y = Math.PI;
+  backMesh.castShadow = true;
+  backMesh.receiveShadow = true;
   cardPivot.add(backMesh);
 
   let loadedAvatar = null;
 
   function drawCardFaces(avatarImg) {
     const isLight = isLightThemeActive();
-    const bgTop = isLight ? '#F1F5FA' : '#0D1B2A';
-    const bgBot = isLight ? '#DCE5F2' : '#07111F';
-    const strokeCol = isLight ? 'rgba(11, 22, 38, 0.24)' : 'rgba(244, 247, 251, 0.14)';
+    const bgTop = isLight ? '#E7EEF7' : '#0B1728';
+    const bgBot = isLight ? '#D3DEEE' : '#060F1C';
+    const strokeCol = isLight ? 'rgba(11, 22, 38, 0.28)' : 'rgba(244, 247, 251, 0.16)';
     const textMain = isLight ? '#07111F' : '#F4F7FB';
-    const textSec = isLight ? '#1E293B' : '#AAB8C8';
-    const textMute = isLight ? '#334155' : '#70849B';
+    const textSec = isLight ? '#1E293B' : '#B4C2D2';
+    const textMute = isLight ? '#334155' : '#7C90A6';
     const accent = isLight ? '#0369A1' : '#38BDF8';
-    const boxFill = isLight ? '#D4DFEE' : '#12243A';
+    const boxFill = isLight ? '#C8D6E8' : '#12243A';
 
     // ----- FRONT FACE -----
     const w = 1024;
@@ -611,7 +763,18 @@ function initPhysical3DIDCard() {
     fCtx.roundRect(ix, iy, imgSize, imgSize, 42);
     fCtx.clip();
     if (avatarImg && avatarImg.complete && avatarImg.naturalWidth > 0) {
-      fCtx.drawImage(avatarImg, ix, iy, imgSize, imgSize);
+      // Exact aspect-preserving center cover crop + studio contrast vignette
+      const sw = avatarImg.naturalWidth;
+      const sh = avatarImg.naturalHeight;
+      const side = Math.min(sw, sh);
+      const sx = (sw - side) / 2;
+      const sy = Math.max(0, (sh - side) * 0.25);
+      fCtx.drawImage(avatarImg, sx, sy, side, side, ix, iy, imgSize, imgSize);
+      const vig = fCtx.createRadialGradient(w / 2, iy + imgSize * 0.46, imgSize * 0.28, w / 2, iy + imgSize * 0.5, imgSize * 0.7);
+      vig.addColorStop(0, 'rgba(255,255,255,0)');
+      vig.addColorStop(1, 'rgba(7,17,31,0.28)');
+      fCtx.fillStyle = vig;
+      fCtx.fillRect(ix, iy, imgSize, imgSize);
     } else {
       fCtx.fillStyle = boxFill;
       fCtx.fillRect(ix, iy, imgSize, imgSize);
@@ -787,18 +950,43 @@ function initPhysical3DIDCard() {
   }
 
   function sync3DTheme(isLight) {
-    ambientLight.intensity = isLight ? 0.72 : 1.35;
-    keyLight.intensity = isLight ? 0.45 : 1.35;
-    hemiFill.intensity = isLight ? 0.28 : 0.72;
+    if (fx) {
+      fx.applyColorGrading(renderer, isLight);
+      const newEnv = fx.createStudioEnvironment(renderer, isLight);
+      if (newEnv) {
+        if (envTexture && envTexture.dispose) envTexture.dispose();
+        envTexture = newEnv;
+        scene.environment = envTexture;
+      }
+    }
+    if (scene.fog) scene.fog.color.setHex(isLight ? 0xeef3f9 : 0x07111f);
+    ambientLight.intensity = isLight ? 0.55 : 0.95;
+    keyLight.intensity = isLight ? 0.52 : 1.3;
+    hemiFill.intensity = isLight ? 0.28 : 0.62;
     rimLight.color.setHex(isLight ? 0x0284c7 : 0x38bdf8);
-    rimLight.intensity = isLight ? 0.32 : 1.15;
+    rimLight.intensity = isLight ? 0.42 : 1.1;
     chassisMat.color.setHex(isLight ? 0xcfdbe9 : 0x162944);
-    chassisMat.roughness = isLight ? 0.42 : 0.26;
+    chassisMat.roughness = isLight ? 0.32 : 0.22;
+    frontFaceMat.roughness = isLight ? 0.78 : 0.62;
+    frontFaceMat.clearcoat = isLight ? 0.16 : 0.32;
+    frontFaceMat.envMapIntensity = isLight ? 0.22 : 0.45;
+    backFaceMat.roughness = frontFaceMat.roughness;
+    backFaceMat.clearcoat = frontFaceMat.clearcoat;
+    backFaceMat.envMapIntensity = frontFaceMat.envMapIntensity;
+    glassCoverMat.opacity = isLight ? 0.06 : 0.10;
+    glassCoverMat.envMapIntensity = isLight ? 0.75 : 1.25;
     gyroMat1.color.setHex(isLight ? 0x0284c7 : 0x38bdf8);
-    gyroMat1.opacity = isLight ? 0.35 : 0.42;
+    gyroMat1.opacity = isLight ? 0.38 : 0.46;
     gyroMat2.color.setHex(isLight ? 0x64748b : 0x94a3b8);
-    gyroMat2.opacity = isLight ? 0.26 : 0.32;
-    shadowMesh.material.opacity = isLight ? 0.24 : 0.58;
+    gyroMat2.opacity = isLight ? 0.28 : 0.34;
+    if (volBeam) {
+      volBeam.material.uniforms.uColor.value.setHex(isLight ? 0x0284c7 : 0x38bdf8);
+      volBeam.material.uniforms.uOpacity.value = isLight ? 0.05 : 0.10;
+    }
+    pMat.color.setHex(isLight ? 0x0284c7 : 0x7dd3fc);
+    pMat.opacity = isLight ? 0.45 : 0.78;
+    if (mirrorFloor) mirrorFloor.syncTheme(isLight);
+    shadowMesh.material.opacity = mirrorFloor ? (isLight ? 0.12 : 0.22) : (isLight ? 0.24 : 0.58);
     drawCardFaces(loadedAvatar);
   }
 
@@ -1017,9 +1205,14 @@ function initPhysical3DIDCard() {
       gyroRing1.rotation.z = t * 0.24;
       gyroRing2.rotation.z = -t * 0.18;
       gyroGroup.rotation.y = rotY * 0.18;
+      cardParticles.rotation.y = t * 0.12;
+      cardParticles.position.y = Math.sin(t * 0.6) * 0.06;
     }
 
     shadowMesh.scale.x = 0.85 + Math.abs(Math.cos(rotY)) * 0.2;
+    if (mirrorFloor) {
+      mirrorFloor.updateReflection(scene, camera, [volBeam ? volBeam.mesh : null, shadowMesh, cardParticles]);
+    }
     renderer.render(scene, camera);
   }
   animate();
@@ -1284,7 +1477,7 @@ function renderEducation() {
     {
       degree: 'B.Tech — Computer Science & Engineering (IT)',
       institution: 'IIMT College of Engineering, Greater Noida (AKTU)',
-      period: '2023 – Present',
+      period: '2023 – 2027',
       score: 'CGPA: 6.64',
       details: 'Coursework and practical focus in machine learning, neural networks, data structures, relational databases, and Python software engineering.'
     },
@@ -2140,6 +2333,47 @@ function initInteractive3DCardTilt() {
       activeCard.style.setProperty('--rx', '0deg');
       activeCard.style.setProperty('--ry', '0deg');
       activeCard = null;
+    }
+  });
+}
+
+/* ----------------------------------------------------------------
+   14. INLINE RESUME PREVIEW MODAL (Updated Harshit_Mishra_Resume New.pdf)
+   ---------------------------------------------------------------- */
+function initResumeModal() {
+  const overlay = document.getElementById('resumeModalOverlay');
+  const closeBtn = document.getElementById('resumeModalClose');
+  const frame = document.getElementById('resumePdfFrame');
+  const triggers = document.querySelectorAll('[data-open-resume="true"]');
+  if (!overlay || !triggers.length) return;
+
+  const RESUME_SRC = 'Harshit_Mishra_Resume%20New.pdf#view=FitH';
+  let loaded = false;
+
+  function openResume(e) {
+    if (e) e.preventDefault();
+    if (frame && !loaded) {
+      frame.src = RESUME_SRC;
+      loaded = true;
+    }
+    overlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closeResume() {
+    overlay.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  triggers.forEach((el) => el.addEventListener('click', openResume));
+  if (closeBtn) closeBtn.addEventListener('click', closeResume);
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) closeResume();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && overlay.classList.contains('active')) {
+      closeResume();
     }
   });
 }

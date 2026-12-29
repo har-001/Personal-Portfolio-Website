@@ -618,6 +618,97 @@
   color: var(--semantic-ok);
 }
 
+.hub-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.webhook-config-drawer {
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+
+.webhook-config-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.webhook-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.webhook-save-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.webhook-save-status {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.live-query-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.live-query-bar .hub-search-field {
+  flex: 1;
+}
+
+.dispatch-packet-banner {
+  padding: 14px 16px;
+  background: var(--bg-page);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+
+.dispatch-packet-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bid-amount-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bid-label {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.bid-num-input {
+  max-width: 130px;
+  height: 34px;
+}
+
+@media (max-width: 768px) {
+  .webhook-config-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* NIVA Status Body */
 .niva-status-body {
   padding: 24px;
