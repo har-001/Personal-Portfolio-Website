@@ -18,7 +18,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initPhysical3DIDCard();
   initCardBreakoutModal();
   initRevealAnimations();
-  initCounters();
   renderEducation();
   renderSkills();
   initSkillModal();
@@ -56,13 +55,51 @@ function initScrollProgress() {
 }
 
 /* ----------------------------------------------------------------
-   2. NAVIGATION SCROLLSPY & SMART HIDE-ON-SCROLL-DOWN
+   2. NAVIGATION SCROLLSPY, CAPSULE GLIDER & SMART HIDE-ON-SCROLL-DOWN
    ---------------------------------------------------------------- */
 function initNavbar() {
   const navbar = document.getElementById('navbar');
+  const capsule = document.getElementById('navCapsule');
+  const glider = document.getElementById('navActiveGlider');
   const navLinks = document.querySelectorAll('.nav-link');
   const sections = document.querySelectorAll('section[id]');
   if (!navbar) return;
+
+  function moveGliderTo(linkEl) {
+    if (!glider || !capsule || !linkEl) return;
+    const capRect = capsule.getBoundingClientRect();
+    if (capRect.width <= 0) return;
+    const linkRect = linkEl.getBoundingClientRect();
+    const offsetX = linkRect.left - capRect.left - 4;
+    glider.style.width = `${linkRect.width}px`;
+    glider.style.transform = `translateX(${offsetX}px)`;
+    glider.style.opacity = '1';
+  }
+
+  const syncInitialGlider = () => {
+    const active = capsule ? capsule.querySelector('.nav-link.active') : null;
+    if (active) moveGliderTo(active);
+  };
+  syncInitialGlider();
+  requestAnimationFrame(syncInitialGlider);
+  window.addEventListener('load', syncInitialGlider);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(syncInitialGlider);
+  }
+
+  if (capsule) {
+    navLinks.forEach((lnk) => {
+      lnk.addEventListener('mouseenter', () => moveGliderTo(lnk));
+    });
+    capsule.addEventListener('mouseleave', () => {
+      const active = capsule.querySelector('.nav-link.active');
+      if (active) moveGliderTo(active);
+    });
+    window.addEventListener('resize', () => {
+      const active = capsule.querySelector('.nav-link.active');
+      if (active) moveGliderTo(active);
+    });
+  }
 
   let lastScrollY = window.scrollY;
 
@@ -92,7 +129,9 @@ function initNavbar() {
 
     navLinks.forEach(link => {
       const target = link.getAttribute('href');
-      link.classList.toggle('active', target === `#${currentId}`);
+      const isNowActive = target === `#${currentId}`;
+      link.classList.toggle('active', isNowActive);
+      if (isNowActive) moveGliderTo(link);
     });
   }, { passive: true });
 }
@@ -159,7 +198,7 @@ function initThemeToggle() {
       toggle.setAttribute('aria-pressed', isLight ? 'true' : 'false');
     }
     if (persist) {
-      try { localStorage.setItem('harshit_portfolio_theme', theme); } catch (e) {}
+      try { localStorage.setItem('harshit_portfolio_theme', theme); } catch (e) { }
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           document.documentElement.classList.remove('theme-switching');
@@ -181,7 +220,7 @@ function initThemeToggle() {
         if (!localStorage.getItem('harshit_portfolio_theme')) {
           applyTheme(e.matches ? 'light' : 'dark', false);
         }
-      } catch (err) {}
+      } catch (err) { }
     };
     if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
   }
@@ -218,10 +257,10 @@ function initFullPageSpace3D() {
   const fx = window.PortfolioStudioFX;
 
   if (fx) fx.applyColorGrading(renderer, isLightInit);
-  scene.fog = new THREE.FogExp2(isLightInit ? 0xf5f7fa : 0x07111f, 0.0042);
+  scene.fog = new THREE.FogExp2(isLightInit ? 0xf8fafc : 0x05080f, 0.0042);
 
   // Subtle 3D Architectural Perspective Horizon Grid
-  const gridFloor = new THREE.GridHelper(340, 32, isLightInit ? 0x0284c7 : 0x38bdf8, isLightInit ? 0x94a3b8 : 0x1e3a5f);
+  const gridFloor = new THREE.GridHelper(340, 32, isLightInit ? 0x0284c7 : 0x38bdf8, isLightInit ? 0x94a3b8 : 0x1e293b);
   gridFloor.position.set(0, -32, -25);
   gridFloor.material.transparent = true;
   gridFloor.material.opacity = isLightInit ? 0.12 : 0.16;
@@ -283,7 +322,7 @@ function initFullPageSpace3D() {
 
   function syncSpaceTheme(isLight) {
     if (fx) fx.applyColorGrading(renderer, isLight);
-    if (scene.fog) scene.fog.color.setHex(isLight ? 0xf5f7fa : 0x07111f);
+    if (scene.fog) scene.fog.color.setHex(isLight ? 0xf8fafc : 0x05080f);
     starMat.color.setHex(isLight ? 0x64748b : 0x7dd3fc);
     starMat.opacity = isLight ? 0.34 : 0.56;
     polyMat.color.setHex(isLight ? 0x0284c7 : 0x38bdf8);
@@ -355,7 +394,7 @@ function initFullPageSpace3D() {
 /* ----------------------------------------------------------------
    6. GENUINE PHYSICAL 3D ID CARD (Spring Drag, Theme Sync & Breakout)
    ---------------------------------------------------------------- */
-let openBreakoutWithOptions = () => {};
+let openBreakoutWithOptions = () => { };
 
 function initPhysical3DIDCard() {
   const stage = document.getElementById('idCardStage');
@@ -402,16 +441,16 @@ function initPhysical3DIDCard() {
     return;
   }
 
-  // Procedural Studio HDRI Environment & Volumetric Fog
+  // Procedural Studio HDRI Environment & Deep Obsidian Fog
   let envTexture = fx ? fx.createStudioEnvironment(renderer, isLightInit) : null;
   if (envTexture) scene.environment = envTexture;
-  scene.fog = new THREE.FogExp2(isLightInit ? 0xeef3f9 : 0x07111f, 0.042);
+  scene.fog = new THREE.FogExp2(isLightInit ? 0xf8fafc : 0x05080f, 0.036);
 
-  // Calibrated Studio Lighting with Real Soft Shadows
-  const ambientLight = new THREE.AmbientLight(0xffffff, isLightInit ? 0.65 : 1.05);
+  // Calibrated Studio Lighting (Preserves Rich Dark Obsidian Contrast & Razor-Sharp Light Ink)
+  const ambientLight = new THREE.AmbientLight(0xffffff, isLightInit ? 0.42 : 0.34);
   scene.add(ambientLight);
 
-  const keyLight = new THREE.DirectionalLight(0xffffff, isLightInit ? 0.65 : 1.45);
+  const keyLight = new THREE.DirectionalLight(0xfffaf0, isLightInit ? 0.62 : 0.94);
   keyLight.position.set(2.8, 4.2, 3.4);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.width = 1024;
@@ -426,19 +465,19 @@ function initPhysical3DIDCard() {
   keyLight.shadow.bias = -0.0005;
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0x38bdf8, isLightInit ? 0.45 : 1.15);
+  const rimLight = new THREE.DirectionalLight(isLightInit ? 0x0284c7 : 0x38bdf8, isLightInit ? 0.38 : 0.68);
   rimLight.position.set(-3.2, 2.2, -2.6);
   scene.add(rimLight);
 
-  const hemiFill = new THREE.HemisphereLight(0xf8fafc, 0x0f172a, isLightInit ? 0.35 : 0.68);
+  const hemiFill = new THREE.HemisphereLight(0xfffcf5, 0x05080f, isLightInit ? 0.20 : 0.30);
   scene.add(hemiFill);
 
-  // Overhead Volumetric Spotlight Cone positioned behind card depth so face text remains crystal clear
+  // Overhead Volumetric Spotlight Cone behind card depth so face & skin contrast stay crisp
   const volBeam = fx
-    ? fx.createVolumetricCone({ radiusTop: 0.28, radiusBot: 1.85, height: 3.4, color: isLightInit ? 0x0284c7 : 0x38bdf8, opacity: isLightInit ? 0.05 : 0.10 })
+    ? fx.createVolumetricCone({ radiusTop: 0.24, radiusBot: 1.65, height: 3.2, color: isLightInit ? 0x0284c7 : 0x38bdf8, opacity: isLightInit ? 0.032 : 0.058 })
     : null;
   if (volBeam) {
-    volBeam.mesh.position.set(0, 0.38, -0.95);
+    volBeam.mesh.position.set(0, 0.38, -1.15);
     volBeam.mesh.renderOrder = 0;
     scene.add(volBeam.mesh);
   }
@@ -448,7 +487,7 @@ function initPhysical3DIDCard() {
   const pPos = new Float32Array(pCount * 3);
   for (let i = 0; i < pCount; i++) {
     const ang = (i / pCount) * Math.PI * 2;
-    const rad = 1.25 + (i % 5) * 0.22;
+    const rad = 1.28 + (i % 5) * 0.22;
     pPos[i * 3] = Math.cos(ang) * rad;
     pPos[i * 3 + 1] = ((i % 9) - 4) * 0.32;
     pPos[i * 3 + 2] = Math.sin(ang) * rad * 0.7;
@@ -457,11 +496,11 @@ function initPhysical3DIDCard() {
   const pMat = new THREE.PointsMaterial({
     color: isLightInit ? 0x0284c7 : 0x7dd3fc,
     map: fx ? fx.createSoftSpriteTexture() : null,
-    size: 0.12,
+    size: 0.09,
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    opacity: isLightInit ? 0.45 : 0.78
+    opacity: isLightInit ? 0.32 : 0.56
   });
   const cardParticles = new THREE.Points(pGeo, pMat);
   scene.add(cardParticles);
@@ -470,12 +509,12 @@ function initPhysical3DIDCard() {
   const FLOOR_Y = -1.36;
   const mirrorFloor = fx
     ? fx.createPlanarMirrorFloor(renderer, camera, {
-        floorY: FLOOR_Y,
-        radius: 2.2,
-        resolution: 512,
-        isLight: isLightInit,
-        lookTarget: new THREE.Vector3(0, 0, 0)
-      })
+      floorY: FLOOR_Y,
+      radius: 2.2,
+      resolution: 512,
+      isLight: isLightInit,
+      lookTarget: new THREE.Vector3(0, 0, 0)
+    })
     : null;
   if (mirrorFloor) {
     scene.add(mirrorFloor.floorMesh);
@@ -539,33 +578,33 @@ function initPhysical3DIDCard() {
   chassisGeo.center();
 
   const chassisMat = new THREE.MeshPhysicalMaterial({
-    color: isLightInit ? 0xcfdbe9 : 0x162944,
-    metalness: 0.88,
-    roughness: 0.22,
-    clearcoat: 0.78,
+    color: isLightInit ? 0x94a3b8 : 0x1e2430,
+    metalness: 0.86,
+    roughness: 0.24,
+    clearcoat: 0.82,
     clearcoatRoughness: 0.14,
-    envMapIntensity: 1.35
+    envMapIntensity: 0.88
   });
   const chassisMesh = new THREE.Mesh(chassisGeo, chassisMat);
   chassisMesh.castShadow = true;
   chassisMesh.receiveShadow = true;
   cardPivot.add(chassisMesh);
 
-  // Top metallic lanyard slot detail (PBR)
+  // Top metallic lanyard slot detail (Brushed Titanium PBR)
   const claspMat = new THREE.MeshPhysicalMaterial({
-    color: 0x94a3b8,
+    color: 0xcbd5e1,
     metalness: 0.94,
     roughness: 0.16,
     clearcoat: 0.9,
     clearcoatRoughness: 0.1,
-    envMapIntensity: 1.4
+    envMapIntensity: 1.45
   });
   const claspRing = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.075, 0.13), claspMat);
   claspRing.position.set(0, cardH / 2 + 0.015, 0);
   claspRing.castShadow = true;
   cardPivot.add(claspRing);
 
-  // Raised Hollow 3D Portrait Photo Frame & Optical Glass Glaze over Harshit's Portrait
+  // Raised Hollow 3D Portrait Photo Frame & Faithful Studio Portrait Plate
   const pFrameW = 0.595;
   const pFrameH = 0.595;
   const pFrameCenterY = 0.45;
@@ -588,20 +627,54 @@ function initPhysical3DIDCard() {
   rightBar.position.set(pFrameW / 2 + barThick / 2, pFrameCenterY, barZ);
   cardPivot.add(rightBar);
 
+  // Dedicated Crisp Portrait Photo Canvas (Zero Blue HDRI Wash)
+  const portraitCanvas = document.createElement('canvas');
+  portraitCanvas.width = 512;
+  portraitCanvas.height = 512;
+  const pCtx = portraitCanvas.getContext('2d');
+  const portraitTex = new THREE.CanvasTexture(portraitCanvas);
+  portraitTex.anisotropy = 8;
+  if ('sRGBEncoding' in THREE) portraitTex.encoding = THREE.sRGBEncoding;
+
+  const portraitMat = new THREE.MeshStandardMaterial({
+    map: portraitTex,
+    roughness: 0.72,
+    metalness: 0.0,
+    envMapIntensity: 0.04
+  });
+  const portraitMesh = new THREE.Mesh(new THREE.PlaneGeometry(pFrameW - 0.012, pFrameH - 0.012), portraitMat);
+  portraitMesh.position.set(0, pFrameCenterY, cardDepth / 2 + 0.029);
+  cardPivot.add(portraitMesh);
+
+  // Raised Physical Brushed Gold 3D EMV Smart Chip
+  const emvChipMat = new THREE.MeshPhysicalMaterial({
+    color: 0xf59e0b,
+    metalness: 0.96,
+    roughness: 0.20,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.12,
+    envMapIntensity: 1.5
+  });
+  const emvChipMesh = new THREE.Mesh(new THREE.BoxGeometry(0.205, 0.145, 0.016), emvChipMat);
+  emvChipMesh.position.set(-0.525, -0.575, cardDepth / 2 + 0.028);
+  emvChipMesh.castShadow = true;
+  cardPivot.add(emvChipMesh);
+
+  // Ultra-clear edge glaze (zero milky veil over portrait skin tones)
   const glassCoverMat = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     transparent: true,
-    opacity: isLightInit ? 0.06 : 0.10,
-    roughness: 0.06,
-    metalness: 0.08,
+    opacity: isLightInit ? 0.02 : 0.032,
+    roughness: 0.08,
+    metalness: 0.04,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.05,
-    reflectivity: 0.95,
-    envMapIntensity: isLightInit ? 0.75 : 1.25,
+    clearcoatRoughness: 0.06,
+    reflectivity: 0.65,
+    envMapIntensity: isLightInit ? 0.22 : 0.34,
     depthWrite: false
   });
   const glassCover = new THREE.Mesh(new THREE.PlaneGeometry(pFrameW, pFrameH), glassCoverMat);
-  glassCover.position.set(0, pFrameCenterY, cardDepth / 2 + 0.036);
+  glassCover.position.set(0, pFrameCenterY, cardDepth / 2 + 0.038);
   cardPivot.add(glassCover);
 
   // Architectural 3D Gyroscopic Orbital Rings Around Card (PBR Clearcoat)
@@ -662,11 +735,11 @@ function initPhysical3DIDCard() {
   const faceGeo = new THREE.PlaneGeometry(cardW - 0.04, cardH - 0.04);
   const frontFaceMat = new THREE.MeshPhysicalMaterial({
     map: frontTex,
-    roughness: isLightInit ? 0.78 : 0.62,
-    metalness: 0.03,
-    clearcoat: isLightInit ? 0.16 : 0.32,
-    clearcoatRoughness: 0.28,
-    envMapIntensity: isLightInit ? 0.22 : 0.45
+    roughness: isLightInit ? 0.90 : 0.88,
+    metalness: 0.0,
+    clearcoat: 0.04,
+    clearcoatRoughness: 0.42,
+    envMapIntensity: 0.04
   });
   const frontMesh = new THREE.Mesh(faceGeo, frontFaceMat);
   frontMesh.position.z = cardDepth / 2 + 0.025;
@@ -676,11 +749,11 @@ function initPhysical3DIDCard() {
 
   const backFaceMat = new THREE.MeshPhysicalMaterial({
     map: backTex,
-    roughness: isLightInit ? 0.78 : 0.62,
-    metalness: 0.03,
-    clearcoat: isLightInit ? 0.16 : 0.32,
-    clearcoatRoughness: 0.28,
-    envMapIntensity: isLightInit ? 0.22 : 0.45
+    roughness: isLightInit ? 0.90 : 0.88,
+    metalness: 0.0,
+    clearcoat: 0.04,
+    clearcoatRoughness: 0.42,
+    envMapIntensity: 0.04
   });
   const backMesh = new THREE.Mesh(faceGeo, backFaceMat);
   backMesh.position.z = -(cardDepth / 2 + 0.025);
@@ -691,16 +764,42 @@ function initPhysical3DIDCard() {
 
   let loadedAvatar = null;
 
+  function drawPortraitPlate(avatarImg, isLight) {
+    pCtx.clearRect(0, 0, 512, 512);
+    pCtx.fillStyle = isLight ? '#E2E8F0' : '#080D16';
+    pCtx.fillRect(0, 0, 512, 512);
+    if (avatarImg && avatarImg.complete && avatarImg.naturalWidth > 0) {
+      const sw = avatarImg.naturalWidth;
+      const sh = avatarImg.naturalHeight;
+      const side = Math.min(sw, sh);
+      const sx = (sw - side) / 2;
+      const sy = Math.max(0, (sh - side) * 0.22);
+      pCtx.drawImage(avatarImg, sx, sy, side, side, 0, 0, 512, 512);
+      const vig = pCtx.createRadialGradient(256, 232, 130, 256, 256, 360);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(5,8,15,0.28)');
+      pCtx.fillStyle = vig;
+      pCtx.fillRect(0, 0, 512, 512);
+    } else {
+      pCtx.fillStyle = isLight ? '#090E17' : '#F8FAFC';
+      pCtx.font = '600 132px "Space Grotesk", sans-serif';
+      pCtx.textAlign = 'center';
+      pCtx.fillText('HM', 256, 296);
+    }
+    portraitTex.needsUpdate = true;
+  }
+
   function drawCardFaces(avatarImg) {
     const isLight = isLightThemeActive();
-    const bgTop = isLight ? '#E7EEF7' : '#0B1728';
-    const bgBot = isLight ? '#D3DEEE' : '#060F1C';
-    const strokeCol = isLight ? 'rgba(11, 22, 38, 0.28)' : 'rgba(244, 247, 251, 0.16)';
-    const textMain = isLight ? '#07111F' : '#F4F7FB';
-    const textSec = isLight ? '#1E293B' : '#B4C2D2';
-    const textMute = isLight ? '#334155' : '#7C90A6';
+    drawPortraitPlate(avatarImg, isLight);
+    const bgTop = isLight ? '#E6ECF4' : '#0B111C';
+    const bgBot = isLight ? '#D3DCE8' : '#05080F';
+    const strokeCol = isLight ? 'rgba(9, 14, 23, 0.32)' : 'rgba(248, 250, 252, 0.14)';
+    const textMain = isLight ? '#090E17' : '#F8FAFC';
+    const textSec = isLight ? '#1E293B' : '#A6B4C6';
+    const textMute = isLight ? '#334155' : '#728298';
     const accent = isLight ? '#0369A1' : '#38BDF8';
-    const boxFill = isLight ? '#C8D6E8' : '#12243A';
+    const boxFill = isLight ? '#F8FAFC' : '#101827';
 
     // ----- FRONT FACE -----
     const w = 1024;
@@ -959,32 +1058,32 @@ function initPhysical3DIDCard() {
         scene.environment = envTexture;
       }
     }
-    if (scene.fog) scene.fog.color.setHex(isLight ? 0xeef3f9 : 0x07111f);
-    ambientLight.intensity = isLight ? 0.55 : 0.95;
-    keyLight.intensity = isLight ? 0.52 : 1.3;
-    hemiFill.intensity = isLight ? 0.28 : 0.62;
+    if (scene.fog) scene.fog.color.setHex(isLight ? 0xf8fafc : 0x05080f);
+    ambientLight.intensity = isLight ? 0.42 : 0.34;
+    keyLight.intensity = isLight ? 0.62 : 0.94;
+    hemiFill.intensity = isLight ? 0.20 : 0.30;
     rimLight.color.setHex(isLight ? 0x0284c7 : 0x38bdf8);
-    rimLight.intensity = isLight ? 0.42 : 1.1;
-    chassisMat.color.setHex(isLight ? 0xcfdbe9 : 0x162944);
-    chassisMat.roughness = isLight ? 0.32 : 0.22;
-    frontFaceMat.roughness = isLight ? 0.78 : 0.62;
-    frontFaceMat.clearcoat = isLight ? 0.16 : 0.32;
-    frontFaceMat.envMapIntensity = isLight ? 0.22 : 0.45;
+    rimLight.intensity = isLight ? 0.38 : 0.68;
+    chassisMat.color.setHex(isLight ? 0x94a3b8 : 0x1e2430);
+    chassisMat.roughness = isLight ? 0.26 : 0.24;
+    frontFaceMat.roughness = isLight ? 0.90 : 0.88;
+    frontFaceMat.clearcoat = 0.04;
+    frontFaceMat.envMapIntensity = 0.04;
     backFaceMat.roughness = frontFaceMat.roughness;
-    backFaceMat.clearcoat = frontFaceMat.clearcoat;
-    backFaceMat.envMapIntensity = frontFaceMat.envMapIntensity;
-    glassCoverMat.opacity = isLight ? 0.06 : 0.10;
-    glassCoverMat.envMapIntensity = isLight ? 0.75 : 1.25;
+    backFaceMat.clearcoat = 0.04;
+    backFaceMat.envMapIntensity = 0.04;
+    glassCoverMat.opacity = isLight ? 0.02 : 0.032;
+    glassCoverMat.envMapIntensity = isLight ? 0.22 : 0.34;
     gyroMat1.color.setHex(isLight ? 0x0284c7 : 0x38bdf8);
-    gyroMat1.opacity = isLight ? 0.38 : 0.46;
+    gyroMat1.opacity = isLight ? 0.34 : 0.42;
     gyroMat2.color.setHex(isLight ? 0x64748b : 0x94a3b8);
-    gyroMat2.opacity = isLight ? 0.28 : 0.34;
+    gyroMat2.opacity = isLight ? 0.24 : 0.32;
     if (volBeam) {
       volBeam.material.uniforms.uColor.value.setHex(isLight ? 0x0284c7 : 0x38bdf8);
-      volBeam.material.uniforms.uOpacity.value = isLight ? 0.05 : 0.10;
+      volBeam.material.uniforms.uOpacity.value = isLight ? 0.032 : 0.058;
     }
     pMat.color.setHex(isLight ? 0x0284c7 : 0x7dd3fc);
-    pMat.opacity = isLight ? 0.45 : 0.78;
+    pMat.opacity = isLight ? 0.32 : 0.56;
     if (mirrorFloor) mirrorFloor.syncTheme(isLight);
     shadowMesh.material.opacity = mirrorFloor ? (isLight ? 0.12 : 0.22) : (isLight ? 0.24 : 0.58);
     drawCardFaces(loadedAvatar);
@@ -1420,7 +1519,7 @@ function initCardBreakoutModal() {
 }
 
 /* ----------------------------------------------------------------
-   7. REVEAL ANIMATIONS & TABULAR COUNTERS
+   7. REVEAL ANIMATIONS
    ---------------------------------------------------------------- */
 function initRevealAnimations() {
   const reveals = document.querySelectorAll('.reveal');
@@ -1439,31 +1538,6 @@ function initRevealAnimations() {
   }, { threshold: 0.08 });
 
   reveals.forEach(el => observer.observe(el));
-}
-
-function initCounters() {
-  const counters = document.querySelectorAll('.stat-number');
-  if (isReducedMotionPreferred()) return;
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      const target = parseInt(entry.target.getAttribute('data-target') || '0', 10);
-      let cur = 0;
-      const timer = setInterval(() => {
-        cur += Math.max(1, Math.ceil(target / 16));
-        if (cur >= target) {
-          entry.target.textContent = String(target);
-          clearInterval(timer);
-        } else {
-          entry.target.textContent = String(cur);
-        }
-      }, 28);
-      observer.unobserve(entry.target);
-    });
-  }, { threshold: 0.4 });
-
-  counters.forEach(c => observer.observe(c));
 }
 
 /* ----------------------------------------------------------------
@@ -1584,74 +1658,148 @@ const SKILL_ROADMAP_DATABASE = {
   }
 };
 
+function getSkillCurriculum(skillName, category) {
+  return SKILL_ROADMAP_DATABASE[skillName] || {
+    roadmap: [
+      { step: '01', title: 'Core Fundamentals', desc: `Understand core abstractions, primitives, and mental models behind ${skillName}.` },
+      { step: '02', title: 'Environment & Tooling', desc: `Configure standard local tooling, debugging setup, and reference docs.` },
+      { step: '03', title: 'Applied Implementation', desc: `Write small focused modules applying ${skillName} cleanly without bloat.` },
+      { step: '04', title: 'Edge Cases & Verification', desc: `Validate boundary inputs, failure recovery, and runtime performance.` },
+      { step: '05', title: 'Production Integration', desc: `Combine ${skillName} with clean Git version control and reproducible docs.` }
+    ],
+    resources: [
+      { name: `${skillName} Reference Search`, url: `https://google.com/search?q=${encodeURIComponent(skillName + ' official documentation')}`, desc: 'Primary specification and official docs.' },
+      { name: 'MDN / FreeCodeCamp', url: 'https://www.freecodecamp.org/', desc: 'Interactive guided modules and exercises.' }
+    ],
+    projects: [`Small end-to-end utility built with ${skillName}.`, `Automated test suite and documented repository for ${skillName}.`]
+  };
+}
+
 function renderSkills() {
-  const container = document.getElementById('skillsGrid');
-  if (!container) return;
+  const tabsEl = document.getElementById('skillCategoryTabs');
+  const listEl = document.getElementById('skillSelectorList');
+  const wsEl = document.getElementById('skillLiveWorkspace');
+  if (!tabsEl || !listEl || !wsEl) return;
 
   const categories = [
     {
       title: 'AI & Machine Learning',
       icon: SVG_ICONS.brain,
-      tagline: 'Modeling & Neural Networks',
       skills: ['Machine Learning', 'Neural Networks', 'TensorFlow', 'Large Language Models', 'Computer Vision (OpenCV)']
     },
     {
-      title: 'Programming Languages',
+      title: 'Programming',
       icon: SVG_ICONS.code,
-      tagline: 'Core Development',
       skills: ['Python 3', 'Java', 'C++', 'JavaScript (ES6+)']
     },
     {
-      title: 'Data & Libraries',
+      title: 'Data & Analytics',
       icon: SVG_ICONS.chart,
-      tagline: 'Quantitative Analytics',
       skills: ['Pandas', 'NumPy', 'Scikit-Learn', 'Data Cleaning & EDA']
     },
     {
-      title: 'Web Technologies',
+      title: 'Web & APIs',
       icon: SVG_ICONS.globe,
-      tagline: 'Frontend & APIs',
       skills: ['React.js', 'HTML5', 'CSS3', 'RESTful APIs']
     },
     {
-      title: 'Database & Systems',
+      title: 'Databases & Systems',
       icon: SVG_ICONS.database,
-      tagline: 'Persistence & Tooling',
       skills: ['MySQL', 'Linux', 'Git & GitHub']
     },
     {
       title: 'Engineering Mindset',
       icon: SVG_ICONS.users,
-      tagline: 'Problem Solving & Delivery',
       skills: ['Analytical Thinking', 'Problem Solving', 'Communication', 'Pressure Handling', 'Adaptive Nature', 'Collaboration']
     }
   ];
 
-  container.innerHTML = categories.map(cat => `
-    <div class="skill-category-card studio-card reveal active">
-      <div class="category-header">
-        <div class="category-icon" aria-hidden="true">${cat.icon}</div>
+  let activeCatIdx = 0;
+  let activeSkillName = categories[0].skills[0];
+
+  function renderWorkspace(skillName, catTitle) {
+    const data = getSkillCurriculum(skillName, catTitle);
+    wsEl.innerHTML = `
+      <div class="skill-ws-top">
         <div>
-          <h3 class="category-title">${cat.title}</h3>
-          <span class="category-tagline">${cat.tagline}</span>
+          <span class="skill-ws-kicker">${catTitle} &bull; 5-Step Learning Track</span>
+          <h3 class="skill-ws-name">${skillName}</h3>
         </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="expandSkillModalBtn">Open Full View</button>
       </div>
-      <div class="skill-badge-cloud">
-        ${cat.skills.map(s => `
-          <button type="button" class="skill-badge-pill" data-skill="${s}" data-category="${cat.title}">
-            <span>${s}</span>
-            <span class="skill-learn-hint" aria-hidden="true">Guide</span>
-          </button>
+      <div class="skill-ws-steps">
+        ${data.roadmap.map(step => `
+          <div class="skill-ws-step">
+            <span class="skill-ws-num tabular-nums">${step.step}</span>
+            <div>
+              <div class="skill-ws-step-title">${step.title}</div>
+              <p class="skill-ws-step-desc">${step.desc}</p>
+            </div>
+          </div>
         `).join('')}
       </div>
-    </div>
-  `).join('');
+      <div class="skill-ws-links">
+        ${data.resources.map(r => `
+          <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="skill-ws-doc-link">
+            <span>${r.name}</span>
+            <span aria-hidden="true">&#8599;</span>
+          </a>
+        `).join('')}
+      </div>
+    `;
+    const expandBtn = document.getElementById('expandSkillModalBtn');
+    if (expandBtn) {
+      expandBtn.addEventListener('click', () => openSkillModal(skillName, catTitle));
+    }
+  }
 
-  container.querySelectorAll('.skill-badge-pill').forEach(pill => {
-    pill.addEventListener('click', () => {
-      openSkillModal(pill.getAttribute('data-skill'), pill.getAttribute('data-category'));
+  function renderTabsAndList() {
+    tabsEl.innerHTML = categories.map((cat, idx) => `
+      <button type="button" role="tab" aria-selected="${idx === activeCatIdx}" class="skill-cat-tab ${idx === activeCatIdx ? 'active' : ''}" data-cat-idx="${idx}">
+        <span aria-hidden="true">${cat.icon}</span>
+        <span>${cat.title}</span>
+      </button>
+    `).join('');
+
+    const curCat = categories[activeCatIdx];
+    if (!curCat.skills.includes(activeSkillName)) {
+      activeSkillName = curCat.skills[0];
+    }
+
+    listEl.innerHTML = `
+      <div class="skill-list-header">
+        <span class="skill-list-title">${curCat.title}</span>
+        <span class="skill-list-count tabular-nums">${curCat.skills.length} skills</span>
+      </div>
+      ${curCat.skills.map(skill => `
+        <button type="button" class="skill-item-btn ${skill === activeSkillName ? 'selected' : ''}" data-skill="${skill}">
+          <span>${skill}</span>
+          <span class="skill-item-arrow" aria-hidden="true">&#8594;</span>
+        </button>
+      `).join('')}
+    `;
+
+    tabsEl.querySelectorAll('.skill-cat-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        activeCatIdx = parseInt(tab.getAttribute('data-cat-idx'), 10);
+        activeSkillName = categories[activeCatIdx].skills[0];
+        renderTabsAndList();
+      });
     });
-  });
+
+    listEl.querySelectorAll('.skill-item-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeSkillName = btn.getAttribute('data-skill');
+        listEl.querySelectorAll('.skill-item-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        renderWorkspace(activeSkillName, curCat.title);
+      });
+    });
+
+    renderWorkspace(activeSkillName, curCat.title);
+  }
+
+  renderTabsAndList();
 }
 
 function openSkillModal(skillName, category) {
@@ -1665,20 +1813,7 @@ function openSkillModal(skillName, category) {
   const closeBtn = document.getElementById('skillModalClose');
   if (!overlay || !timelineEl || !resourcesEl || !projectsEl) return;
 
-  const data = SKILL_ROADMAP_DATABASE[skillName] || {
-    roadmap: [
-      { step: '01', title: 'Core Fundamentals', desc: `Understand syntax, foundational primitives, and mental models for ${skillName}.` },
-      { step: '02', title: 'Environment & Tooling', desc: `Configure standard tooling, debugging habits, and official documentation workflows.` },
-      { step: '03', title: 'Applied Implementation', desc: `Build small focused exercises applying ${skillName} cleanly without boilerplate.` },
-      { step: '04', title: 'Edge Cases & Testing', desc: `Validate boundaries, error handling, and performance characteristics.` },
-      { step: '05', title: 'Integration & Shipping', desc: `Combine ${skillName} with Git version control and reproducible setup documentation.` }
-    ],
-    resources: [
-      { name: `${skillName} Reference Search`, url: `https://google.com/search?q=${encodeURIComponent(skillName + ' official documentation')}`, desc: 'Consult primary specification and documentation.' },
-      { name: 'MDN / FreeCodeCamp', url: 'https://www.freecodecamp.org/', desc: 'Structured interactive exercises and foundational modules.' }
-    ],
-    projects: [`Small end-to-end tool built with ${skillName}.`, `Automated test suite and documented repository for ${skillName}.`]
-  };
+  const data = getSkillCurriculum(skillName, category);
 
   if (iconEl) iconEl.innerHTML = SVG_ICONS.code;
   if (titleEl) titleEl.textContent = skillName;
@@ -1741,7 +1876,7 @@ function renderProjects() {
   const projects = [
     {
       name: 'Personal Portfolio Website',
-      description: 'Upgraded 3D portfolio featuring Midnight Blue & Light themes, spring-physics Three.js ID card, dot-sculpture dissolve, verified ML case studies, and server-side API endpoints.',
+      description: 'Upgraded Obsidian & Light 3D portfolio featuring calibrated PBR metallic ID card, portrait dot-sculpture dissolve, verified ML benchmarks, and live n8n pipelines.',
       category: 'Web & 3D',
       tags: ['HTML5', 'CSS3', 'JavaScript', 'Three.js', 'Vercel'],
       repoUrl: 'https://github.com/har-001/Personal-Portfolio-Website',
@@ -1880,7 +2015,7 @@ function renderProjects() {
           <p class="project-desc">${p.description}</p>
         </div>
         <div class="project-tags">
-          ${p.tags.map(t => `<span class="tech-tag">${t}</span>`).join('')}
+          ${(p.featured ? p.tags : p.tags.slice(0, 3)).map(t => `<span class="tech-tag">${t}</span>`).join('')}
         </div>
       </article>
     `).join('');
@@ -2188,6 +2323,7 @@ function openCertModal(certId) {
   const overlay = document.getElementById('certModalOverlay');
   const titleEl = document.getElementById('certModalTitle');
   const issuerEl = document.getElementById('certModalIssuer');
+  const previewEl = document.getElementById('certModalPreview');
   const descEl = document.getElementById('certModalDesc');
   const skillsEl = document.getElementById('certModalSkills');
   const verifyEl = document.getElementById('certModalVerifyLink');
@@ -2196,6 +2332,14 @@ function openCertModal(certId) {
 
   if (titleEl) titleEl.textContent = cert.title;
   if (issuerEl) issuerEl.textContent = `${cert.issuer} • ${cert.date}`;
+  if (previewEl) {
+    const encodedPath = encodeURI(cert.file);
+    if (/\.(png|jpe?g|webp)$/i.test(cert.file)) {
+      previewEl.innerHTML = `<img src="${encodedPath}" alt="${cert.title}" />`;
+    } else {
+      previewEl.innerHTML = `<iframe src="${encodedPath}#view=FitH" title="${cert.title} Preview" loading="lazy"></iframe>`;
+    }
+  }
   if (descEl) descEl.textContent = cert.desc;
   if (skillsEl) skillsEl.innerHTML = cert.skills.map(s => `<li><span>${s}</span></li>`).join('');
   if (verifyEl) verifyEl.href = cert.file;
@@ -2270,7 +2414,7 @@ function initContactForm() {
       clearTimeout(timer);
 
       let payload = {};
-      try { payload = await resp.json(); } catch (err) {}
+      try { payload = await resp.json(); } catch (err) { }
 
       if (resp.ok && payload.ok) {
         setStatus('is-ok', 'Inquiry delivered cleanly via server mail relay.');
@@ -2318,14 +2462,18 @@ function initInteractive3DCardTilt() {
     activeCard = card;
     const rect = card.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    const nx = (e.clientX - rect.left) / rect.width;
-    const ny = (e.clientY - rect.top) / rect.height;
-    const rx = (0.5 - ny) * 6;
-    const ry = (nx - 0.5) * 6;
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    const nx = px / rect.width;
+    const ny = py / rect.height;
+    const rx = (0.5 - ny) * 5;
+    const ry = (nx - 0.5) * 5;
     card.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
     card.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
     card.style.setProperty('--mx', `${(nx * 100).toFixed(1)}%`);
     card.style.setProperty('--my', `${(ny * 100).toFixed(1)}%`);
+    card.style.setProperty('--mx-px', `${px.toFixed(1)}px`);
+    card.style.setProperty('--my-px', `${py.toFixed(1)}px`);
   }, { passive: true });
 
   document.addEventListener('pointerleave', () => {

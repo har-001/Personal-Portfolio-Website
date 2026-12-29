@@ -60,8 +60,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=midnight-studio-v4" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2307111F'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='600' fill='%23F4F7FB'>HM</text></svg>" />
+  <link rel="stylesheet" href="css/styles.css?v=obsidian-studio-v5" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2305080F'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='600' fill='%23F8FAFC'>HM</text></svg>" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -81,16 +81,19 @@
           <span>Harshit Mishra</span>
         </a>
 
-        <ul class="nav-links" id="navLinks">
-          <li><a href="#hero" class="nav-link active">Home</a></li>
-          <li><a href="#about" class="nav-link">About</a></li>
-          <li><a href="#experience" class="nav-link">Experience</a></li>
-          <li><a href="#skills" class="nav-link">Skills</a></li>
-          <li><a href="#projects" class="nav-link">Projects</a></li>
-          <li><a href="#case-studies" class="nav-link">Case Studies</a></li>
-          <li><a href="#certificates" class="nav-link">Certificates</a></li>
-          <li><a href="#contact" class="nav-link">Contact</a></li>
-        </ul>
+        <div class="nav-capsule" id="navCapsule">
+          <div class="nav-active-glider" id="navActiveGlider" aria-hidden="true"></div>
+          <ul class="nav-links" id="navLinks">
+            <li><a href="#hero" class="nav-link active">Home</a></li>
+            <li><a href="#about" class="nav-link">About</a></li>
+            <li><a href="#experience" class="nav-link">Experience</a></li>
+            <li><a href="#skills" class="nav-link">Skills</a></li>
+            <li><a href="#projects" class="nav-link">Projects</a></li>
+            <li><a href="#case-studies" class="nav-link">Case Studies</a></li>
+            <li><a href="#certificates" class="nav-link">Certificates</a></li>
+            <li><a href="#contact" class="nav-link">Contact</a></li>
+          </ul>
+        </div>
 
         <div class="nav-actions">
           <a href="ai-hub.html" class="nav-ai-hub-badge" title="Open Dedicated AI Hub">
@@ -133,25 +136,25 @@
       <div class="hero-container container">
         <!-- Left Copy -->
         <div class="hero-col-left">
-          <div class="hero-kicker">
-            <span class="kicker-dot" aria-hidden="true"></span>
-            <span>Final-Year B.Tech IT • IIMT College, Greater Noida</span>
-          </div>
-
-          <h1 class="hero-title">Building intelligent digital experiences</h1>
+          <h1 class="hero-title">
+            <span class="hero-line-mask"><span>Building intelligent</span></span>
+            <span class="hero-line-mask"><span>digital experiences</span></span>
+          </h1>
 
           <div class="hero-headline-meta">
             Harshit Mishra &bull; Data Analytics &bull; AI / ML Engineer &amp; Full-Stack Dev
           </div>
 
           <p class="hero-desc">
-            Engineering student focused on <strong>machine learning</strong>, <strong>data analytics</strong>, computer vision pipelines, and clean web interfaces. Backed by verified project code, model evaluations, and production internship experience.
+            Final-year B.Tech IT student at <strong>IIMT College (AKTU)</strong> building applied <strong>machine learning</strong> models, quantitative analytics, computer vision pipelines, and fast web systems grounded in audited code and completion records.
           </p>
 
           <div class="hero-cta-group">
-            <a href="#projects" class="btn btn-primary">
+            <a href="#projects" class="btn btn-primary btn-wrap-arrow">
               <span>Explore Work</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              <span class="wrap-arrow-circle" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+              </span>
             </a>
             <button type="button" class="btn btn-secondary" data-open-resume="true">
               <span>View Resume</span>
@@ -161,20 +164,11 @@
             </a>
           </div>
 
-          <div class="hero-stats-row tabular-nums">
-            <div class="hero-stat-item">
-              <span class="stat-number" data-target="11">11</span>
-              <span class="stat-label">Verified Repos</span>
-            </div>
-            <div class="hero-stat-item">
-              <span class="stat-number" data-target="7">7</span>
-              <span class="stat-label">Certificates</span>
-            </div>
-            <div class="hero-stat-item">
-              <span class="stat-number" data-target="2">2</span>
-              <span class="stat-label">Internships</span>
-            </div>
-          </div>
+          <ul class="hero-credentials-strip tabular-nums" aria-label="Verified portfolio metrics">
+            <li><span class="cred-dot" aria-hidden="true"></span><strong>11</strong> Verified Repos</li>
+            <li><strong>7</strong> Archived Certificates</li>
+            <li><strong>2</strong> Internships</li>
+          </ul>
         </div>
 
         <!-- Right Physical 3D ID Card Stage -->
@@ -219,7 +213,7 @@
             </div>
 
             <div class="card-hint-caption" id="cardHintText">
-              Drag to swing with physics &bull; Click card or Inspect HD to pop out
+              Drag to rotate &bull; Click card to inspect HD
             </div>
           </div>
         </div>
@@ -230,7 +224,6 @@
     <section class="section about-section" id="about">
       <div class="container">
         <div class="section-heading reveal">
-          <span class="section-kicker">Background &amp; Profile</span>
           <h2>About Me</h2>
           <p>Combining applied machine learning, quantitative data analytics, and structured web software engineering.</p>
         </div>
@@ -321,7 +314,6 @@
     <section class="section experience-section" id="experience">
       <div class="container">
         <div class="section-heading reveal">
-          <span class="section-kicker">Experience</span>
           <h2>Industrial Internships</h2>
           <p>Verified engineering internships documented with official completion letters.</p>
         </div>
@@ -384,7 +376,6 @@
     <section class="section education-section" id="education">
       <div class="container">
         <div class="section-heading reveal">
-          <span class="section-kicker">Education</span>
           <h2>Academic Background</h2>
           <p>Verified university engineering degree and CBSE schooling records.</p>
         </div>
@@ -395,29 +386,24 @@
       </div>
     </section>
 
-    <!-- ===== SECTION 4: SKILLS & LEARNING ROADMAPS ===== -->
+    <!-- ===== SECTION 4: SKILLS & INTERACTIVE LEARNING WORKSPACE ===== -->
     <section class="section skills-section" id="skills">
       <div class="container">
         <div class="section-heading reveal">
-          <span class="section-kicker">Capabilities</span>
-          <h2>Technical Skills</h2>
-          <p>Core technologies from Harshit's engineering background. Click any skill pill to inspect a curated 5-step learning roadmap and free documentation links.</p>
+          <h2>Technical Skills &amp; Study Tracks</h2>
+          <p>Browse Harshit's engineering stack by domain or select any skill to explore an immediate 5-step study curriculum, official docs, and hands-on exercises.</p>
         </div>
 
-        <div class="skill-instruction-banner reveal">
-          <div class="instruction-content">
-            <div class="instruction-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-            </div>
-            <div>
-              <span class="instruction-title">Interactive Learning Pathways</span>
-              <p class="instruction-desc">Select any skill pill below to view structured step-by-step study plans, official references, and hands-on practice ideas.</p>
+        <div class="skills-explorer reveal" id="skillsExplorer">
+          <div class="skill-cat-tabs" id="skillCategoryTabs" role="tablist" aria-label="Skill categories"></div>
+
+          <div class="skills-workspace-grid">
+            <div class="skill-list-panel studio-card" id="skillSelectorList" role="region" aria-label="Skills in selected category"></div>
+
+            <div class="skill-workspace-panel studio-card" id="skillLiveWorkspace" aria-live="polite">
+              <!-- Live interactive skill curriculum populated by main.js -->
             </div>
           </div>
-        </div>
-
-        <div class="skills-grid" id="skillsGrid">
-          <!-- Injected by main.js -->
         </div>
       </div>
     </section>
@@ -426,9 +412,8 @@
     <section class="section projects-section" id="projects">
       <div class="container">
         <div class="section-heading reveal">
-          <span class="section-kicker">Portfolio Works</span>
           <h2>Verified Projects</h2>
-          <p>Source repositories audited across @har-001 and @harshit-001-it. Only currently deployed projects carry a live preview link; NIVA and n8n agents live in the dedicated AI Hub.</p>
+          <p>Source repositories audited across @har-001 and @harshit-001-it. Only live Vercel deployments carry a live preview link; NIVA and n8n agents live in the dedicated AI Hub.</p>
         </div>
 
         <div class="project-filters reveal" id="projectFilters"></div>
@@ -440,7 +425,6 @@
     <section class="section case-studies-section" id="case-studies">
       <div class="container">
         <div class="section-heading reveal">
-          <span class="section-kicker">Engineering Reports</span>
           <h2>Case Studies &amp; Model Benchmarks</h2>
           <p>Technical documentation derived directly from repository source files, model evaluation outputs, and documented system constraints.</p>
         </div>
@@ -450,15 +434,17 @@
         </div>
 
         <!-- Dedicated AI Hub Entry Banner (NIVA & n8n separated from ordinary gallery) -->
-        <div class="ai-hub-spotlight reveal" style="margin-top: 32px;">
+        <div class="ai-hub-spotlight studio-card reveal" style="margin-top: 32px;">
           <div class="ai-hub-spotlight-info">
-            <span class="section-kicker">Separate Operations Center</span>
+            <span class="hub-inline-badge">Operations Center</span>
             <h3>Autonomous AI Hub (NIVA &amp; n8n Pipelines)</h3>
             <p>Dedicated workspace housing both independent n8n automation agents (Remote Job Search &amp; Freelance Gig Radar with live execution triggers) and the NIVA assistant entry.</p>
           </div>
-          <a href="ai-hub.html" class="btn btn-primary">
+          <a href="ai-hub.html" class="btn btn-primary btn-wrap-arrow">
             <span>Open AI Hub</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="wrap-arrow-circle" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+            </span>
           </a>
         </div>
       </div>
@@ -468,9 +454,8 @@
     <section class="section certs-section" id="certificates">
       <div class="container">
         <div class="section-heading reveal">
-          <span class="section-kicker">Credentials</span>
           <h2>Certifications &amp; Letters</h2>
-          <p>Verified completion documents stored in the repository archive.</p>
+          <p>Verified completion documents stored in the repository archive. Select any credential to inspect the archived file inline.</p>
         </div>
 
         <div class="certificates-grid" id="certificatesGrid"></div>
@@ -481,7 +466,6 @@
     <section class="section contact-section" id="contact">
       <div class="container">
         <div class="section-heading reveal">
-          <span class="section-kicker">Contact</span>
           <h2>Get in Touch</h2>
           <p>Direct verified communication channels and validated message relay.</p>
         </div>
@@ -653,6 +637,7 @@
         </div>
       </div>
       <div class="skill-modal-body">
+        <div class="cert-preview-frame" id="certModalPreview"></div>
         <div class="case-report-block">
           <h4>Verified File Archive</h4>
           <p id="certModalDesc"></p>
@@ -864,9 +849,9 @@
 
   <!-- Engines & Application Scripts -->
   <script src="js/three.min.js" defer></script>
-  <script src="js/studio-three-fx.js?v=pbr-studio-v1" defer></script>
-  <script src="js/companion.js?v=pbr-studio-v1" defer></script>
-  <script src="js/chatbot.js?v=pbr-studio-v1" defer></script>
-  <script src="js/main.js?v=pbr-studio-v1" defer></script>
+  <script src="js/studio-three-fx.js?v=obsidian-studio-v5" defer></script>
+  <script src="js/companion.js?v=obsidian-studio-v5" defer></script>
+  <script src="js/chatbot.js?v=obsidian-studio-v5" defer></script>
+  <script src="js/main.js?v=obsidian-studio-v5" defer></script>
 </body>
 </html>

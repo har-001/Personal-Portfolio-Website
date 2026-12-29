@@ -144,7 +144,7 @@ function initHubSpaceCanvas() {
     return;
   }
 
-  scene.fog = new THREE.FogExp2(isLightInit ? 0xf5f7fa : 0x07111f, 0.0045);
+  scene.fog = new THREE.FogExp2(isLightInit ? 0xf8fafc : 0x05080f, 0.0045);
 
   const count = 340;
   const geo = new THREE.BufferGeometry();
@@ -170,7 +170,7 @@ function initHubSpaceCanvas() {
   window.addEventListener('portfolio-theme-change', (e) => {
     const isLight = Boolean(e.detail && e.detail.isLight);
     if (fx) fx.applyColorGrading(renderer, isLight);
-    if (scene.fog) scene.fog.color.setHex(isLight ? 0xf5f7fa : 0x07111f);
+    if (scene.fog) scene.fog.color.setHex(isLight ? 0xf8fafc : 0x05080f);
     mat.color.setHex(isLight ? 0x64748b : 0x7dd3fc);
   });
 
@@ -212,12 +212,12 @@ function initSentinelPatrol3D() {
 
   let envTex = fx ? fx.createStudioEnvironment(renderer, isLightInit) : null;
   if (envTex) scene.environment = envTex;
-  scene.fog = new THREE.FogExp2(isLightInit ? 0xeef3f9 : 0x07111f, 0.045);
+  scene.fog = new THREE.FogExp2(isLightInit ? 0xf8fafc : 0x05080f, 0.042);
 
-  const ambient = new THREE.AmbientLight(0xffffff, isLightInit ? 0.75 : 1.05);
+  const ambient = new THREE.AmbientLight(0xffffff, isLightInit ? 0.52 : 0.44);
   scene.add(ambient);
 
-  const keyLight = new THREE.DirectionalLight(0xffffff, isLightInit ? 0.85 : 1.55);
+  const keyLight = new THREE.DirectionalLight(0xfffaf0, isLightInit ? 0.78 : 1.08);
   keyLight.position.set(3.6, 5.2, 4.2);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.width = 1024;
@@ -339,14 +339,14 @@ function initSentinelPatrol3D() {
         scene.environment = envTex;
       }
     }
-    if (scene.fog) scene.fog.color.setHex(isLight ? 0xeef3f9 : 0x07111f);
-    ambient.intensity = isLight ? 0.75 : 1.05;
-    keyLight.intensity = isLight ? 0.85 : 1.55;
-    deckMat.color.setHex(isLight ? 0xcbd5e1 : 0x12243a);
+    if (scene.fog) scene.fog.color.setHex(isLight ? 0xf8fafc : 0x05080f);
+    ambient.intensity = isLight ? 0.52 : 0.44;
+    keyLight.intensity = isLight ? 0.78 : 1.08;
+    deckMat.color.setHex(isLight ? 0xdbe4ef : 0x0f172a);
     if (mirrorDeck) mirrorDeck.syncTheme(isLight);
     if (volBeam) {
       volBeam.material.uniforms.uColor.value.setHex(isLight ? 0x0284c7 : 0x38bdf8);
-      volBeam.material.uniforms.uOpacity.value = isLight ? 0.08 : 0.14;
+      volBeam.material.uniforms.uOpacity.value = isLight ? 0.05 : 0.09;
     }
   });
 

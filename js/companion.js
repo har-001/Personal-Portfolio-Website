@@ -44,13 +44,13 @@
     // Procedural HDRI Studio Environment & Subtle Depth Fog
     let compEnv = fx ? fx.createStudioEnvironment(renderer, isLightInit) : null;
     if (compEnv) scene.environment = compEnv;
-    scene.fog = new THREE.FogExp2(isLightInit ? 0xf5f7fa : 0x07111f, 0.00055);
+    scene.fog = new THREE.FogExp2(isLightInit ? 0xf8fafc : 0x05080f, 0.00045);
 
-    // Dynamic Studio Lighting with Real Soft Shadows
-    const ambientLight = new THREE.AmbientLight(0xffffff, isLightInit ? 0.95 : 1.3);
+    // Calibrated Obsidian Studio Lighting with Soft Shadows & Natural Rim Contrast
+    const ambientLight = new THREE.AmbientLight(0xffffff, isLightInit ? 0.72 : 0.56);
     scene.add(ambientLight);
 
-    const dirLight1 = new THREE.DirectionalLight(0x38bdf8, 1.5);
+    const dirLight1 = new THREE.DirectionalLight(0xfffaf0, isLightInit ? 0.92 : 1.18);
     dirLight1.position.set(120, -140, 260);
     dirLight1.castShadow = true;
     dirLight1.shadow.mapSize.width = 512;
@@ -58,11 +58,11 @@
     dirLight1.shadow.radius = 4.0;
     scene.add(dirLight1);
 
-    const dirLight2 = new THREE.DirectionalLight(0x64748b, 1.15);
-    dirLight2.position.set(-120, 120, 200);
+    const dirLight2 = new THREE.DirectionalLight(0x38bdf8, isLightInit ? 0.48 : 0.85);
+    dirLight2.position.set(-140, 110, 180);
     scene.add(dirLight2);
 
-    const pointLight = new THREE.PointLight(0x38bdf8, 1.8, 280);
+    const pointLight = new THREE.PointLight(0x38bdf8, isLightInit ? 0.65 : 1.1, 240);
     pointLight.position.set(0, 0, 50);
     scene.add(pointLight);
 
@@ -674,14 +674,16 @@
           scene.environment = compEnv;
         }
       }
-      if (scene.fog) scene.fog.color.setHex(isLight ? 0xf5f7fa : 0x07111f);
-      ambientLight.intensity = isLight ? 0.95 : 1.3;
-      dirLight1.color.setHex(isLight ? 0x0284c7 : 0x38bdf8);
-      dirLight2.color.setHex(isLight ? 0x475569 : 0x64748b);
-      padMat.color.setHex(isLight ? 0xdbe4ef : 0x0d1b2a);
+      if (scene.fog) scene.fog.color.setHex(isLight ? 0xf8fafc : 0x05080f);
+      ambientLight.intensity = isLight ? 0.72 : 0.56;
+      dirLight1.intensity = isLight ? 0.92 : 1.18;
+      dirLight2.color.setHex(isLight ? 0x0284c7 : 0x38bdf8);
+      dirLight2.intensity = isLight ? 0.48 : 0.85;
+      pointLight.intensity = isLight ? 0.65 : 1.1;
+      padMat.color.setHex(isLight ? 0xe2e8f0 : 0x0a0f1a);
       if (compBeam) {
         compBeam.material.uniforms.uColor.value.setHex(isLight ? 0x0284c7 : 0x38bdf8);
-        compBeam.material.uniforms.uOpacity.value = isLight ? 0.07 : 0.12;
+        compBeam.material.uniforms.uOpacity.value = isLight ? 0.045 : 0.08;
       }
     }
     syncCompanionTheme(isLightInit);

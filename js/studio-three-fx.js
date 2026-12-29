@@ -10,7 +10,7 @@
     if (!renderer || typeof THREE === 'undefined') return;
     if ('ACESFilmicToneMapping' in THREE) {
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = isLight ? 1.0 : 1.12;
+      renderer.toneMappingExposure = isLight ? 0.96 : 0.88;
     }
     if ('sRGBEncoding' in THREE) {
       renderer.outputEncoding = THREE.sRGBEncoding;
@@ -32,46 +32,46 @@
       pmrem.compileEquirectangularShader();
 
       const envScene = new THREE.Scene();
-      envScene.background = new THREE.Color(isLight ? 0xeef3f9 : 0x07111f);
+      envScene.background = new THREE.Color(isLight ? 0xe6edf5 : 0x04070e);
 
-      // Soft studio enclosure panels (softbox key, cool cobalt rim, warm bounce)
+      // Sculpted anisotropic-style studio softboxes so metallic hardware gleams sharply without washing out printed plates
       const topPanel = new THREE.Mesh(
-        new THREE.PlaneGeometry(18, 18),
+        new THREE.PlaneGeometry(10, 3.2),
         new THREE.MeshBasicMaterial({
-          color: isLight ? 0xffffff : 0xdbeafe,
+          color: isLight ? 0xffffff : 0xfffaf0,
           side: THREE.DoubleSide
         })
       );
-      topPanel.position.set(0, 9, 2);
+      topPanel.position.set(0, 9.5, 1.5);
       topPanel.rotation.x = Math.PI / 2;
       envScene.add(topPanel);
 
-      const keyPanel = new THREE.Mesh(
-        new THREE.PlaneGeometry(12, 10),
+      const warmKeyPanel = new THREE.Mesh(
+        new THREE.PlaneGeometry(4.2, 8.5),
         new THREE.MeshBasicMaterial({
-          color: isLight ? 0xf8fafc : 0xe0f2fe,
+          color: isLight ? 0xf8fafc : 0xfbbf24,
           side: THREE.DoubleSide
         })
       );
-      keyPanel.position.set(9, 4, 6);
-      keyPanel.lookAt(0, 0, 0);
-      envScene.add(keyPanel);
+      warmKeyPanel.position.set(10, 3.5, 4.5);
+      warmKeyPanel.lookAt(0, 0, 0);
+      envScene.add(warmKeyPanel);
 
       const rimPanel = new THREE.Mesh(
-        new THREE.PlaneGeometry(10, 12),
+        new THREE.PlaneGeometry(3.2, 8.0),
         new THREE.MeshBasicMaterial({
-          color: isLight ? 0x0284c7 : 0x38bdf8,
+          color: isLight ? 0x0284c7 : 0x1d4ed8,
           side: THREE.DoubleSide
         })
       );
-      rimPanel.position.set(-10, 3, -5);
+      rimPanel.position.set(-10.5, 3, -4.5);
       rimPanel.lookAt(0, 0, 0);
       envScene.add(rimPanel);
 
       const floorPanel = new THREE.Mesh(
         new THREE.PlaneGeometry(24, 24),
         new THREE.MeshBasicMaterial({
-          color: isLight ? 0xcbd5e1 : 0x0d1b2a,
+          color: isLight ? 0xdbe4ef : 0x060a12,
           side: THREE.DoubleSide
         })
       );
@@ -79,10 +79,10 @@
       floorPanel.rotation.x = -Math.PI / 2;
       envScene.add(floorPanel);
 
-      const target = pmrem.fromScene(envScene, 0.045);
+      const target = pmrem.fromScene(envScene, 0.032);
       pmrem.dispose();
       topPanel.geometry.dispose();
-      keyPanel.geometry.dispose();
+      warmKeyPanel.geometry.dispose();
       rimPanel.geometry.dispose();
       floorPanel.geometry.dispose();
       return target.texture;
@@ -190,9 +190,9 @@
       uniforms: {
         tDiffuse: { value: mirrorRT.texture },
         uTexMatrix: { value: textureMatrix },
-        uBaseColor: { value: new THREE.Color(isLight ? 0xdbe4ef : 0x0b192c) },
-        uReflectStrength: { value: isLight ? 0.34 : 0.44 },
-        uBaseAlpha: { value: isLight ? 0.24 : 0.38 }
+        uBaseColor: { value: new THREE.Color(isLight ? 0xe2e8f0 : 0x070b14) },
+        uReflectStrength: { value: isLight ? 0.26 : 0.34 },
+        uBaseAlpha: { value: isLight ? 0.16 : 0.28 }
       },
       vertexShader: [
         'uniform mat4 uTexMatrix;',
@@ -272,10 +272,10 @@
     }
 
     function syncTheme(lightMode) {
-      mirrorMat.uniforms.uBaseColor.value.setHex(lightMode ? 0xdbe4ef : 0x0b192c);
-      mirrorMat.uniforms.uReflectStrength.value = lightMode ? 0.34 : 0.44;
-      mirrorMat.uniforms.uBaseAlpha.value = lightMode ? 0.24 : 0.38;
-      shadowMat.opacity = lightMode ? 0.18 : 0.42;
+      mirrorMat.uniforms.uBaseColor.value.setHex(lightMode ? 0xe2e8f0 : 0x070b14);
+      mirrorMat.uniforms.uReflectStrength.value = lightMode ? 0.26 : 0.34;
+      mirrorMat.uniforms.uBaseAlpha.value = lightMode ? 0.16 : 0.28;
+      shadowMat.opacity = lightMode ? 0.20 : 0.46;
     }
 
     return { floorMesh, shadowMesh, updateReflection, syncTheme, mirrorMat };
