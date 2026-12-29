@@ -1,22 +1,26 @@
 <!DOCTYPE html>
 <html lang="en" class="no-js">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Harshit Mishra | Data Analytics &amp; AI/ML Portfolio</title>
-  <meta name="description" content="Harshit Mishra — B.Tech IT student at IIMT College (AKTU). Data Analytics, Machine Learning, Neural Networks, Computer Vision, Full-Stack Systems, and n8n Automation." />
+  <meta name="description"
+    content="Harshit Mishra — B.Tech IT student at IIMT College (AKTU). Data Analytics, Machine Learning, Neural Networks, Computer Vision, Full-Stack Systems, and n8n Automation." />
   <meta name="author" content="Harshit Mishra" />
   <link rel="canonical" href="https://personal-portfolio-website-26gf.vercel.app/" />
 
   <!-- Open Graph & Social Previews -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Harshit Mishra | Data Analytics &amp; AI/ML Engineer" />
-  <meta property="og:description" content="Verified Machine Learning case studies, 3D interactive portfolio, engineering credentials, and AI Hub automations by Harshit Mishra." />
+  <meta property="og:description"
+    content="Verified Machine Learning case studies, 3D interactive portfolio, engineering credentials, and AI Hub automations by Harshit Mishra." />
   <meta property="og:url" content="https://personal-portfolio-website-26gf.vercel.app/" />
   <meta property="og:image" content="https://personal-portfolio-website-26gf.vercel.app/image.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Harshit Mishra | Data Analytics &amp; AI/ML Engineer" />
-  <meta name="twitter:description" content="Machine Learning case studies, Python &amp; Full-Stack engineering portfolio of Harshit Mishra." />
+  <meta name="twitter:description"
+    content="Machine Learning case studies, Python &amp; Full-Stack engineering portfolio of Harshit Mishra." />
   <meta name="twitter:image" content="https://personal-portfolio-website-26gf.vercel.app/image.png" />
 
   <!-- Structured Data (Verified Facts Only) -->
@@ -58,17 +62,106 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=obsidian-studio-v5" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2305080F'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='600' fill='%23F8FAFC'>HM</text></svg>" />
+  <link rel="stylesheet" href="css/styles.css?v=liquid-portal-v6" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2303050A'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='600' fill='%23F8FAFC'>HM</text></svg>" />
 </head>
+
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
-  <!-- Progressive Background 3D Canvas & Restrained Companion Canvas -->
+  <!-- ===== DEDICATED SINGLE-SCREEN DOTTED PORTRAIT LANDING PORTAL ===== -->
+  <section class="landing-portal" id="landingPortal" aria-label="Interactive Portfolio Landing Intro" aria-hidden="true">
+    <canvas class="intro-portrait-canvas" id="introPortraitCanvas" aria-hidden="true"></canvas>
+    <div class="intro-shard-layer" id="introShardLayer" aria-hidden="true"></div>
+    <div class="intro-silk-layer" id="introSilkLayer" aria-hidden="true"></div>
+    <canvas class="intro-transition-canvas" id="introTransitionCanvas" aria-hidden="true"></canvas>
+
+    <div class="intro-hud">
+      <div class="intro-top-bar">
+        <div class="intro-identity">
+          <span class="logo-mark" aria-hidden="true">HM</span>
+          <span class="intro-brand">Harshit Mishra</span>
+        </div>
+        <button type="button" class="intro-skip-btn" id="introSkipBtn">Skip Intro</button>
+      </div>
+
+      <div class="intro-center-copy">
+        <h2 class="intro-title">Harshit Mishra</h2>
+        <p class="intro-subtitle">Data Analytics &bull; AI / ML Engineer &amp; Full-Stack Dev</p>
+      </div>
+
+      <div class="intro-controls-panel">
+        <div class="intro-control-group" role="group" aria-label="Portrait interaction mode">
+          <button type="button" class="portal-mode-pill active" data-intro-mode="flashlight" aria-pressed="true">Flashlight</button>
+          <button type="button" class="portal-mode-pill" data-intro-mode="scatter" aria-pressed="false">Scatter Particles</button>
+        </div>
+
+        <div class="intro-control-group" role="group" aria-label="Portfolio reveal transition">
+          <button type="button" class="portal-fx-pill active" data-intro-fx="burn" aria-pressed="true">Paper Burn</button>
+          <button type="button" class="portal-fx-pill" data-intro-fx="ink" aria-pressed="false">Ink Reveal</button>
+          <button type="button" class="portal-fx-pill" data-intro-fx="shatter" aria-pressed="false">Glass Shatter</button>
+          <button type="button" class="portal-fx-pill" data-intro-fx="silk" aria-pressed="false">Silk Page</button>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-wrap-arrow intro-enter-btn" id="introEnterBtn">
+          <span>Enter Portfolio</span>
+          <span class="wrap-arrow-circle" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+          </span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sunset-to-Night Atmospheric Layer + Pond Water Ripples + 3D Canvases -->
+  <div class="sunset-atmosphere-layer" id="sunsetAtmosphereLayer" aria-hidden="true">
+    <div class="atmos-sunset-glow"></div>
+    <div class="atmos-twilight-glow"></div>
+    <div class="atmos-night-veil"></div>
+    <svg class="atmos-haikei-horizon" viewBox="0 0 1440 240" preserveAspectRatio="none">
+      <path class="wave-back" d="M0,148 C220,92 420,188 720,132 C1020,76 1210,164 1440,118 L1440,240 L0,240 Z"></path>
+      <path class="wave-mid" d="M0,176 C260,136 520,210 820,162 C1100,118 1280,192 1440,156 L1440,240 L0,240 Z"></path>
+      <path class="wave-front" d="M0,204 C320,174 620,226 940,192 C1180,166 1320,214 1440,194 L1440,240 L0,240 Z"></path>
+    </svg>
+  </div>
+  <canvas class="pond-ripple-canvas" id="pondRippleCanvas" aria-hidden="true"></canvas>
   <canvas class="webgl-canvas" id="webglCanvas" aria-hidden="true"></canvas>
   <canvas class="companion-canvas" id="companionCanvas" aria-hidden="true"></canvas>
+
+  <!-- Left-Edge Hover Trigger Rail + Liquid Glass Slide-Out Side Menu -->
+  <div class="side-menu-rail" id="sideMenuRail" aria-label="Edge quick navigation menu">
+    <button type="button" class="side-rail-grip" id="sideRailGrip" aria-label="Open side navigation menu" aria-expanded="false" aria-controls="sideGlassDrawer">
+      <span class="grip-line"></span>
+      <span class="grip-line"></span>
+      <span class="grip-line"></span>
+    </button>
+    <nav class="side-glass-drawer" id="sideGlassDrawer" aria-label="Quick section jump menu" aria-hidden="true">
+      <div class="side-drawer-header">
+        <span class="logo-mark" aria-hidden="true">HM</span>
+        <span>Navigate</span>
+      </div>
+      <div class="side-drawer-links">
+        <a href="#hero" class="side-link">Home</a>
+        <a href="#about" class="side-link">About</a>
+        <a href="#experience" class="side-link">Experience</a>
+        <a href="#education" class="side-link">Education</a>
+        <a href="#skills" class="side-link">Skills</a>
+        <a href="#projects" class="side-link">Projects</a>
+        <a href="#case-studies" class="side-link">Case Studies</a>
+        <a href="#certificates" class="side-link">Certificates</a>
+        <a href="#contact" class="side-link">Contact</a>
+      </div>
+      <div class="side-drawer-footer">
+        <a href="ai-hub.html" class="side-action-link">AI Hub &#8599;</a>
+        <button type="button" class="side-action-btn" data-replay-intro="true">Replay Intro</button>
+        <button type="button" class="side-action-btn" data-open-resume="true">View Resume</button>
+      </div>
+    </nav>
+  </div>
 
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
@@ -97,14 +190,27 @@
 
         <div class="nav-actions">
           <a href="ai-hub.html" class="nav-ai-hub-badge" title="Open Dedicated AI Hub">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
             <span>AI Hub</span>
           </a>
-          <button class="theme-toggle" id="themeToggle" aria-label="Switch color theme" title="Toggle Midnight Blue / Light Mode">
-            <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-            <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <button class="theme-toggle" id="themeToggle" aria-label="Switch color theme"
+            title="Toggle Midnight Blue / Light Mode">
+            <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
           </button>
-          <button class="hamburger" id="hamburger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobileMenu">
+          <button class="hamburger" id="hamburger" aria-label="Open navigation menu" aria-expanded="false"
+            aria-controls="mobileMenu">
             <span></span>
             <span></span>
             <span></span>
@@ -146,14 +252,20 @@
           </div>
 
           <p class="hero-desc">
-            Final-year B.Tech IT student at <strong>IIMT College (AKTU)</strong> building applied <strong>machine learning</strong> models, quantitative analytics, computer vision pipelines, and fast web systems grounded in audited code and completion records.
+            Final-year B.Tech IT student at <strong>IIMT College (AKTU)</strong> building applied <strong>machine
+              learning</strong> models, quantitative analytics, computer vision pipelines, and fast web systems grounded
+            in audited code and completion records.
           </p>
 
           <div class="hero-cta-group">
             <a href="#projects" class="btn btn-primary btn-wrap-arrow">
               <span>Explore Work</span>
               <span class="wrap-arrow-circle" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="7" y1="17" x2="17" y2="7" />
+                  <polyline points="7 7 17 7 17 17" />
+                </svg>
               </span>
             </a>
             <button type="button" class="btn btn-secondary" data-open-resume="true">
@@ -174,16 +286,30 @@
         <!-- Right Physical 3D ID Card Stage -->
         <div class="hero-col-right">
           <div class="hero-stage-wrapper">
-            <div class="id-card-stage" id="idCardStage" tabindex="0" role="region" aria-label="Interactive 3D Identity Card for Harshit Mishra. Drag to rotate, click to inspect in HD.">
+            <div class="id-card-stage" id="idCardStage" tabindex="0" role="region"
+              aria-label="Interactive 3D Identity Card for Harshit Mishra. Drag to rotate, click to inspect in HD.">
               <div class="stage-top-bar">
-                <button type="button" class="stage-action-btn" id="cardBreakoutTriggerBtn" aria-label="Expand ID Card in High Definition">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                <button type="button" class="stage-action-btn" id="cardBreakoutTriggerBtn"
+                  aria-label="Expand ID Card in High Definition">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 3 21 3 21 9" />
+                    <polyline points="9 21 3 21 3 15" />
+                    <line x1="21" y1="3" x2="14" y2="10" />
+                    <line x1="3" y1="21" x2="10" y2="14" />
+                  </svg>
                   <span>Inspect HD</span>
                 </button>
-                <button type="button" class="stage-action-btn" id="cardResetBtn" aria-label="Reset 3D card orientation">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-                  <span>Reset</span>
-                </button>
+                <div class="stage-top-actions-right">
+                  <button type="button" class="stage-action-btn" id="cardPortalZoomBtn" aria-label="Toggle portrait portal zoom" aria-pressed="false">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                    <span>Portal</span>
+                  </button>
+                  <button type="button" class="stage-action-btn" id="cardResetBtn" aria-label="Reset 3D card orientation">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                    <span>Reset</span>
+                  </button>
+                </div>
               </div>
 
               <!-- Attractive Static Fallback when WebGL Unavailable or Reduced Motion -->
@@ -199,21 +325,37 @@
 
             <!-- Accessible Non-Drag Card Control Dock -->
             <div class="card-controls-dock" id="cardControlsDock">
-              <button type="button" class="dock-ctrl-btn" id="cardFlipBtn" aria-label="Flip 3D card between front and back">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+              <button type="button" class="dock-ctrl-btn" id="cardFlipBtn"
+                aria-label="Flip 3D card between front and back">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M17 2l4 4-4 4" />
+                  <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+                  <path d="M7 22l-4-4 4-4" />
+                  <path d="M21 13v1a4 4 0 0 1-4 4H3" />
+                </svg>
                 <span>Flip Card</span>
               </button>
-              <button type="button" class="dock-ctrl-btn" id="cardDotModeBtn" aria-label="Toggle portrait dot-sculpture view inside inspection modal">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="9" cy="15" r="1"/><circle cx="15" cy="15" r="1"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>
+              <button type="button" class="dock-ctrl-btn" id="cardDotModeBtn"
+                aria-label="Toggle portrait dot-sculpture view inside inspection modal">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="9" cy="9" r="1" />
+                  <circle cx="15" cy="9" r="1" />
+                  <circle cx="9" cy="15" r="1" />
+                  <circle cx="15" cy="15" r="1" />
+                  <rect x="3" y="3" width="18" height="18" rx="3" />
+                </svg>
                 <span>Dot Portrait</span>
               </button>
-              <button type="button" class="dock-ctrl-btn" id="cardTiltSensorBtn" aria-label="Enable optional device orientation tilt" style="display:none;">
+              <button type="button" class="dock-ctrl-btn" id="cardTiltSensorBtn"
+                aria-label="Enable optional device orientation tilt" style="display:none;">
                 <span>Enable Tilt</span>
               </button>
             </div>
 
             <div class="card-hint-caption" id="cardHintText">
-              Drag to rotate &bull; Click card to inspect HD
+              Scroll for Portal Zoom &bull; Drag to rotate &bull; Click HD
             </div>
           </div>
         </div>
@@ -225,7 +367,8 @@
       <div class="container">
         <div class="section-heading reveal">
           <h2>About Me</h2>
-          <p>Combining applied machine learning, quantitative data analytics, and structured web software engineering.</p>
+          <p>Combining applied machine learning, quantitative data analytics, and structured web software engineering.
+          </p>
         </div>
 
         <div class="about-grid">
@@ -237,10 +380,16 @@
               <h3>Harshit Mishra</h3>
               <span class="quick-title">Data Analytics &bull; AI / ML Engineer &amp; Full-Stack Dev</span>
               <p class="about-bio">
-                Final-year B.Tech Information Technology student at <strong>IIMT College of Engineering, Greater Noida (AKTU)</strong>. Experienced in predictive ML classification models, computer vision pipelines, database systems, and full-stack web architecture.
+                Final-year B.Tech Information Technology student at <strong>IIMT College of Engineering, Greater Noida
+                  (AKTU)</strong>. Experienced in predictive ML classification models, computer vision pipelines,
+                database systems, and full-stack web architecture.
               </p>
               <div class="location-pill">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
                 <span>Lucknow / Greater Noida, Uttar Pradesh, India</span>
               </div>
             </div>
@@ -250,30 +399,44 @@
             <div class="action-card">
               <div class="action-card-header">
                 <div class="action-icon" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                      d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
+                  </svg>
                 </div>
                 <span class="action-tag">Repositories</span>
               </div>
               <div>
                 <h4 class="action-title">GitHub Profiles</h4>
-                <p class="action-desc">Public repositories covering machine learning pipelines, vision tools, and web builds.</p>
+                <p class="action-desc">Public repositories covering machine learning pipelines, vision tools, and web
+                  builds.</p>
                 <div class="github-dual-links">
-                  <a href="https://github.com/harshit-001-it" target="_blank" rel="noopener noreferrer" class="sub-link">@harshit-001-it &#8599;</a>
-                  <a href="https://github.com/har-001" target="_blank" rel="noopener noreferrer" class="sub-link">@har-001 &#8599;</a>
+                  <a href="https://github.com/harshit-001-it" target="_blank" rel="noopener noreferrer"
+                    class="sub-link">@harshit-001-it &#8599;</a>
+                  <a href="https://github.com/har-001" target="_blank" rel="noopener noreferrer"
+                    class="sub-link">@har-001 &#8599;</a>
                 </div>
               </div>
             </div>
 
-            <a href="https://linkedin.com/in/harshit-mishra-51275b219" target="_blank" rel="noopener noreferrer" class="action-card">
+            <a href="https://linkedin.com/in/harshit-mishra-51275b219" target="_blank" rel="noopener noreferrer"
+              class="action-card">
               <div class="action-card-header">
                 <div class="action-icon" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                    <rect x="2" y="9" width="4" height="12" />
+                    <circle cx="4" cy="4" r="2" />
+                  </svg>
                 </div>
                 <span class="action-tag">Network</span>
               </div>
               <div>
                 <h4 class="action-title">LinkedIn Profile</h4>
-                <p class="action-desc">Connect regarding data analytics, ML engineering internships, or full-time software roles.</p>
+                <p class="action-desc">Connect regarding data analytics, ML engineering internships, or full-time
+                  software roles.</p>
                 <span class="action-cta-text">Open LinkedIn &#8599;</span>
               </div>
             </a>
@@ -281,13 +444,20 @@
             <button type="button" class="action-card highlight-card resume-trigger-card" data-open-resume="true">
               <div class="action-card-header">
                 <div class="action-icon" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                  </svg>
                 </div>
                 <span class="action-tag">Updated PDF</span>
               </div>
               <div>
                 <h4 class="action-title">Official Resume</h4>
-                <p class="action-desc">Updated 2026 academic timeline, internships, ML &amp; full-stack stack — opens right here.</p>
+                <p class="action-desc">Updated 2026 academic timeline, internships, ML &amp; full-stack stack — opens
+                  right here.</p>
                 <span class="action-cta-text">Open Resume Viewer</span>
               </div>
             </button>
@@ -295,7 +465,11 @@
             <a href="#contact" class="action-card">
               <div class="action-card-header">
                 <div class="action-icon" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                    <polyline points="22,6 12,13 2,6" />
+                  </svg>
                 </div>
                 <span class="action-tag">Direct</span>
               </div>
@@ -328,7 +502,8 @@
               </div>
               <h3 class="role-title">AI Web Developer</h3>
               <p class="role-desc">
-                Built an NGO donation platform and replicated core interactive web modules demonstrating responsive full-stack structure and clean code organization.
+                Built an NGO donation platform and replicated core interactive web modules demonstrating responsive
+                full-stack structure and clean code organization.
               </p>
               <div class="tech-tags-row">
                 <span class="tech-tag">HTML5 / CSS3</span>
@@ -337,7 +512,8 @@
                 <span class="tech-tag">Git</span>
               </div>
               <div class="timeline-cert-link">
-                <a href="Certificates/Inamigos Completion letter 1.pdf" target="_blank" rel="noopener noreferrer" class="cert-link-btn">
+                <a href="Certificates/Inamigos Completion letter 1.pdf" target="_blank" rel="noopener noreferrer"
+                  class="cert-link-btn">
                   <span>View Completion Letter</span>
                   <span aria-hidden="true">&#8599;</span>
                 </a>
@@ -354,7 +530,8 @@
               </div>
               <h3 class="role-title">Python Programming Intern</h3>
               <p class="role-desc">
-                Developed Python programming and algorithmic utility modules, practicing core data structures and structured problem solving across a one-month internship.
+                Developed Python programming and algorithmic utility modules, practicing core data structures and
+                structured problem solving across a one-month internship.
               </p>
               <div class="tech-tags-row">
                 <span class="tech-tag">Python 3</span>
@@ -362,7 +539,8 @@
                 <span class="tech-tag">Algorithms</span>
               </div>
               <div class="timeline-cert-link">
-                <a href="Certificates/InternPe Completion Letter.png" target="_blank" rel="noopener noreferrer" class="cert-link-btn">
+                <a href="Certificates/InternPe Completion Letter.png" target="_blank" rel="noopener noreferrer"
+                  class="cert-link-btn">
                   <span>View Completion Document</span>
                   <span aria-hidden="true">&#8599;</span>
                 </a>
@@ -391,14 +569,19 @@
       <div class="container">
         <div class="section-heading reveal">
           <h2>Technical Skills &amp; Study Tracks</h2>
-          <p>Browse Harshit's engineering stack by domain or select any skill to explore an immediate 5-step study curriculum, official docs, and hands-on exercises.</p>
+          <p>Browse Harshit's engineering stack by domain or select any skill to explore an immediate 5-step study
+            curriculum, official docs, and hands-on exercises.</p>
         </div>
 
         <div class="skills-explorer reveal" id="skillsExplorer">
-          <div class="skill-cat-tabs" id="skillCategoryTabs" role="tablist" aria-label="Skill categories"></div>
+          <div class="skill-cat-tabs-wrap" id="skillCatTabsWrap">
+            <div class="skill-tab-glider" id="skillTabGlider" aria-hidden="true"></div>
+            <div class="skill-cat-tabs" id="skillCategoryTabs" role="tablist" aria-label="Skill categories"></div>
+          </div>
 
           <div class="skills-workspace-grid">
-            <div class="skill-list-panel studio-card" id="skillSelectorList" role="region" aria-label="Skills in selected category"></div>
+            <div class="skill-list-panel studio-card" id="skillSelectorList" role="region"
+              aria-label="Skills in selected category"></div>
 
             <div class="skill-workspace-panel studio-card" id="skillLiveWorkspace" aria-live="polite">
               <!-- Live interactive skill curriculum populated by main.js -->
@@ -413,7 +596,8 @@
       <div class="container">
         <div class="section-heading reveal">
           <h2>Verified Projects</h2>
-          <p>Source repositories audited across @har-001 and @harshit-001-it. Only live Vercel deployments carry a live preview link; NIVA and n8n agents live in the dedicated AI Hub.</p>
+          <p>Source repositories audited across @har-001 and @harshit-001-it. Only live Vercel deployments carry a live
+            preview link; NIVA and n8n agents live in the dedicated AI Hub.</p>
         </div>
 
         <div class="project-filters reveal" id="projectFilters"></div>
@@ -426,7 +610,8 @@
       <div class="container">
         <div class="section-heading reveal">
           <h2>Case Studies &amp; Model Benchmarks</h2>
-          <p>Technical documentation derived directly from repository source files, model evaluation outputs, and documented system constraints.</p>
+          <p>Technical documentation derived directly from repository source files, model evaluation outputs, and
+            documented system constraints.</p>
         </div>
 
         <div class="case-studies-grid" id="caseStudiesGrid">
@@ -438,12 +623,17 @@
           <div class="ai-hub-spotlight-info">
             <span class="hub-inline-badge">Operations Center</span>
             <h3>Autonomous AI Hub (NIVA &amp; n8n Pipelines)</h3>
-            <p>Dedicated workspace housing both independent n8n automation agents (Remote Job Search &amp; Freelance Gig Radar with live execution triggers) and the NIVA assistant entry.</p>
+            <p>Dedicated workspace housing both independent n8n automation agents (Remote Job Search &amp; Freelance Gig
+              Radar with live execution triggers) and the NIVA assistant entry.</p>
           </div>
           <a href="ai-hub.html" class="btn btn-primary btn-wrap-arrow">
             <span>Open AI Hub</span>
             <span class="wrap-arrow-circle" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="7" y1="17" x2="17" y2="7" />
+                <polyline points="7 7 17 7 17 17" />
+              </svg>
             </span>
           </a>
         </div>
@@ -455,7 +645,8 @@
       <div class="container">
         <div class="section-heading reveal">
           <h2>Certifications &amp; Letters</h2>
-          <p>Verified completion documents stored in the repository archive. Select any credential to inspect the archived file inline.</p>
+          <p>Verified completion documents stored in the repository archive. Select any credential to inspect the
+            archived file inline.</p>
         </div>
 
         <div class="certificates-grid" id="certificatesGrid"></div>
@@ -475,14 +666,18 @@
             <div>
               <h3>Let's connect on engineering opportunities</h3>
               <p class="contact-lead">
-                Open to Data Analytics, Machine Learning, Python, and Full-Stack Software roles or project collaborations.
+                Open to Data Analytics, Machine Learning, Python, and Full-Stack Software roles or project
+                collaborations.
               </p>
             </div>
 
             <div class="contact-channel-list">
               <a href="mailto:harshitmishra1208@gmail.com" class="channel-item">
                 <div class="channel-icon" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                    <polyline points="22,6 12,13 2,6" />
+                  </svg>
                 </div>
                 <div>
                   <span class="channel-label">Email</span>
@@ -492,7 +687,10 @@
 
               <a href="tel:+918299608457" class="channel-item">
                 <div class="channel-icon" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path
+                      d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                  </svg>
                 </div>
                 <div>
                   <span class="channel-label">Phone</span>
@@ -500,9 +698,14 @@
                 </div>
               </a>
 
-              <a href="https://linkedin.com/in/harshit-mishra-51275b219" target="_blank" rel="noopener noreferrer" class="channel-item">
+              <a href="https://linkedin.com/in/harshit-mishra-51275b219" target="_blank" rel="noopener noreferrer"
+                class="channel-item">
                 <div class="channel-icon" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                    <rect x="2" y="9" width="4" height="12" />
+                    <circle cx="4" cy="4" r="2" />
+                  </svg>
                 </div>
                 <div>
                   <span class="channel-label">LinkedIn</span>
@@ -522,22 +725,26 @@
               <div class="form-row">
                 <div class="form-group">
                   <label for="contactName">Your Name</label>
-                  <input type="text" id="contactName" name="name" placeholder="Full name" required minlength="2" maxlength="80" />
+                  <input type="text" id="contactName" name="name" placeholder="Full name" required minlength="2"
+                    maxlength="80" />
                 </div>
                 <div class="form-group">
                   <label for="contactEmail">Email Address</label>
-                  <input type="email" id="contactEmail" name="email" placeholder="name@company.com" required maxlength="120" />
+                  <input type="email" id="contactEmail" name="email" placeholder="name@company.com" required
+                    maxlength="120" />
                 </div>
               </div>
 
               <div class="form-group">
                 <label for="contactSubject">Subject</label>
-                <input type="text" id="contactSubject" name="subject" placeholder="Role inquiry or collaboration" required minlength="3" maxlength="140" />
+                <input type="text" id="contactSubject" name="subject" placeholder="Role inquiry or collaboration"
+                  required minlength="3" maxlength="140" />
               </div>
 
               <div class="form-group">
                 <label for="contactMessage">Message</label>
-                <textarea id="contactMessage" name="message" rows="5" placeholder="Write your inquiry details" required minlength="10" maxlength="2000"></textarea>
+                <textarea id="contactMessage" name="message" rows="5" placeholder="Write your inquiry details" required
+                  minlength="10" maxlength="2000"></textarea>
               </div>
 
               <button type="submit" class="btn btn-primary submit-btn" id="contactSubmitBtn">
@@ -561,6 +768,7 @@
       </div>
       <div class="footer-links">
         <a href="#hero">Top</a>
+        <a href="#hero" data-replay-intro="true">Replay Intro</a>
         <a href="ai-hub.html">AI Hub</a>
         <a href="Harshit_Mishra_Resume%20New.pdf" data-open-resume="true">Resume</a>
         <a href="https://github.com/har-001" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -570,7 +778,8 @@
 
   <!-- ===== MODALS ===== -->
   <!-- Skill Learning Roadmap Modal -->
-  <div class="skill-modal-overlay" id="skillModalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalSkillTitle">
+  <div class="skill-modal-overlay" id="skillModalOverlay" role="dialog" aria-modal="true"
+    aria-labelledby="modalSkillTitle">
     <div class="skill-modal">
       <button class="skill-modal-close" id="skillModalClose" aria-label="Close skill roadmap">&times;</button>
       <div class="skill-modal-header">
@@ -597,7 +806,8 @@
       </div>
       <div class="skill-modal-footer">
         <button class="btn btn-secondary btn-sm" id="skillModalCloseFooter">Close</button>
-        <a href="https://github.com/har-001/Personal-Portfolio-Website" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+        <a href="https://github.com/har-001/Personal-Portfolio-Website" target="_blank" rel="noopener noreferrer"
+          class="btn btn-primary btn-sm">
           <span>Portfolio Repository &#8599;</span>
         </a>
       </div>
@@ -605,7 +815,8 @@
   </div>
 
   <!-- Evidence-Based Case Study Report Modal -->
-  <div class="case-modal-overlay" id="caseStudyModalOverlay" role="dialog" aria-modal="true" aria-labelledby="caseModalTitle">
+  <div class="case-modal-overlay" id="caseStudyModalOverlay" role="dialog" aria-modal="true"
+    aria-labelledby="caseModalTitle">
     <div class="case-modal">
       <button class="case-modal-close" id="caseModalClose" aria-label="Close case study report">&times;</button>
       <div class="skill-modal-header">
@@ -618,18 +829,23 @@
       <div class="skill-modal-body" id="caseModalBody"></div>
       <div class="skill-modal-footer">
         <button class="btn btn-secondary btn-sm" id="caseModalCloseFooter">Close Report</button>
-        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" id="caseModalRepoLink">Open Source Repository &#8599;</a>
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" id="caseModalRepoLink">Open
+          Source Repository &#8599;</a>
       </div>
     </div>
   </div>
 
   <!-- Certificate Detail Modal -->
-  <div class="cert-modal-overlay" id="certModalOverlay" role="dialog" aria-modal="true" aria-labelledby="certModalTitle">
+  <div class="cert-modal-overlay" id="certModalOverlay" role="dialog" aria-modal="true"
+    aria-labelledby="certModalTitle">
     <div class="cert-modal">
       <button class="cert-modal-close" id="certModalClose" aria-label="Close certificate details">&times;</button>
       <div class="cert-modal-header">
         <div class="cert-modal-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="8" r="7" />
+            <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88" />
+          </svg>
         </div>
         <div>
           <h3 class="cert-modal-title" id="certModalTitle">Certificate Title</h3>
@@ -649,13 +865,15 @@
       </div>
       <div class="cert-modal-actions">
         <button class="btn btn-secondary btn-sm" id="certModalDismissBtn">Close</button>
-        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" id="certModalVerifyLink">Open Document &#8599;</a>
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm"
+          id="certModalVerifyLink">Open Document &#8599;</a>
       </div>
     </div>
   </div>
 
   <!-- Inline Resume Preview Modal (Opens Updated Resume Without Leaving Page) -->
-  <div class="resume-modal-overlay" id="resumeModalOverlay" role="dialog" aria-modal="true" aria-labelledby="resumeModalTitle">
+  <div class="resume-modal-overlay" id="resumeModalOverlay" role="dialog" aria-modal="true"
+    aria-labelledby="resumeModalTitle">
     <div class="resume-modal">
       <div class="resume-modal-header">
         <div>
@@ -663,19 +881,24 @@
           <h3 class="skill-modal-title" id="resumeModalTitle">Harshit Mishra — Official Resume</h3>
         </div>
         <div class="resume-modal-actions">
-          <a href="Harshit_Mishra_Resume%20New.pdf" download="Harshit_Mishra_Resume.pdf" class="btn btn-secondary btn-sm">Download PDF</a>
-          <a href="Harshit_Mishra_Resume%20New.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open Tab &#8599;</a>
-          <button type="button" class="resume-modal-close" id="resumeModalClose" aria-label="Close resume viewer">&times;</button>
+          <a href="Harshit_Mishra_Resume%20New.pdf" download="Harshit_Mishra_Resume.pdf"
+            class="btn btn-secondary btn-sm">Download PDF</a>
+          <a href="Harshit_Mishra_Resume%20New.pdf" target="_blank" rel="noopener noreferrer"
+            class="btn btn-primary btn-sm">Open Tab &#8599;</a>
+          <button type="button" class="resume-modal-close" id="resumeModalClose"
+            aria-label="Close resume viewer">&times;</button>
         </div>
       </div>
       <div class="resume-frame-wrap">
-        <iframe id="resumePdfFrame" class="resume-pdf-frame" title="Harshit Mishra Official Resume PDF" loading="lazy"></iframe>
+        <iframe id="resumePdfFrame" class="resume-pdf-frame" title="Harshit Mishra Official Resume PDF"
+          loading="lazy"></iframe>
       </div>
     </div>
   </div>
 
   <!-- 3D Breakout Inspection Modal + Dot-Sculpture Dissolve -->
-  <div class="card-breakout-modal" id="cardBreakoutModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Physical 3D Identity Card Inspection">
+  <div class="card-breakout-modal" id="cardBreakoutModal" aria-hidden="true" role="dialog" aria-modal="true"
+    aria-label="Physical 3D Identity Card Inspection">
     <div class="card-breakout-backdrop" id="cardBreakoutBackdrop"></div>
     <div class="card-breakout-container">
       <div class="card-breakout-hud">
@@ -683,11 +906,13 @@
         <div class="breakout-hud-actions">
           <button type="button" class="breakout-hud-btn" id="breakoutDotToggleBtn">Dot Sculpture</button>
           <button type="button" class="breakout-hud-btn" id="breakoutFlipTriggerBtn">Flip</button>
-          <button type="button" class="breakout-hud-btn breakout-close-trigger" id="breakoutCloseTriggerBtn">Close</button>
+          <button type="button" class="breakout-hud-btn breakout-close-trigger"
+            id="breakoutCloseTriggerBtn">Close</button>
         </div>
       </div>
 
-      <div class="breakout-card-stage" id="breakoutCardStage" title="Click card to flip front/back or move pointer to tilt">
+      <div class="breakout-card-stage" id="breakoutCardStage"
+        title="Click card to flip front/back or move pointer to tilt">
         <div class="breakout-card-3d" id="breakoutCard3D">
           <!-- Front Face -->
           <div class="breakout-face breakout-face-front">
@@ -704,13 +929,16 @@
             </div>
 
             <div class="breakout-avatar-section">
-              <div class="breakout-avatar-frame" id="breakoutAvatarFrame" title="Click Dot Sculpture button above or photo to morph">
+              <div class="breakout-avatar-frame" id="breakoutAvatarFrame"
+                title="Click Dot Sculpture button above or photo to morph">
                 <img src="image.png" alt="Harshit Mishra" class="breakout-avatar-img" id="breakoutPortraitImg" />
-                <canvas class="breakout-dot-canvas" id="breakoutDotCanvas" width="304" height="304" aria-hidden="true"></canvas>
+                <canvas class="breakout-dot-canvas" id="breakoutDotCanvas" width="304" height="304"
+                  aria-hidden="true"></canvas>
               </div>
               <h2 class="breakout-name">Harshit Mishra</h2>
               <div class="breakout-role">Data Analytics &bull; AI / ML Engineer &amp; Full-Stack Dev</div>
-              <div class="breakout-degree tabular-nums">B.Tech CSE (IT) &bull; CGPA: 6.64 &bull; Batch 2023–Present</div>
+              <div class="breakout-degree tabular-nums">B.Tech CSE (IT) &bull; CGPA: 6.64 &bull; Batch 2023–Present
+              </div>
             </div>
 
             <div class="breakout-skills-chips">
@@ -796,62 +1024,72 @@
     </div>
   </div>
 
-  <!-- ===== PORTFOLIO GROUNDED AI CHATBOT WIDGET ===== -->
-  <div class="chatbot-launcher" id="chatbotRoot">
-    <button type="button" class="chatbot-toggle-btn" id="chatbotToggleBtn" aria-expanded="false" aria-controls="chatbotDrawer">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-      <span>Ask Portfolio AI</span>
-    </button>
+  <!-- ===== UNIFIED RIGHT-EDGE UTILITY DOCK (Ask AI + Interactive Companion) ===== -->
+  <div class="right-utility-dock" id="rightUtilityDock">
+    <div class="chatbot-launcher" id="chatbotRoot">
+      <button type="button" class="chatbot-toggle-btn" id="chatbotToggleBtn" aria-expanded="false" aria-controls="chatbotDrawer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Ask AI</span>
+      </button>
 
-    <aside class="chatbot-drawer" id="chatbotDrawer" role="dialog" aria-label="Harshit Mishra Portfolio Assistant">
-      <div class="chatbot-header">
-        <div>
-          <div class="chatbot-header-title">Portfolio Assistant</div>
-          <div class="chatbot-header-sub">Grounded server-side assistant</div>
+      <aside class="chatbot-drawer" id="chatbotDrawer" role="dialog" aria-label="Harshit Mishra Portfolio Assistant">
+        <div class="chatbot-header">
+          <div>
+            <div class="chatbot-header-title">Portfolio Assistant</div>
+            <div class="chatbot-header-sub">Grounded server-side assistant</div>
+          </div>
+          <button type="button" class="chatbot-close-btn" id="chatbotCloseBtn" aria-label="Close assistant">&times;</button>
         </div>
-        <button type="button" class="chatbot-close-btn" id="chatbotCloseBtn" aria-label="Close assistant">&times;</button>
-      </div>
 
-      <div class="chatbot-messages" id="chatbotMessages" aria-live="polite">
-        <div class="chat-msg bot">
-          Ask about Harshit Mishra's verified skills, education, internships, ML case studies, or public repositories. Responses come strictly from the server-side AI endpoint when configured.
+        <div class="chatbot-messages" id="chatbotMessages" aria-live="polite">
+          <div class="chat-msg bot">
+            Ask about Harshit Mishra's verified skills, education, internships, ML case studies, or public repositories. Responses come strictly from the server-side AI endpoint when configured.
+          </div>
+        </div>
+
+        <div class="chatbot-suggestions">
+          <button type="button" class="chat-suggest-btn" data-q="What are Harshit's verified ML projects?">ML projects</button>
+          <button type="button" class="chat-suggest-btn" data-q="What is his academic and internship background?">Education &amp; internships</button>
+          <button type="button" class="chat-suggest-btn" data-q="What results did the Diabetes Prediction model achieve?">Diabetes results</button>
+        </div>
+
+        <form class="chatbot-form" id="chatbotForm">
+          <input type="text" class="chatbot-input" id="chatbotInput" placeholder="Ask a question..." maxlength="500" autocomplete="off" required />
+          <button type="submit" class="btn btn-primary btn-sm" id="chatbotSendBtn">Send</button>
+        </form>
+      </aside>
+    </div>
+
+    <div class="companion-dock" id="companionDock">
+      <button type="button" class="dock-toggle-btn" id="dockToggleBtn" aria-label="Select 3D companion character and actions" aria-expanded="false">
+        <span class="dock-icon" id="activeCompanionIcon">D1</span>
+        <span class="dock-label">Companion</span>
+      </button>
+      <div class="dock-menu" id="dockMenu">
+        <div class="dock-header">Select 3D Companion</div>
+        <button type="button" class="dock-char-btn active" data-char="drone"><span class="char-icon">D1</span><span class="char-name">Cyber Drone</span></button>
+        <button type="button" class="dock-char-btn" data-char="astronaut"><span class="char-icon">A2</span><span class="char-name">Astronaut</span></button>
+        <button type="button" class="dock-char-btn" data-char="robocat"><span class="char-icon">R3</span><span class="char-name">Robo-Cat</span></button>
+        <button type="button" class="dock-char-btn" data-char="spark"><span class="char-icon">S4</span><span class="char-name">Neural Spark</span></button>
+        <button type="button" class="dock-char-btn" data-char="mecha"><span class="char-icon">M5</span><span class="char-name">Mecha Bot</span></button>
+        <div class="dock-header dock-sub-header">Interact</div>
+        <div class="dock-action-grid">
+          <button type="button" class="dock-mini-btn" id="compFlipActionBtn">Flip</button>
+          <button type="button" class="dock-mini-btn" id="compBurstActionBtn">Burst</button>
+          <button type="button" class="dock-mini-btn" id="compParkActionBtn">Park</button>
         </div>
       </div>
-
-      <div class="chatbot-suggestions">
-        <button type="button" class="chat-suggest-btn" data-q="What are Harshit's verified ML projects?">ML projects</button>
-        <button type="button" class="chat-suggest-btn" data-q="What is his academic and internship background?">Education &amp; internships</button>
-        <button type="button" class="chat-suggest-btn" data-q="What results did the Diabetes Prediction model achieve?">Diabetes results</button>
-      </div>
-
-      <form class="chatbot-form" id="chatbotForm">
-        <input type="text" class="chatbot-input" id="chatbotInput" placeholder="Ask a question..." maxlength="500" autocomplete="off" required />
-        <button type="submit" class="btn btn-primary btn-sm" id="chatbotSendBtn">Send</button>
-      </form>
-    </aside>
-  </div>
-
-  <!-- ===== FLOATING COMPANION CHARACTER SELECTOR ===== -->
-  <div class="companion-dock" id="companionDock">
-    <button type="button" class="dock-toggle-btn" id="dockToggleBtn" aria-label="Select 3D companion character" aria-expanded="false">
-      <span class="dock-icon" id="activeCompanionIcon">D1</span>
-      <span class="dock-label">Companion</span>
-    </button>
-    <div class="dock-menu" id="dockMenu">
-      <div class="dock-header">Select 3D Companion</div>
-      <button type="button" class="dock-char-btn active" data-char="drone"><span class="char-icon">D1</span><span class="char-name">Cyber Drone</span></button>
-      <button type="button" class="dock-char-btn" data-char="astronaut"><span class="char-icon">A2</span><span class="char-name">Astronaut</span></button>
-      <button type="button" class="dock-char-btn" data-char="robocat"><span class="char-icon">R3</span><span class="char-name">Robo-Cat</span></button>
-      <button type="button" class="dock-char-btn" data-char="spark"><span class="char-icon">S4</span><span class="char-name">Neural Spark</span></button>
-      <button type="button" class="dock-char-btn" data-char="mecha"><span class="char-icon">M5</span><span class="char-name">Mecha Bot</span></button>
     </div>
   </div>
 
   <!-- Engines & Application Scripts -->
   <script src="js/three.min.js" defer></script>
-  <script src="js/studio-three-fx.js?v=obsidian-studio-v5" defer></script>
-  <script src="js/companion.js?v=obsidian-studio-v5" defer></script>
-  <script src="js/chatbot.js?v=obsidian-studio-v5" defer></script>
-  <script src="js/main.js?v=obsidian-studio-v5" defer></script>
+  <script src="js/studio-three-fx.js?v=liquid-portal-v6" defer></script>
+  <script src="js/landing-portal.js?v=liquid-portal-v6" defer></script>
+  <script src="js/atmosphere-fx.js?v=liquid-portal-v6" defer></script>
+  <script src="js/companion.js?v=liquid-portal-v6" defer></script>
+  <script src="js/chatbot.js?v=liquid-portal-v6" defer></script>
+  <script src="js/main.js?v=liquid-portal-v6" defer></script>
 </body>
+
 </html>

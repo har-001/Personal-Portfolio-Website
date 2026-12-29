@@ -702,8 +702,12 @@
       let safeX = Math.min(Math.max(54, tx), vw - 54);
       let safeY = Math.min(Math.max(88, ty), vh - 90);
 
-      // Hide gracefully when a modal overlay is open
-      const modalOpen = document.querySelector('.card-breakout-modal.active, .skill-modal-overlay.active, .case-modal-overlay.active, .cert-modal-overlay.active, .resume-modal-overlay.active, .hub-modal-overlay.active, .chatbot-drawer.open');
+      // Companion stays calmly parked on quiet right side margin, never blocking content or modals
+      if (isParked) {
+        masterGroup.visible = false;
+        return { x: Math.max(vw - 88, 64), y: 128 };
+      }
+      const modalOpen = document.querySelector('.landing-portal.is-open, .card-breakout-modal.active, .skill-modal-overlay.active, .case-modal-overlay.active, .cert-modal-overlay.active, .resume-modal-overlay.active, .hub-modal-overlay.active, .chatbot-drawer.open');
       masterGroup.visible = !modalOpen;
 
       // On compact screens, keep companion parked calmly in open lower-right corner above dock
@@ -745,10 +749,12 @@
       lastPtrX = mx;
       lastPtrY = my;
 
-      const rawTx = mx > width * 0.55 ? mx - 185 : mx + 175;
-      const rawTy = my > height * 0.55 ? my - 130 : my + 120;
-
-      const safe = avoidContentZones(rawTx, rawTy);
+      // Right-margin companion position reacts gently to cursor & scroll section without stealing clicks
+      const safeRightX = Math.max(vw - 88, 64);
+      const scrollRatio = Math.min(1, window.scrollY / Math.max(document.documentElement.scrollHeight - vh, 1));
+      const desiredY = Math.min(vh - 185, Math.max(110, 128 + scrollRatio * (vh - 340)));
+      const offsetCursorY = lastPtrY > 0 ? Math.max(-32, Math.min(32, (lastPtrY - desiredY) * 0.08)) : 0;
+      const safe = avoidContentZones(safeRightX, desiredY + offsetCursorY);
       targetX = safe.x;
       targetY = safe.y;
       anchorX = safe.x;
@@ -883,21 +889,25 @@
         }
       });
 
-      // Update Speech Bubble Position (Zero Cursor Interference — Flips/Hides Away From Pointer)
+      // Update Speech Bubble Position (Left of Right-Edge Companion, Never Clips or Disturbs Pointer)
       if (bubbleEl && bubbleEl.classList.contains('visible')) {
         const bubbleW = bubbleEl.offsetWidth || 180;
-        const bx = Math.min(Math.max(12, currentX - bubbleW / 2), window.innerWidth - bubbleW - 12);
-        let by = currentY - 82;
-        if (by < 76) by = currentY + 58;
-        const bxCenter = bx + bubbleW / 2;
-        const pointerNearBubble = Math.hypot(lastPtrX - bxCenter, lastPtrY - (by + 16)) < 115;
+        let bx = currentX - bubbleW - 56;
+        if (bx < 16) bx = Math.min(window.innerWidth - bubbleW - 16, currentX - bubbleW / 2);
+        let by = Math.min(window.innerHeight - 130, Math.max(76, currentY - 14));
+        const pointerNearBubble = Math.hypot(lastPtrX - (bx + bubbleW / 2), lastPtrY - (by + 16)) < 95;
         if (pointerNearBubble) {
-          by = lastPtrY > currentY ? Math.max(76, currentY - 88) : Math.min(window.innerHeight - 48, currentY + 62);
-          if (Math.hypot(lastPtrX - bxCenter, lastPtrY - (by + 16)) < 95) {
-            bubbleEl.classList.remove('visible');
-          }
+          bubbleEl.classList.remove('visible');
         }
         bubbleEl.style.transform = `translate(${bx}px, ${by}px)`;
+      }
+
+      // Smooth cursor eye/head look tracking
+      if (!isReducedMotion && lastPtrX > 0 && trickProgress <= 0) {
+        const dx = Math.max(-220, Math.min(220, lastPtrX - currentX));
+        const dy = Math.max(-220, Math.min(220, lastPtrY - currentY));
+        characterHolder.rotation.y = THREE.MathUtils.lerp(characterHolder.rotation.y, (dx / 220) * 0.48, 0.08);
+        characterHolder.rotation.x = THREE.MathUtils.lerp(characterHolder.rotation.x, (dy / 220) * 0.34, 0.08);
       }
 
       renderer.render(scene, camera);
@@ -914,16 +924,80 @@
       renderer.setSize(width, height);
     });
 
+    // Scroll-aware reactive section cues
+    let lastSectionId = '';
+    window.addEventListener('scroll', () => {
+      if (isParked || !masterGroup.visible) return;
+      const secs = document.querySelectorAll('section[id]');
+      let cur = '';
+      secs.forEach(s => {
+        const top = s.offsetTop - 160;
+        if (window.scrollY >= top && window.scrollY < top + s.offsetHeight) cur = s.id;
+      });
+      if (cur && cur !== lastSectionId) {
+        lastSectionId = cur;
+        const notes = {
+          skills: 'Try ticking steps to track progress.',
+          projects: 'Portfolio #1 is live on Vercel.',
+          'case-studies': 'Full ML reports shown inline.',
+          certificates: 'Click any card to preview file.'
+        };
+        if (notes[cur]) showSpeech(notes[cur], 2600);
+      }
+    }, { passive: true });
+
+    // Trigger burst of soft bokeh particles around companion
+    function triggerBurst() {
+      for (let i = 0; i < TRAIL_COUNT; i++) {
+        const ang = (i / TRAIL_COUNT) * Math.PI * 2;
+        trailPositions[i] = {
+          x: currentX + Math.cos(ang) * 28,
+          y: currentY + Math.sin(ang) * 28,
+          alpha: 0.95
+        };
+      }
+      scanRing.scale.set(1, 1, 1);
+      scanRingMat.opacity = 0.95;
+      showSpeech('Spark burst!', 1500);
+    }
+
     // Companion Selector Dock Controller
-    initCompanionDock(buildCharacter);
+    initCompanionDock(buildCharacter, {
+      onFlip: () => triggerTrick(),
+      onBurst: () => triggerBurst(),
+      onTogglePark: (parkBtn) => {
+        isParked = !isParked;
+        masterGroup.visible = !isParked;
+        if (parkBtn) {
+          parkBtn.textContent = isParked ? 'Wake' : 'Park';
+          parkBtn.classList.toggle('active', isParked);
+        }
+        if (bubbleEl && isParked) bubbleEl.classList.remove('visible');
+      }
+    });
   }
 
+  let isParked = false;
+
   // Floating Companion Dock UI Controller
-  function initCompanionDock(onSelectCharacter) {
+  function initCompanionDock(onSelectCharacter, actions = {}) {
     const dock = document.getElementById('companionDock');
     const toggleBtn = document.getElementById('dockToggleBtn');
     const menu = document.getElementById('dockMenu');
     const charButtons = document.querySelectorAll('.dock-char-btn');
+    const flipAction = document.getElementById('compFlipActionBtn');
+    const burstAction = document.getElementById('compBurstActionBtn');
+    const parkAction = document.getElementById('compParkActionBtn');
+
+    if (flipAction && actions.onFlip) {
+      flipAction.addEventListener('click', (e) => { e.stopPropagation(); actions.onFlip(); });
+    }
+    if (burstAction && actions.onBurst) {
+      burstAction.addEventListener('click', (e) => { e.stopPropagation(); actions.onBurst(); });
+    }
+    if (parkAction && actions.onTogglePark) {
+      parkAction.addEventListener('click', (e) => { e.stopPropagation(); actions.onTogglePark(parkAction); });
+    }
 
     if (!dock || !toggleBtn || !menu) return;
 

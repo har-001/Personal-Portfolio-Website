@@ -30,8 +30,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=obsidian-studio-v5" />
-  <link rel="stylesheet" href="css/ai-hub.css?v=obsidian-studio-v5" />
+  <link rel="stylesheet" href="css/styles.css?v=liquid-portal-v6" />
+  <link rel="stylesheet" href="css/ai-hub.css?v=liquid-portal-v6" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2305080F'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='600' fill='%23F8FAFC'>HM</text></svg>" />
 </head>
 <body class="ai-hub-body">
@@ -377,25 +377,27 @@
     </div>
   </div>
 
-  <!-- Floating Companion Selector -->
-  <div class="companion-dock" id="companionDock">
-    <button type="button" class="dock-toggle-btn" id="dockToggleBtn" aria-label="Select 3D companion character" aria-expanded="false">
-      <span class="dock-icon" id="activeCompanionIcon">D1</span>
-      <span class="dock-label">Companion</span>
-    </button>
-    <div class="dock-menu" id="dockMenu">
-      <div class="dock-header">Select 3D Companion</div>
-      <button type="button" class="dock-char-btn active" data-char="drone"><span class="char-icon">D1</span><span class="char-name">Cyber Drone</span></button>
-      <button type="button" class="dock-char-btn" data-char="astronaut"><span class="char-icon">A2</span><span class="char-name">Astronaut</span></button>
-      <button type="button" class="dock-char-btn" data-char="robocat"><span class="char-icon">R3</span><span class="char-name">Robo-Cat</span></button>
-      <button type="button" class="dock-char-btn" data-char="spark"><span class="char-icon">S4</span><span class="char-name">Neural Spark</span></button>
-      <button type="button" class="dock-char-btn" data-char="mecha"><span class="char-icon">M5</span><span class="char-name">Mecha Bot</span></button>
+  <!-- Floating Companion Selector (Unified Right Dock) -->
+  <div class="right-utility-dock">
+    <div class="companion-dock" id="companionDock">
+      <button type="button" class="dock-toggle-btn" id="dockToggleBtn" aria-label="Select 3D companion character" aria-expanded="false">
+        <span class="dock-icon" id="activeCompanionIcon">D1</span>
+        <span class="dock-label">Companion</span>
+      </button>
+      <div class="dock-menu" id="dockMenu">
+        <div class="dock-header">Select 3D Companion</div>
+        <button type="button" class="dock-char-btn active" data-char="drone"><span class="char-icon">D1</span><span class="char-name">Cyber Drone</span></button>
+        <button type="button" class="dock-char-btn" data-char="astronaut"><span class="char-icon">A2</span><span class="char-name">Astronaut</span></button>
+        <button type="button" class="dock-char-btn" data-char="robocat"><span class="char-icon">R3</span><span class="char-name">Robo-Cat</span></button>
+        <button type="button" class="dock-char-btn" data-char="spark"><span class="char-icon">S4</span><span class="char-name">Neural Spark</span></button>
+        <button type="button" class="dock-char-btn" data-char="mecha"><span class="char-icon">M5</span><span class="char-name">Mecha Bot</span></button>
+      </div>
     </div>
   </div>
 
   <script src="js/three.min.js" defer></script>
-  <script src="js/studio-three-fx.js?v=obsidian-studio-v5" defer></script>
-  <script src="js/companion.js?v=obsidian-studio-v5" defer></script>
-  <script src="js/ai-hub.js?v=obsidian-studio-v5" defer></script>
+  <script src="js/studio-three-fx.js?v=liquid-portal-v6" defer></script>
+  <script src="js/companion.js?v=liquid-portal-v6" defer></script>
+  <script src="js/ai-hub.js?v=liquid-portal-v6" defer></script>
 </body>
 </html>

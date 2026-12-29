@@ -12,6 +12,7 @@ const PORTFOLIO_URLS = {
 document.addEventListener('DOMContentLoaded', () => {
   initScrollProgress();
   initNavbar();
+  initSideHoverMenu();
   initMobileMenu();
   initThemeToggle();
   initFullPageSpace3D();
@@ -133,7 +134,58 @@ function initNavbar() {
       link.classList.toggle('active', isNowActive);
       if (isNowActive) moveGliderTo(link);
     });
+
+    document.querySelectorAll('.side-link').forEach(slink => {
+      slink.classList.toggle('active', slink.getAttribute('href') === `#${currentId}`);
+    });
   }, { passive: true });
+}
+
+/* ----------------------------------------------------------------
+   2B. LEFT-EDGE HOVER SIDE MENU (Liquid Glass Slide-Out Rail)
+   ---------------------------------------------------------------- */
+function initSideHoverMenu() {
+  const rail = document.getElementById('sideMenuRail');
+  const grip = document.getElementById('sideRailGrip');
+  const drawer = document.getElementById('sideGlassDrawer');
+  if (!rail || !grip || !drawer) return;
+
+  let closeTimer = null;
+
+  function setOpen(open) {
+    if (closeTimer) {
+      clearTimeout(closeTimer);
+      closeTimer = null;
+    }
+    rail.classList.toggle('open', open);
+    grip.setAttribute('aria-expanded', open ? 'true' : 'false');
+    drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+  }
+
+  rail.addEventListener('pointerenter', () => setOpen(true));
+  rail.addEventListener('pointerleave', () => {
+    closeTimer = setTimeout(() => setOpen(false), 180);
+  });
+
+  grip.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setOpen(!rail.classList.contains('open'));
+  });
+
+  drawer.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('click', () => setOpen(false));
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!rail.contains(e.target)) setOpen(false);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && rail.classList.contains('open')) {
+      setOpen(false);
+      grip.focus();
+    }
+  });
 }
 
 /* ----------------------------------------------------------------
@@ -1109,6 +1161,9 @@ function initPhysical3DIDCard() {
   let totalDrag = 0;
   let prevPtrX = 0;
   let prevPtrY = 0;
+  let targetCamZ = 4.9;
+  let portalZoomActive = false;
+  const portalBtn = document.getElementById('cardPortalZoomBtn');
 
   const BASE_REST_X = 0.07;
   const BASE_REST_Y = -0.26;
@@ -1132,12 +1187,14 @@ function initPhysical3DIDCard() {
     if (hintText) {
       hintText.textContent = isFlipped
         ? 'Showing back credentials • Click to inspect HD or Flip again'
-        : 'Drag to swing with physics • Click card or Inspect HD to pop out';
+        : 'Scroll for Portal Zoom • Drag to rotate • Click HD';
     }
   }
 
   function resetOrientation() {
     isFlipped = false;
+    portalZoomActive = false;
+    targetCamZ = 4.9;
     rotX = BASE_REST_X;
     rotY = BASE_REST_Y;
     velX = 0;
@@ -1145,10 +1202,59 @@ function initPhysical3DIDCard() {
     hoverTargetX = 0;
     hoverTargetY = 0;
     if (flipBtn) flipBtn.classList.remove('active');
+    if (portalBtn) {
+      portalBtn.classList.remove('active');
+      portalBtn.setAttribute('aria-pressed', 'false');
+    }
     if (hintText) {
-      hintText.textContent = 'Drag to swing with physics • Click card or Inspect HD to pop out';
+      hintText.textContent = 'Hover & scroll for Portal Zoom • Drag to rotate • Click for HD';
     }
   }
+
+  function setPortalZoom(active) {
+    portalZoomActive = active;
+    targetCamZ = active ? 2.25 : 4.9;
+    if (portalBtn) {
+      portalBtn.classList.toggle('active', active);
+      portalBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
+    if (hintText) {
+      hintText.textContent = active
+        ? 'Portal Zoom active • Scroll out or click Portal to zoom back'
+        : 'Scroll for Portal Zoom • Drag to rotate • Click HD';
+    }
+  }
+
+  if (portalBtn) {
+    portalBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setPortalZoom(!portalZoomActive);
+    });
+  }
+
+  // Hover + Wheel Portal Zoom into portrait (hands control back to page scroll at limits)
+  stage.addEventListener('wheel', (e) => {
+    if (isReducedMotionPreferred()) return;
+    const zoomingIn = e.deltaY < 0;
+    const zoomingOut = e.deltaY > 0;
+    if (zoomingIn && targetCamZ > 2.22) {
+      e.preventDefault();
+      targetCamZ = Math.max(2.15, targetCamZ + e.deltaY * 0.0045);
+      portalZoomActive = targetCamZ < 3.6;
+      if (portalBtn) {
+        portalBtn.classList.toggle('active', portalZoomActive);
+        portalBtn.setAttribute('aria-pressed', String(portalZoomActive));
+      }
+    } else if (zoomingOut && targetCamZ < 4.86) {
+      e.preventDefault();
+      targetCamZ = Math.min(4.9, targetCamZ + e.deltaY * 0.0045);
+      portalZoomActive = targetCamZ < 3.6;
+      if (portalBtn) {
+        portalBtn.classList.toggle('active', portalZoomActive);
+        portalBtn.setAttribute('aria-pressed', String(portalZoomActive));
+      }
+    }
+  }, { passive: false });
 
   if (flipBtn) flipBtn.addEventListener('click', (e) => { e.stopPropagation(); triggerFlip(); });
   if (resetBtn) resetBtn.addEventListener('click', (e) => { e.stopPropagation(); resetOrientation(); });
@@ -1307,6 +1413,14 @@ function initPhysical3DIDCard() {
       cardParticles.rotation.y = t * 0.12;
       cardParticles.position.y = Math.sin(t * 0.6) * 0.06;
     }
+
+    // Smooth Portal Zoom Camera Interpolation toward Portrait Center
+    const zoomNorm = Math.min(1, Math.max(0, (4.9 - camera.position.z) / (4.9 - 2.15)));
+    camera.position.z += (targetCamZ - camera.position.z) * 0.12;
+    const lookY = zoomNorm * 0.43;
+    camera.position.y = 0.08 + zoomNorm * 0.36;
+    camera.lookAt(0, lookY, 0);
+    gyroGroup.scale.setScalar(1 + zoomNorm * 0.24);
 
     shadowMesh.scale.x = 0.85 + Math.abs(Math.cos(rotY)) * 0.2;
     if (mirrorFloor) {
@@ -1716,9 +1830,34 @@ function renderSkills() {
 
   let activeCatIdx = 0;
   let activeSkillName = categories[0].skills[0];
+  const PROGRESS_KEY = 'harshit_skill_progress_v1';
+
+  function loadProgress() {
+    try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}'); } catch (e) { return {}; }
+  }
+  function saveProgress(map) {
+    try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(map)); } catch (e) {}
+  }
+
+  function moveSkillGlider(tabEl) {
+    const wrap = document.getElementById('skillCatTabsWrap');
+    const glider = document.getElementById('skillTabGlider');
+    if (!wrap || !glider || !tabEl) return;
+    const wRect = wrap.getBoundingClientRect();
+    const tRect = tabEl.getBoundingClientRect();
+    if (!wRect.width || !tRect.width) return;
+    glider.style.width = `${tRect.width}px`;
+    glider.style.transform = `translate(${tRect.left - wRect.left - 5}px, ${tRect.top - wRect.top - 5}px)`;
+    glider.style.opacity = '1';
+  }
 
   function renderWorkspace(skillName, catTitle) {
     const data = getSkillCurriculum(skillName, catTitle);
+    const prog = loadProgress();
+    const doneSet = new Set(prog[skillName] || []);
+    const doneCount = doneSet.size;
+    const pct = Math.round((doneCount / data.roadmap.length) * 100);
+
     wsEl.innerHTML = `
       <div class="skill-ws-top">
         <div>
@@ -1727,16 +1866,27 @@ function renderSkills() {
         </div>
         <button type="button" class="btn btn-secondary btn-sm" id="expandSkillModalBtn">Open Full View</button>
       </div>
+      <div class="skill-progress-wrap">
+        <div class="skill-progress-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+          <div class="skill-progress-fill" id="skillProgressFill" style="width:${pct}%"></div>
+        </div>
+        <span class="skill-progress-label tabular-nums" id="skillProgressLabel">${doneCount}/${data.roadmap.length} steps</span>
+      </div>
       <div class="skill-ws-steps">
-        ${data.roadmap.map(step => `
-          <div class="skill-ws-step">
-            <span class="skill-ws-num tabular-nums">${step.step}</span>
-            <div>
-              <div class="skill-ws-step-title">${step.title}</div>
-              <p class="skill-ws-step-desc">${step.desc}</p>
-            </div>
-          </div>
-        `).join('')}
+        ${data.roadmap.map((step, i) => {
+          const checked = doneSet.has(step.step);
+          return `
+          <div class="skill-ws-step ${checked ? 'is-done' : ''}" style="animation-delay:${i * 42}ms">
+            <label class="skill-ws-step-check">
+              <input type="checkbox" data-step="${step.step}" ${checked ? 'checked' : ''} aria-label="Mark step ${step.step} complete" />
+              <span class="skill-ws-num tabular-nums">${step.step}</span>
+              <div>
+                <div class="skill-ws-step-title">${step.title}</div>
+                <p class="skill-ws-step-desc">${step.desc}</p>
+              </div>
+            </label>
+          </div>`;
+        }).join('')}
       </div>
       <div class="skill-ws-links">
         ${data.resources.map(r => `
@@ -1747,6 +1897,27 @@ function renderSkills() {
         `).join('')}
       </div>
     `;
+
+    wsEl.querySelectorAll('input[type="checkbox"][data-step]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        const cur = loadProgress();
+        const set = new Set(cur[skillName] || []);
+        const sid = cb.getAttribute('data-step');
+        if (cb.checked) set.add(sid);
+        else set.delete(sid);
+        cur[skillName] = Array.from(set);
+        saveProgress(cur);
+
+        const row = cb.closest('.skill-ws-step');
+        if (row) row.classList.toggle('is-done', cb.checked);
+        const fill = document.getElementById('skillProgressFill');
+        const lbl = document.getElementById('skillProgressLabel');
+        const nextPct = Math.round((set.size / data.roadmap.length) * 100);
+        if (fill) fill.style.width = `${nextPct}%`;
+        if (lbl) lbl.textContent = `${set.size}/${data.roadmap.length} steps`;
+      });
+    });
+
     const expandBtn = document.getElementById('expandSkillModalBtn');
     if (expandBtn) {
       expandBtn.addEventListener('click', () => openSkillModal(skillName, catTitle));
@@ -1760,6 +1931,9 @@ function renderSkills() {
         <span>${cat.title}</span>
       </button>
     `).join('');
+
+    requestAnimationFrame(() => moveSkillGlider(tabsEl.querySelector('.skill-cat-tab.active')));
+    window.addEventListener('resize', () => moveSkillGlider(tabsEl.querySelector('.skill-cat-tab.active')));
 
     const curCat = categories[activeCatIdx];
     if (!curCat.skills.includes(activeSkillName)) {
@@ -2133,8 +2307,38 @@ function renderCaseStudies() {
           `).join('')}
         </div>
       ` : ''}
+      <div class="case-inline-details">
+        <div class="case-inline-block">
+          <h4>Objective &amp; Dataset</h4>
+          <p>${cs.objective} <strong>Evidence:</strong> ${cs.dataset}</p>
+        </div>
+        <div class="case-inline-block">
+          <h4>Preparation &amp; Methods</h4>
+          <p>${cs.preparation} ${cs.methods}</p>
+        </div>
+        ${cs.evaluationTable ? `
+          <div class="case-inline-block">
+            <h4>Recorded Metrics (model_results.json)</h4>
+            <table class="case-inline-table tabular-nums">
+              <thead><tr><th>Model</th><th>Acc</th><th>Prec</th><th>Rec</th></tr></thead>
+              <tbody>
+                ${cs.evaluationTable.map(r => `<tr><td>${r.model}</td><td>${r.acc}</td><td>${r.prec}</td><td>${r.rec}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : ''}
+        <div class="case-inline-block">
+          <h4>Limitations &amp; Scope</h4>
+          <p>${cs.limitations}</p>
+        </div>
+        <div class="case-inline-block case-setup-row">
+          <h4>Local Setup</h4>
+          <button type="button" class="case-copy-btn" data-copy-cmd="${encodeURIComponent(cs.runSteps)}">Copy</button>
+          <pre class="case-code-block">${cs.runSteps}</pre>
+        </div>
+      </div>
       <div class="case-card-footer">
-        <button type="button" class="case-report-btn" data-case-id="${cs.id}">Read Engineering Report</button>
+        <button type="button" class="case-report-btn" data-case-id="${cs.id}">Open Full Report View</button>
         <a href="${cs.repoUrl}" target="_blank" rel="noopener noreferrer" class="case-repo-link">GitHub Source &#8599;</a>
       </div>
     </article>
@@ -2142,6 +2346,19 @@ function renderCaseStudies() {
 
   grid.querySelectorAll('.case-report-btn').forEach(btn => {
     btn.addEventListener('click', () => openCaseStudyModal(btn.getAttribute('data-case-id')));
+  });
+
+  grid.querySelectorAll('.case-copy-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const cmd = decodeURIComponent(btn.getAttribute('data-copy-cmd') || '');
+      try {
+        await navigator.clipboard.writeText(cmd);
+        btn.textContent = 'Copied';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 1400);
+      } catch (e) {
+        btn.textContent = 'Select';
+      }
+    });
   });
 }
 
