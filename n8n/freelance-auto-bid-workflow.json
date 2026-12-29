@@ -1,0 +1,75 @@
+{
+  "name": "Harshit Mishra - Freelance Gig Radar & Bid Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "freelance-bid",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-freelance-trigger",
+      "name": "Portfolio Bid Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 260]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "hours", "hoursInterval": 4 }]
+        }
+      },
+      "id": "schedule-gig-scan",
+      "name": "Every 4h Gig Scan",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 480]
+    },
+    {
+      "parameters": {
+        "url": "https://www.freelancer.com/api/projects/0.1/projects/active/?query=python&limit=10&compact=true",
+        "options": {}
+      },
+      "id": "http-freelancer-search",
+      "name": "Search Freelancer Active Projects",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 480]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nreturn [{ json: {\n  title: body.target?.title || 'Freelance Bid',\n  bidAmount: body.target?.bidAmount || 'Open',\n  portalUrl: body.target?.portalUrl || '',\n  proposal: body.generatedMessage || '',\n  timestamp: new Date().toISOString()\n}}];"
+      },
+      "id": "code-format-bid",
+      "name": "Format Proposal Packet",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 260]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, project: $json.title, bid: $json.bidAmount, timestamp: $json.timestamp } }}"
+      },
+      "id": "respond-bid-ok",
+      "name": "Confirm Bid Dispatch",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [760, 260]
+    }
+  ],
+  "connections": {
+    "Portfolio Bid Webhook Trigger": {
+      "main": [[{ "node": "Format Proposal Packet", "type": "main", "index": 0 }]]
+    },
+    "Format Proposal Packet": {
+      "main": [[{ "node": "Confirm Bid Dispatch", "type": "main", "index": 0 }]]
+    },
+    "Every 4h Gig Scan": {
+      "main": [[{ "node": "Search Freelancer Active Projects", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

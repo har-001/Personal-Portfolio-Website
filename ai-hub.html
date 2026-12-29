@@ -30,8 +30,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=liquid-portal-v6" />
-  <link rel="stylesheet" href="css/ai-hub.css?v=liquid-portal-v6" />
+  <link rel="stylesheet" href="css/styles.css?v=v7-cinematic" />
+  <link rel="stylesheet" href="css/ai-hub.css?v=v7-cinematic" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2305080F'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='600' fill='%23F8FAFC'>HM</text></svg>" />
 </head>
 <body class="ai-hub-body">
@@ -86,8 +86,10 @@
             <input type="url" id="n8nFreelanceWebhookInput" class="hub-search-field" placeholder="https://your-n8n-instance/webhook/freelance-bid" />
           </div>
           <div class="webhook-save-actions">
-            <button type="button" class="btn btn-primary btn-sm" id="saveWebhookConfigBtn">Save Locally</button>
-            <span class="webhook-save-status" id="webhookSaveStatus">For Vercel deployment, configure N8N_JOB_WEBHOOK_URL &amp; N8N_FREELANCE_WEBHOOK_URL in env vars.</span>
+            <button type="button" class="btn btn-primary btn-sm" id="saveWebhookConfigBtn">Save &amp; Connect</button>
+            <a href="n8n/job-auto-apply-workflow.json" download="job-auto-apply-workflow.json" class="btn btn-secondary btn-sm">Download Job Workflow JSON</a>
+            <a href="n8n/freelance-auto-bid-workflow.json" download="freelance-auto-bid-workflow.json" class="btn btn-secondary btn-sm">Download Freelance Workflow JSON</a>
+            <span class="webhook-save-status" id="webhookSaveStatus">Paste any HTTPS n8n webhook URL — requests relay server-side via /api/n8n-agent (zero CORS errors).</span>
           </div>
         </div>
       </div>
@@ -114,7 +116,7 @@
             <div class="workstation-features">
               <span class="tech-tag">Node.js</span>
               <span class="tech-tag">TypeScript</span>
-              <span class="tech-tag">Next.js 15</span>
+              <span class="tech-tag">Next.js</span>
             </div>
           </div>
 
@@ -377,12 +379,12 @@
     </div>
   </div>
 
-  <!-- Floating Companion Selector (Unified Right Dock) -->
+  <!-- Floating Companion Selector (Unified Right Icon-Only Dock) -->
   <div class="right-utility-dock">
     <div class="companion-dock" id="companionDock">
-      <button type="button" class="dock-toggle-btn" id="dockToggleBtn" aria-label="Select 3D companion character" aria-expanded="false">
-        <span class="dock-icon" id="activeCompanionIcon">D1</span>
-        <span class="dock-label">Companion</span>
+      <button type="button" class="dock-toggle-btn icon-only-dock-btn" id="dockToggleBtn" aria-label="Select 3D companion character" title="3D Companion" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></svg>
+        <span class="sr-only" id="activeCompanionIcon">D1</span>
       </button>
       <div class="dock-menu" id="dockMenu">
         <div class="dock-header">Select 3D Companion</div>
@@ -396,8 +398,8 @@
   </div>
 
   <script src="js/three.min.js" defer></script>
-  <script src="js/studio-three-fx.js?v=liquid-portal-v6" defer></script>
-  <script src="js/companion.js?v=liquid-portal-v6" defer></script>
-  <script src="js/ai-hub.js?v=liquid-portal-v6" defer></script>
+  <script src="js/studio-three-fx.js?v=v7-cinematic" defer></script>
+  <script src="js/companion.js?v=v7-cinematic" defer></script>
+  <script src="js/ai-hub.js?v=v7-cinematic" defer></script>
 </body>
 </html>

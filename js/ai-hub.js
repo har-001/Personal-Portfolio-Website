@@ -31,7 +31,35 @@ document.addEventListener('DOMContentLoaded', () => {
   initSentinelPatrol3D();
   initWebhookSettings();
   initHubControllers();
+  initLiveFeedStatusBadges();
 });
+
+async function initLiveFeedStatusBadges() {
+  const jobCard = document.querySelector('#jobAgentCard .workstation-status-tag');
+  const flCard = document.querySelector('#freelanceCard .workstation-status-tag');
+  try {
+    const [jRes, fRes] = await Promise.allSettled([
+      fetch('/api/n8n-agent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'search-jobs', query: 'python' })
+      }),
+      fetch('/api/n8n-agent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'search-freelance', query: 'python' })
+      })
+    ]);
+    if (jRes.status === 'fulfilled' && jRes.value.ok && jobCard) {
+      const jd = await jRes.value.json();
+      if (Array.isArray(jd.jobs) && jd.jobs.length) jobCard.textContent = `${jd.jobs.length} live jobs ready`;
+    }
+    if (fRes.status === 'fulfilled' && fRes.value.ok && flCard) {
+      const fd = await fRes.value.json();
+      if (Array.isArray(fd.gigs) && fd.gigs.length) flCard.textContent = `${fd.gigs.length} live gigs ready`;
+    }
+  } catch (e) {}
+}
 
 function isHubLightTheme() {
   return document.documentElement.getAttribute('data-theme') === 'light' || document.body.classList.contains('light-theme');
@@ -492,28 +520,14 @@ async function dispatchWorkflowAction(action, targetData, messageText) {
     generatedMessage: messageText
   };
 
-  if (directWebhook && /^https?:\/\//i.test(directWebhook)) {
-    try {
-      const r = await fetch(directWebhook, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(packet)
-      });
-      if (r.ok) {
-        return { mode: 'direct_webhook', ok: true, status: r.status, packet };
-      }
-      return { mode: 'direct_webhook_err', ok: false, status: r.status, packet };
-    } catch (e) {
-      return { mode: 'direct_webhook_err', ok: false, error: 'Webhook unreachable or CORS blocked', packet };
-    }
-  }
-
+  // Always relay webhook calls server-side via /api/n8n-agent to prevent CORS failures on user n8n instances
   try {
     const srv = await fetch('/api/n8n-agent', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         action,
+        webhookUrlOverride: directWebhook || undefined,
         id: targetData.id,
         title: targetData.title,
         companyOrPlatform: targetData.companyOrPlatform,
@@ -525,7 +539,7 @@ async function dispatchWorkflowAction(action, targetData, messageText) {
     let json = {};
     try { json = await srv.json(); } catch (err) {}
     if (srv.ok && json.ok) {
-      return { mode: 'server_webhook', ok: true, status: json.webhookStatus, packet };
+      return { mode: directWebhook ? 'relayed_local_webhook' : 'server_webhook', ok: true, status: json.webhookStatus, packet };
     }
     return { mode: json.status || 'kit_only', ok: false, reason: json.error || 'No server webhook connected', packet };
   } catch (e) {

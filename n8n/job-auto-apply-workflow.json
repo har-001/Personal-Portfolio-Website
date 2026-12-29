@@ -1,0 +1,75 @@
+{
+  "name": "Harshit Mishra - Job Auto-Apply & Alert Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "job-apply",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-job-trigger",
+      "name": "Portfolio Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 260]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "hours", "hoursInterval": 24 }]
+        }
+      },
+      "id": "schedule-daily-job-scan",
+      "name": "Daily Job Scan Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 480]
+    },
+    {
+      "parameters": {
+        "url": "https://remotive.com/api/remote-jobs?search=python&limit=10",
+        "options": {}
+      },
+      "id": "http-remotive-search",
+      "name": "Search Remotive Jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 480]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nreturn [{ json: {\n  title: body.target?.title || body.title || 'Job Application',\n  company: body.target?.companyOrPlatform || '',\n  portalUrl: body.target?.portalUrl || '',\n  coverNote: body.generatedMessage || '',\n  resumeUrl: body.candidate?.resumeUrl || 'https://personal-portfolio-website-26gf.vercel.app/Harshit_Mishra_Resume%20New.pdf',\n  timestamp: new Date().toISOString()\n}}];"
+      },
+      "id": "code-format-packet",
+      "name": "Format Application Packet",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 260]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, received: $json.title, timestamp: $json.timestamp } }}"
+      },
+      "id": "respond-ok",
+      "name": "Confirm Dispatch",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [760, 260]
+    }
+  ],
+  "connections": {
+    "Portfolio Webhook Trigger": {
+      "main": [[{ "node": "Format Application Packet", "type": "main", "index": 0 }]]
+    },
+    "Format Application Packet": {
+      "main": [[{ "node": "Confirm Dispatch", "type": "main", "index": 0 }]]
+    },
+    "Daily Job Scan Schedule": {
+      "main": [[{ "node": "Search Remotive Jobs", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

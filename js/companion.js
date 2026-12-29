@@ -139,8 +139,8 @@
     masterGroup.add(characterHolder);
 
     // Position & Physics State
-    let currentX = width > 768 ? width - 140 : width - 90;
-    let currentY = 170;
+    let currentX = width > 768 ? width - 110 : width - 42;
+    let currentY = width > 768 ? 160 : height - 112;
     let targetX = currentX;
     let targetY = currentY;
     let anchorX = currentX;
@@ -710,27 +710,19 @@
       const modalOpen = document.querySelector('.landing-portal.is-open, .card-breakout-modal.active, .skill-modal-overlay.active, .case-modal-overlay.active, .cert-modal-overlay.active, .resume-modal-overlay.active, .hub-modal-overlay.active, .chatbot-drawer.open');
       masterGroup.visible = !modalOpen;
 
-      // On compact screens, keep companion parked calmly in open lower-right corner above dock
+      // On compact screens, keep companion calmly parked in open lower-right corner above icon dock
       if (vw < 768) {
-        return { x: vw - 54, y: Math.max(150, vh - 118) };
+        return { x: vw - 42, y: Math.max(150, vh - 112) };
       }
 
-      const blockers = document.querySelectorAll('.hero-col-left, .id-card-stage, form, .nav-container, .btn, .ai-hub-spotlight');
+      const blockers = document.querySelectorAll('.nav-container, form, .id-card-stage');
       for (let i = 0; i < blockers.length; i++) {
         const rect = blockers[i].getBoundingClientRect();
         if (rect.width === 0 || rect.height === 0) continue;
-        if (safeX >= rect.left - 36 && safeX <= rect.right + 36 && safeY >= rect.top - 36 && safeY <= rect.bottom + 36) {
-          // Shift horizontally toward clearest viewport margin
-          const spaceRight = vw - rect.right;
-          const spaceLeft = rect.left;
-          if (spaceRight > 95) {
-            safeX = rect.right + 52;
-          } else if (spaceLeft > 95) {
-            safeX = rect.left - 52;
-          } else {
-            safeX = vw - 58;
-            safeY = Math.max(92, rect.top - 48);
-          }
+        if (safeX >= rect.left - 18 && safeX <= rect.right + 18 && safeY >= rect.top - 18 && safeY <= rect.bottom + 18) {
+          if (vw - rect.right > 90) safeX = rect.right + 44;
+          else if (rect.left > 90) safeX = rect.left - 44;
+          else safeY = Math.max(92, rect.top - 42);
         }
       }
 
@@ -749,12 +741,14 @@
       lastPtrX = mx;
       lastPtrY = my;
 
-      // Right-margin companion position reacts gently to cursor & scroll section without stealing clicks
-      const safeRightX = Math.max(vw - 88, 64);
-      const scrollRatio = Math.min(1, window.scrollY / Math.max(document.documentElement.scrollHeight - vh, 1));
-      const desiredY = Math.min(vh - 185, Math.max(110, 128 + scrollRatio * (vh - 340)));
-      const offsetCursorY = lastPtrY > 0 ? Math.max(-32, Math.min(32, (lastPtrY - desiredY) * 0.08)) : 0;
-      const safe = avoidContentZones(safeRightX, desiredY + offsetCursorY);
+      // Follow cursor smoothly across the entire viewport with a safe trailing buffer (never blocks clicks)
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const offsetX = mx > vw - 160 ? -86 : 86;
+      const offsetY = my < 150 ? 78 : -64;
+      const desiredX = Math.min(vw - 56, Math.max(56, mx + offsetX));
+      const desiredY = Math.min(vh - 96, Math.max(92, my + offsetY));
+      const safe = avoidContentZones(desiredX, desiredY);
       targetX = safe.x;
       targetY = safe.y;
       anchorX = safe.x;
@@ -836,8 +830,8 @@
       const prevX = currentX;
       const prevY = currentY;
 
-      currentX += (targetX - currentX) * 0.065;
-      currentY += (targetY - currentY) * 0.065;
+      currentX += (targetX - currentX) * 0.095;
+      currentY += (targetY - currentY) * 0.095;
 
       velX = currentX - prevX;
       velY = currentY - prevY;
@@ -889,16 +883,11 @@
         }
       });
 
-      // Update Speech Bubble Position (Left of Right-Edge Companion, Never Clips or Disturbs Pointer)
+      // Quiet top-right telemetry pill below header (never overlaps cards, buttons, or cursor)
       if (bubbleEl && bubbleEl.classList.contains('visible')) {
         const bubbleW = bubbleEl.offsetWidth || 180;
-        let bx = currentX - bubbleW - 56;
-        if (bx < 16) bx = Math.min(window.innerWidth - bubbleW - 16, currentX - bubbleW / 2);
-        let by = Math.min(window.innerHeight - 130, Math.max(76, currentY - 14));
-        const pointerNearBubble = Math.hypot(lastPtrX - (bx + bubbleW / 2), lastPtrY - (by + 16)) < 95;
-        if (pointerNearBubble) {
-          bubbleEl.classList.remove('visible');
-        }
+        const bx = Math.max(16, window.innerWidth - bubbleW - 22);
+        const by = 76;
         bubbleEl.style.transform = `translate(${bx}px, ${by}px)`;
       }
 

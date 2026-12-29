@@ -66,55 +66,60 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=liquid-portal-v6" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2303050A'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='600' fill='%23F8FAFC'>HM</text></svg>" />
+  <link rel="stylesheet" href="css/styles.css?v=v7-cinematic" />
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2303050A'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='600' fill='%23F8FAFC'>HM</text></svg>" />
 </head>
 
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
-  <!-- ===== DEDICATED SINGLE-SCREEN DOTTED PORTRAIT LANDING PORTAL ===== -->
-  <section class="landing-portal" id="landingPortal" aria-label="Interactive Portfolio Landing Intro" aria-hidden="true">
+  <!-- ===== DEDICATED SINGLE-SCREEN LANDING PORTAL (Giant Wordmark + Portrait + Right-Edge Effects Rail) ===== -->
+  <section class="landing-portal" id="landingPortal" aria-label="Interactive Portfolio Landing Intro"
+    aria-hidden="true">
+    <canvas class="intro-ambient-canvas" id="introAmbientCanvas" aria-hidden="true"></canvas>
+
+    <!-- Giant Textured Gradient Wordmark Behind Portrait With Role Embedded Inside -->
+    <div class="intro-wordmark-backdrop" id="introWordmarkBackdrop" aria-hidden="true">
+      <div class="intro-wordmark-lockup">
+        <div class="intro-word-line" id="introWordLine1"></div>
+        <div class="intro-word-inner-band">DATA ANALYTICS &bull; AI &amp; ML &bull; FULL-STACK DEV</div>
+        <div class="intro-word-line" id="introWordLine2"></div>
+      </div>
+    </div>
+
     <canvas class="intro-portrait-canvas" id="introPortraitCanvas" aria-hidden="true"></canvas>
+    <canvas class="intro-ink-mask-canvas" id="introInkMaskCanvas" aria-hidden="true"></canvas>
     <div class="intro-shard-layer" id="introShardLayer" aria-hidden="true"></div>
     <div class="intro-silk-layer" id="introSilkLayer" aria-hidden="true"></div>
     <canvas class="intro-transition-canvas" id="introTransitionCanvas" aria-hidden="true"></canvas>
 
-    <div class="intro-hud">
-      <div class="intro-top-bar">
-        <div class="intro-identity">
-          <span class="logo-mark" aria-hidden="true">HM</span>
-          <span class="intro-brand">Harshit Mishra</span>
-        </div>
-        <button type="button" class="intro-skip-btn" id="introSkipBtn">Skip Intro</button>
-      </div>
-
-      <div class="intro-center-copy">
-        <h2 class="intro-title">Harshit Mishra</h2>
-        <p class="intro-subtitle">Data Analytics &bull; AI / ML Engineer &amp; Full-Stack Dev</p>
-      </div>
-
-      <div class="intro-controls-panel">
-        <div class="intro-control-group" role="group" aria-label="Portrait interaction mode">
+    <!-- Tiny Right-Edge Hover Effects Rail (No Skip / No Enter Portfolio Buttons) -->
+    <aside class="intro-effects-rail" id="introEffectsRail" aria-label="Portal effects and reveal transitions">
+      <button type="button" class="intro-rail-grip" id="introRailGrip" aria-label="Open landing effects menu" aria-expanded="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <div class="intro-rail-drawer" role="menu">
+        <div class="intro-rail-section-title">Photo Mode</div>
+        <div class="intro-rail-group">
           <button type="button" class="portal-mode-pill active" data-intro-mode="flashlight" aria-pressed="true">Flashlight</button>
-          <button type="button" class="portal-mode-pill" data-intro-mode="scatter" aria-pressed="false">Scatter Particles</button>
+          <button type="button" class="portal-mode-pill" data-intro-mode="scatter" aria-pressed="false">Scatter</button>
+          <button type="button" class="portal-mode-pill" data-intro-mode="ink" aria-pressed="false">Ink Photo</button>
         </div>
 
-        <div class="intro-control-group" role="group" aria-label="Portfolio reveal transition">
-          <button type="button" class="portal-fx-pill active" data-intro-fx="burn" aria-pressed="true">Paper Burn</button>
-          <button type="button" class="portal-fx-pill" data-intro-fx="ink" aria-pressed="false">Ink Reveal</button>
-          <button type="button" class="portal-fx-pill" data-intro-fx="shatter" aria-pressed="false">Glass Shatter</button>
+        <div class="intro-rail-section-title">Reveal Portfolio</div>
+        <div class="intro-rail-group">
+          <button type="button" class="portal-fx-pill active" data-intro-fx="burn" aria-pressed="true">Paper
+            Burn</button>
+          <button type="button" class="portal-fx-pill" data-intro-fx="shatter" aria-pressed="false">Glass
+            Shatter</button>
           <button type="button" class="portal-fx-pill" data-intro-fx="silk" aria-pressed="false">Silk Page</button>
+          <button type="button" class="portal-fx-pill" data-intro-fx="ink" aria-pressed="false">Ink Curtain</button>
         </div>
-
-        <button type="button" class="btn btn-primary btn-wrap-arrow intro-enter-btn" id="introEnterBtn">
-          <span>Enter Portfolio</span>
-          <span class="wrap-arrow-circle" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
-          </span>
-        </button>
       </div>
-    </div>
+    </aside>
+
+    <div class="intro-whisper-hint" aria-hidden="true">Hover right edge for effects &bull; Double-click or press Enter to reveal</div>
   </section>
 
   <!-- Sunset-to-Night Atmospheric Layer + Pond Water Ripples + 3D Canvases -->
@@ -125,7 +130,8 @@
     <svg class="atmos-haikei-horizon" viewBox="0 0 1440 240" preserveAspectRatio="none">
       <path class="wave-back" d="M0,148 C220,92 420,188 720,132 C1020,76 1210,164 1440,118 L1440,240 L0,240 Z"></path>
       <path class="wave-mid" d="M0,176 C260,136 520,210 820,162 C1100,118 1280,192 1440,156 L1440,240 L0,240 Z"></path>
-      <path class="wave-front" d="M0,204 C320,174 620,226 940,192 C1180,166 1320,214 1440,194 L1440,240 L0,240 Z"></path>
+      <path class="wave-front" d="M0,204 C320,174 620,226 940,192 C1180,166 1320,214 1440,194 L1440,240 L0,240 Z">
+      </path>
     </svg>
   </div>
   <canvas class="pond-ripple-canvas" id="pondRippleCanvas" aria-hidden="true"></canvas>
@@ -134,7 +140,8 @@
 
   <!-- Left-Edge Hover Trigger Rail + Liquid Glass Slide-Out Side Menu -->
   <div class="side-menu-rail" id="sideMenuRail" aria-label="Edge quick navigation menu">
-    <button type="button" class="side-rail-grip" id="sideRailGrip" aria-label="Open side navigation menu" aria-expanded="false" aria-controls="sideGlassDrawer">
+    <button type="button" class="side-rail-grip" id="sideRailGrip" aria-label="Open side navigation menu"
+      aria-expanded="false" aria-controls="sideGlassDrawer">
       <span class="grip-line"></span>
       <span class="grip-line"></span>
       <span class="grip-line"></span>
@@ -300,16 +307,10 @@
                   </svg>
                   <span>Inspect HD</span>
                 </button>
-                <div class="stage-top-actions-right">
-                  <button type="button" class="stage-action-btn" id="cardPortalZoomBtn" aria-label="Toggle portrait portal zoom" aria-pressed="false">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-                    <span>Portal</span>
-                  </button>
-                  <button type="button" class="stage-action-btn" id="cardResetBtn" aria-label="Reset 3D card orientation">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-                    <span>Reset</span>
-                  </button>
-                </div>
+                <button type="button" class="stage-action-btn" id="cardResetBtn" aria-label="Reset 3D card orientation">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                  <span>Reset</span>
+                </button>
               </div>
 
               <!-- Attractive Static Fallback when WebGL Unavailable or Reduced Motion -->
@@ -318,7 +319,7 @@
                   <img src="image.png" alt="Harshit Mishra portrait" class="fallback-avatar" />
                   <h3>Harshit Mishra</h3>
                   <p class="fallback-role">Data Analytics | AI / ML Engineer &amp; Full-Stack Dev</p>
-                  <div class="fallback-badge">IIMT College (AKTU) &bull; B.Tech IT &bull; CGPA 6.64</div>
+                  <div class="fallback-badge">IIMT College (AKTU) &bull; B.Tech IT</div>
                 </div>
               </div>
             </div>
@@ -506,7 +507,7 @@
                 full-stack structure and clean code organization.
               </p>
               <div class="tech-tags-row">
-                <span class="tech-tag">HTML5 / CSS3</span>
+                <span class="tech-tag">HTML / CSS</span>
                 <span class="tech-tag">JavaScript</span>
                 <span class="tech-tag">Full-Stack Modules</span>
                 <span class="tech-tag">Git</span>
@@ -534,7 +535,7 @@
                 structured problem solving across a one-month internship.
               </p>
               <div class="tech-tags-row">
-                <span class="tech-tag">Python 3</span>
+                <span class="tech-tag">Python</span>
                 <span class="tech-tag">Data Structures</span>
                 <span class="tech-tag">Algorithms</span>
               </div>
@@ -564,21 +565,21 @@
       </div>
     </section>
 
-    <!-- ===== SECTION 4: SKILLS & INTERACTIVE LEARNING WORKSPACE ===== -->
+    <!-- ===== SECTION 4: SKILLS & INTERACTIVE LEARNING WORKSPACE (Left-Sticky Title) ===== -->
     <section class="section skills-section" id="skills">
-      <div class="container">
-        <div class="section-heading reveal">
-          <h2>Technical Skills &amp; Study Tracks</h2>
-          <p>Browse Harshit's engineering stack by domain or select any skill to explore an immediate 5-step study
-            curriculum, official docs, and hands-on exercises.</p>
+      <div class="container editorial-split-layout">
+        <div class="editorial-left-sticky">
+          <div class="section-heading reveal">
+            <h2>Technical Skills &amp; Study Tracks</h2>
+            <p>Browse Harshit's engineering stack by domain or select any skill to explore an immediate 5-step study curriculum, official docs, and hands-on exercises.</p>
+          </div>
+          <div class="skill-cat-tabs-wrap vertical-tabs-wrap reveal" id="skillCatTabsWrap">
+            <div class="skill-tab-glider" id="skillTabGlider" aria-hidden="true"></div>
+            <div class="skill-cat-tabs vertical-tabs" id="skillCategoryTabs" role="tablist" aria-label="Skill categories"></div>
+          </div>
         </div>
 
-        <div class="skills-explorer reveal" id="skillsExplorer">
-          <div class="skill-cat-tabs-wrap" id="skillCatTabsWrap">
-            <div class="skill-tab-glider" id="skillTabGlider" aria-hidden="true"></div>
-            <div class="skill-cat-tabs" id="skillCategoryTabs" role="tablist" aria-label="Skill categories"></div>
-          </div>
-
+        <div class="editorial-right-content skills-explorer reveal" id="skillsExplorer">
           <div class="skills-workspace-grid">
             <div class="skill-list-panel studio-card" id="skillSelectorList" role="region"
               aria-label="Skills in selected category"></div>
@@ -591,17 +592,20 @@
       </div>
     </section>
 
-    <!-- ===== SECTION 5: PROJECTS ===== -->
+    <!-- ===== SECTION 5: PROJECTS (Left-Sticky Title + Vertical Filters) ===== -->
     <section class="section projects-section" id="projects">
-      <div class="container">
-        <div class="section-heading reveal">
-          <h2>Verified Projects</h2>
-          <p>Source repositories audited across @har-001 and @harshit-001-it. Only live Vercel deployments carry a live
-            preview link; NIVA and n8n agents live in the dedicated AI Hub.</p>
+      <div class="container editorial-split-layout">
+        <div class="editorial-left-sticky">
+          <div class="section-heading reveal">
+            <h2>Verified Projects</h2>
+            <p>Source repositories audited across @har-001 and @harshit-001-it. Only live Vercel deployments carry a live preview link; NIVA and n8n agents live in the dedicated AI Hub.</p>
+          </div>
+          <div class="project-filters vertical-filters reveal" id="projectFilters"></div>
         </div>
 
-        <div class="project-filters reveal" id="projectFilters"></div>
-        <div class="projects-grid" id="projectsGrid"></div>
+        <div class="editorial-right-content">
+          <div class="projects-grid" id="projectsGrid"></div>
+        </div>
       </div>
     </section>
 
@@ -640,16 +644,23 @@
       </div>
     </section>
 
-    <!-- ===== SECTION 6: CERTIFICATES ===== -->
+    <!-- ===== SECTION 6: CERTIFICATES (Left-Sticky Title + Interactive Archive Ledger) ===== -->
     <section class="section certs-section" id="certificates">
-      <div class="container">
-        <div class="section-heading reveal">
-          <h2>Certifications &amp; Letters</h2>
-          <p>Verified completion documents stored in the repository archive. Select any credential to inspect the
-            archived file inline.</p>
+      <div class="container editorial-split-layout">
+        <div class="editorial-left-sticky">
+          <div class="section-heading reveal">
+            <h2>Certifications &amp; Letters</h2>
+            <p>Verified completion documents stored in the repository archive. Hover or select any credential to inspect the live document right beside it.</p>
+          </div>
+          <div class="cert-filter-stack reveal" id="certFilters"></div>
         </div>
 
-        <div class="certificates-grid" id="certificatesGrid"></div>
+        <div class="editorial-right-content">
+          <div class="cert-archive-layout reveal" id="certificatesArchive">
+            <div class="cert-ledger-list studio-card" id="certificatesGrid" role="listbox" aria-label="Verified credentials"></div>
+            <div class="cert-stage-preview studio-card" id="certLiveStage"></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -937,12 +948,11 @@
               </div>
               <h2 class="breakout-name">Harshit Mishra</h2>
               <div class="breakout-role">Data Analytics &bull; AI / ML Engineer &amp; Full-Stack Dev</div>
-              <div class="breakout-degree tabular-nums">B.Tech CSE (IT) &bull; CGPA: 6.64 &bull; Batch 2023–Present
-              </div>
+              <div class="breakout-degree">B.Tech CSE (IT) &bull; Batch 2023–Present</div>
             </div>
 
             <div class="breakout-skills-chips">
-              <span class="breakout-chip">Python 3</span>
+              <span class="breakout-chip">Python</span>
               <span class="breakout-chip">Scikit-Learn</span>
               <span class="breakout-chip">TensorFlow</span>
               <span class="breakout-chip">React.js</span>
@@ -978,10 +988,10 @@
 
             <div class="breakout-section-box">
               <div class="box-heading">Academic Record</div>
-              <ul class="breakout-list tabular-nums">
-                <li><strong>B.Tech IT</strong> — IIMT College, AKTU (CGPA: 6.64 • 2023–Present)</li>
-                <li><strong>Class XII (CBSE)</strong> — Army Public School, Lucknow (71.6% • 2023)</li>
-                <li><strong>Class X (CBSE)</strong> — Army Public School, Lucknow (91.4% • 2021)</li>
+              <ul class="breakout-list">
+                <li><strong>B.Tech IT</strong> — IIMT College, AKTU (2023–Present)</li>
+                <li><strong>Class XII (CBSE)</strong> — Army Public School, Lucknow (2023)</li>
+                <li><strong>Class X (CBSE)</strong> — Army Public School, Lucknow (2021)</li>
               </ul>
             </div>
 
@@ -1024,12 +1034,11 @@
     </div>
   </div>
 
-  <!-- ===== UNIFIED RIGHT-EDGE UTILITY DOCK (Ask AI + Interactive Companion) ===== -->
+  <!-- ===== UNIFIED RIGHT-EDGE ICON-ONLY UTILITY DOCK (Ask AI + Interactive Companion) ===== -->
   <div class="right-utility-dock" id="rightUtilityDock">
     <div class="chatbot-launcher" id="chatbotRoot">
-      <button type="button" class="chatbot-toggle-btn" id="chatbotToggleBtn" aria-expanded="false" aria-controls="chatbotDrawer">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        <span>Ask AI</span>
+      <button type="button" class="chatbot-toggle-btn icon-only-dock-btn" id="chatbotToggleBtn" aria-label="Open Ask AI Portfolio Assistant" title="Ask Portfolio AI" aria-expanded="false" aria-controls="chatbotDrawer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
       </button>
 
       <aside class="chatbot-drawer" id="chatbotDrawer" role="dialog" aria-label="Harshit Mishra Portfolio Assistant">
@@ -1038,40 +1047,51 @@
             <div class="chatbot-header-title">Portfolio Assistant</div>
             <div class="chatbot-header-sub">Grounded server-side assistant</div>
           </div>
-          <button type="button" class="chatbot-close-btn" id="chatbotCloseBtn" aria-label="Close assistant">&times;</button>
+          <button type="button" class="chatbot-close-btn" id="chatbotCloseBtn"
+            aria-label="Close assistant">&times;</button>
         </div>
 
         <div class="chatbot-messages" id="chatbotMessages" aria-live="polite">
           <div class="chat-msg bot">
-            Ask about Harshit Mishra's verified skills, education, internships, ML case studies, or public repositories. Responses come strictly from the server-side AI endpoint when configured.
+            Ask about Harshit Mishra's verified skills, education, internships, ML case studies, or public repositories.
+            Responses come strictly from the server-side AI endpoint when configured.
           </div>
         </div>
 
         <div class="chatbot-suggestions">
-          <button type="button" class="chat-suggest-btn" data-q="What are Harshit's verified ML projects?">ML projects</button>
-          <button type="button" class="chat-suggest-btn" data-q="What is his academic and internship background?">Education &amp; internships</button>
-          <button type="button" class="chat-suggest-btn" data-q="What results did the Diabetes Prediction model achieve?">Diabetes results</button>
+          <button type="button" class="chat-suggest-btn" data-q="What are Harshit's verified ML projects?">ML
+            projects</button>
+          <button type="button" class="chat-suggest-btn"
+            data-q="What is his academic and internship background?">Education &amp; internships</button>
+          <button type="button" class="chat-suggest-btn"
+            data-q="What results did the Diabetes Prediction model achieve?">Diabetes results</button>
         </div>
 
         <form class="chatbot-form" id="chatbotForm">
-          <input type="text" class="chatbot-input" id="chatbotInput" placeholder="Ask a question..." maxlength="500" autocomplete="off" required />
+          <input type="text" class="chatbot-input" id="chatbotInput" placeholder="Ask a question..." maxlength="500"
+            autocomplete="off" required />
           <button type="submit" class="btn btn-primary btn-sm" id="chatbotSendBtn">Send</button>
         </form>
       </aside>
     </div>
 
     <div class="companion-dock" id="companionDock">
-      <button type="button" class="dock-toggle-btn" id="dockToggleBtn" aria-label="Select 3D companion character and actions" aria-expanded="false">
-        <span class="dock-icon" id="activeCompanionIcon">D1</span>
-        <span class="dock-label">Companion</span>
+      <button type="button" class="dock-toggle-btn icon-only-dock-btn" id="dockToggleBtn" aria-label="Companion character and actions" title="3D Companion" aria-expanded="false">
+        <svg id="activeCompanionIconSvg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></svg>
+        <span class="sr-only" id="activeCompanionIcon">D1</span>
       </button>
       <div class="dock-menu" id="dockMenu">
         <div class="dock-header">Select 3D Companion</div>
-        <button type="button" class="dock-char-btn active" data-char="drone"><span class="char-icon">D1</span><span class="char-name">Cyber Drone</span></button>
-        <button type="button" class="dock-char-btn" data-char="astronaut"><span class="char-icon">A2</span><span class="char-name">Astronaut</span></button>
-        <button type="button" class="dock-char-btn" data-char="robocat"><span class="char-icon">R3</span><span class="char-name">Robo-Cat</span></button>
-        <button type="button" class="dock-char-btn" data-char="spark"><span class="char-icon">S4</span><span class="char-name">Neural Spark</span></button>
-        <button type="button" class="dock-char-btn" data-char="mecha"><span class="char-icon">M5</span><span class="char-name">Mecha Bot</span></button>
+        <button type="button" class="dock-char-btn active" data-char="drone"><span class="char-icon">D1</span><span
+            class="char-name">Cyber Drone</span></button>
+        <button type="button" class="dock-char-btn" data-char="astronaut"><span class="char-icon">A2</span><span
+            class="char-name">Astronaut</span></button>
+        <button type="button" class="dock-char-btn" data-char="robocat"><span class="char-icon">R3</span><span
+            class="char-name">Robo-Cat</span></button>
+        <button type="button" class="dock-char-btn" data-char="spark"><span class="char-icon">S4</span><span
+            class="char-name">Neural Spark</span></button>
+        <button type="button" class="dock-char-btn" data-char="mecha"><span class="char-icon">M5</span><span
+            class="char-name">Mecha Bot</span></button>
         <div class="dock-header dock-sub-header">Interact</div>
         <div class="dock-action-grid">
           <button type="button" class="dock-mini-btn" id="compFlipActionBtn">Flip</button>
@@ -1084,12 +1104,12 @@
 
   <!-- Engines & Application Scripts -->
   <script src="js/three.min.js" defer></script>
-  <script src="js/studio-three-fx.js?v=liquid-portal-v6" defer></script>
-  <script src="js/landing-portal.js?v=liquid-portal-v6" defer></script>
-  <script src="js/atmosphere-fx.js?v=liquid-portal-v6" defer></script>
-  <script src="js/companion.js?v=liquid-portal-v6" defer></script>
-  <script src="js/chatbot.js?v=liquid-portal-v6" defer></script>
-  <script src="js/main.js?v=liquid-portal-v6" defer></script>
+  <script src="js/studio-three-fx.js?v=v7-cinematic" defer></script>
+  <script src="js/landing-portal.js?v=v7-cinematic" defer></script>
+  <script src="js/atmosphere-fx.js?v=v7-cinematic" defer></script>
+  <script src="js/companion.js?v=v7-cinematic" defer></script>
+  <script src="js/chatbot.js?v=v7-cinematic" defer></script>
+  <script src="js/main.js?v=v7-cinematic" defer></script>
 </body>
 
 </html>

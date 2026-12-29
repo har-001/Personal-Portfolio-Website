@@ -954,10 +954,10 @@ function initPhysical3DIDCard() {
 
     fCtx.fillStyle = textSec;
     fCtx.font = '500 25px "Inter", sans-serif';
-    fCtx.fillText('Full-Stack Dev • B.Tech IT • CGPA: 6.64', w / 2, 864);
+    fCtx.fillText('Full-Stack Dev • B.Tech IT', w / 2, 864);
 
     // Minimalist Skill Tags Row
-    const pills = ['Python 3', 'Scikit-Learn', 'TensorFlow', 'React.js'];
+    const pills = ['Python', 'Scikit-Learn', 'TensorFlow', 'React.js'];
     const pillW = 205;
     const gap = 18;
     const startX = (w - (pills.length * pillW + (pills.length - 1) * gap)) / 2;
@@ -1069,9 +1069,9 @@ function initPhysical3DIDCard() {
     };
 
     drawBox(326, 'Education Milestones', [
-      'B.Tech CSE (IT) — IIMT College, AKTU (CGPA: 6.64)',
-      'Class XII CBSE — Army Public School, Lucknow (71.6%)',
-      'Class X CBSE — Army Public School, Lucknow (91.4%)'
+      'B.Tech CSE (IT) — IIMT College, AKTU',
+      'Class XII CBSE — Army Public School, Lucknow',
+      'Class X CBSE — Army Public School, Lucknow'
     ]);
 
     drawBox(602, 'Industrial Internships', [
@@ -1163,7 +1163,6 @@ function initPhysical3DIDCard() {
   let prevPtrY = 0;
   let targetCamZ = 4.9;
   let portalZoomActive = false;
-  const portalBtn = document.getElementById('cardPortalZoomBtn');
 
   const BASE_REST_X = 0.07;
   const BASE_REST_Y = -0.26;
@@ -1202,34 +1201,9 @@ function initPhysical3DIDCard() {
     hoverTargetX = 0;
     hoverTargetY = 0;
     if (flipBtn) flipBtn.classList.remove('active');
-    if (portalBtn) {
-      portalBtn.classList.remove('active');
-      portalBtn.setAttribute('aria-pressed', 'false');
-    }
     if (hintText) {
-      hintText.textContent = 'Hover & scroll for Portal Zoom • Drag to rotate • Click for HD';
+      hintText.textContent = 'Scroll for Portal Zoom • Drag to rotate • Click HD';
     }
-  }
-
-  function setPortalZoom(active) {
-    portalZoomActive = active;
-    targetCamZ = active ? 2.25 : 4.9;
-    if (portalBtn) {
-      portalBtn.classList.toggle('active', active);
-      portalBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    }
-    if (hintText) {
-      hintText.textContent = active
-        ? 'Portal Zoom active • Scroll out or click Portal to zoom back'
-        : 'Scroll for Portal Zoom • Drag to rotate • Click HD';
-    }
-  }
-
-  if (portalBtn) {
-    portalBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      setPortalZoom(!portalZoomActive);
-    });
   }
 
   // Hover + Wheel Portal Zoom into portrait (hands control back to page scroll at limits)
@@ -1241,20 +1215,18 @@ function initPhysical3DIDCard() {
       e.preventDefault();
       targetCamZ = Math.max(2.15, targetCamZ + e.deltaY * 0.0045);
       portalZoomActive = targetCamZ < 3.6;
-      if (portalBtn) {
-        portalBtn.classList.toggle('active', portalZoomActive);
-        portalBtn.setAttribute('aria-pressed', String(portalZoomActive));
-      }
     } else if (zoomingOut && targetCamZ < 4.86) {
       e.preventDefault();
       targetCamZ = Math.min(4.9, targetCamZ + e.deltaY * 0.0045);
       portalZoomActive = targetCamZ < 3.6;
-      if (portalBtn) {
-        portalBtn.classList.toggle('active', portalZoomActive);
-        portalBtn.setAttribute('aria-pressed', String(portalZoomActive));
-      }
     }
   }, { passive: false });
+
+  stage.addEventListener('dblclick', (e) => {
+    if (e.target && e.target.closest('button')) return;
+    portalZoomActive = !portalZoomActive;
+    targetCamZ = portalZoomActive ? 2.25 : 4.9;
+  });
 
   if (flipBtn) flipBtn.addEventListener('click', (e) => { e.stopPropagation(); triggerFlip(); });
   if (resetBtn) resetBtn.addEventListener('click', (e) => { e.stopPropagation(); resetOrientation(); });
@@ -1666,22 +1638,19 @@ function renderEducation() {
       degree: 'B.Tech — Computer Science & Engineering (IT)',
       institution: 'IIMT College of Engineering, Greater Noida (AKTU)',
       period: '2023 – 2027',
-      score: 'CGPA: 6.64',
       details: 'Coursework and practical focus in machine learning, neural networks, data structures, relational databases, and Python software engineering.'
     },
     {
       degree: 'Class XII (Senior Secondary) — CBSE',
       institution: 'Army Public School, Sardar Patel Marg, Lucknow',
       period: '2022 – 2023',
-      score: '71.6%',
       details: 'Senior secondary concentration in Mathematics, Physics, and Computer Science.'
     },
     {
       degree: 'Class X (Secondary) — CBSE',
       institution: 'Army Public School, Sardar Patel Marg, Lucknow',
       period: '2020 – 2021',
-      score: '91.4%',
-      details: 'Secondary schooling distinction with strong quantitative performance across mathematics and science.'
+      details: 'Secondary schooling concentration across mathematics, science, and computer foundations.'
     }
   ];
 
@@ -1694,7 +1663,6 @@ function renderEducation() {
           <span class="date-badge tabular-nums">${item.period}</span>
         </div>
         <h3 class="role-title">${item.degree}</h3>
-        <div class="edu-score-pill tabular-nums">${item.score}</div>
         <p class="role-desc">${item.details}</p>
       </div>
     </div>
@@ -1756,7 +1724,7 @@ const SKILL_ROADMAP_DATABASE = {
     ],
     projects: ['MobileNetV2 transfer learning classifier.', 'Exported TFLite binary inference module.']
   },
-  'Python 3': {
+  'Python': {
     roadmap: [
       { step: '01', title: 'Core Types & Flow', desc: 'Primitives, functions, scoping, and structured exception handling.' },
       { step: '02', title: 'Collections & Comprehensions', desc: 'Dictionaries, sets, slicing, list comprehensions, and generators.' },
@@ -1804,7 +1772,7 @@ function renderSkills() {
     {
       title: 'Programming',
       icon: SVG_ICONS.code,
-      skills: ['Python 3', 'Java', 'C++', 'JavaScript (ES6+)']
+      skills: ['Python', 'Java', 'C++', 'JavaScript']
     },
     {
       title: 'Data & Analytics',
@@ -1814,7 +1782,7 @@ function renderSkills() {
     {
       title: 'Web & APIs',
       icon: SVG_ICONS.globe,
-      skills: ['React.js', 'HTML5', 'CSS3', 'RESTful APIs']
+      skills: ['React.js', 'HTML', 'CSS', 'RESTful APIs']
     },
     {
       title: 'Databases & Systems',
@@ -1836,7 +1804,7 @@ function renderSkills() {
     try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}'); } catch (e) { return {}; }
   }
   function saveProgress(map) {
-    try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(map)); } catch (e) {}
+    try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(map)); } catch (e) { }
   }
 
   function moveSkillGlider(tabEl) {
@@ -1847,6 +1815,7 @@ function renderSkills() {
     const tRect = tabEl.getBoundingClientRect();
     if (!wRect.width || !tRect.width) return;
     glider.style.width = `${tRect.width}px`;
+    glider.style.height = `${tRect.height}px`;
     glider.style.transform = `translate(${tRect.left - wRect.left - 5}px, ${tRect.top - wRect.top - 5}px)`;
     glider.style.opacity = '1';
   }
@@ -1874,8 +1843,8 @@ function renderSkills() {
       </div>
       <div class="skill-ws-steps">
         ${data.roadmap.map((step, i) => {
-          const checked = doneSet.has(step.step);
-          return `
+      const checked = doneSet.has(step.step);
+      return `
           <div class="skill-ws-step ${checked ? 'is-done' : ''}" style="animation-delay:${i * 42}ms">
             <label class="skill-ws-step-check">
               <input type="checkbox" data-step="${step.step}" ${checked ? 'checked' : ''} aria-label="Mark step ${step.step} complete" />
@@ -1886,7 +1855,7 @@ function renderSkills() {
               </div>
             </label>
           </div>`;
-        }).join('')}
+    }).join('')}
       </div>
       <div class="skill-ws-links">
         ${data.resources.map(r => `
@@ -2052,7 +2021,7 @@ function renderProjects() {
       name: 'Personal Portfolio Website',
       description: 'Upgraded Obsidian & Light 3D portfolio featuring calibrated PBR metallic ID card, portrait dot-sculpture dissolve, verified ML benchmarks, and live n8n pipelines.',
       category: 'Web & 3D',
-      tags: ['HTML5', 'CSS3', 'JavaScript', 'Three.js', 'Vercel'],
+      tags: ['HTML', 'CSS', 'JavaScript', 'Three.js', 'Vercel'],
       repoUrl: 'https://github.com/har-001/Personal-Portfolio-Website',
       liveUrl: PORTFOLIO_URLS.liveSite,
       featured: true,
@@ -2134,7 +2103,7 @@ function renderProjects() {
       name: 'NextGen AI Solutions',
       description: 'React, Tailwind CSS v4, and Motion web build with dual theme persistence and clean interactive layout components.',
       category: 'Web & 3D',
-      tags: ['React', 'Tailwind v4', 'Vite', 'Motion'],
+      tags: ['React', 'Tailwind CSS', 'Vite', 'Motion'],
       repoUrl: 'https://github.com/har-001/NextGen-AI-Solutions',
       liveUrl: null,
       icon: SVG_ICONS.globe
@@ -2449,7 +2418,7 @@ const certificateData = [
     issuer: 'InternPe',
     date: 'Jun 2025',
     desc: 'Certificate awarded for completing the one-month Python programming internship.',
-    skills: ['Python 3', 'Data Structures', 'Modular Programs'],
+    skills: ['Python', 'Data Structures', 'Modular Programs'],
     file: 'Certificates/InternPe Completion Letter.png'
   },
   {
@@ -2492,47 +2461,111 @@ const certificateData = [
 
 function renderCertificates() {
   const container = document.getElementById('certificatesGrid');
+  const stageEl = document.getElementById('certLiveStage');
+  const filtersEl = document.getElementById('certFilters');
   if (!container) return;
 
-  container.innerHTML = certificateData.map(cert => `
-    <article class="cert-card studio-card" data-cert-id="${cert.id}" tabindex="0" role="button" aria-label="Inspect ${cert.title}">
-      <div>
-        <div class="cert-header">
-          <div class="cert-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
-          </div>
-          <span class="cert-date tabular-nums">${cert.date}</span>
-        </div>
-        <h3 class="cert-title">${cert.title}</h3>
-        <p class="cert-issuer">${cert.issuer}</p>
-        <p class="cert-desc">${cert.desc}</p>
-      </div>
-      <div class="cert-actions">
-        <span class="cert-date">Click card for summary</span>
-        <a href="${cert.file}" target="_blank" rel="noopener noreferrer" class="cert-btn-verify">
-          <span>Open File</span>
-          <span aria-hidden="true">&#8599;</span>
-        </a>
-      </div>
-    </article>
-  `).join('');
+  const enriched = certificateData.map(c => ({
+    ...c,
+    kind: /internship/i.test(c.title) ? 'Internships' : 'Training'
+  }));
 
-  container.querySelectorAll('.cert-card').forEach(card => {
-    const open = () => {
-      const id = parseInt(card.getAttribute('data-cert-id'), 10);
-      openCertModal(id);
-    };
-    card.addEventListener('click', (e) => {
-      if (e.target.closest('a')) return;
-      open();
+  let activeFilter = 'All';
+  let activeCertId = enriched[0].id;
+
+  function renderStage(cert) {
+    if (!stageEl || !cert) return;
+    const encodedPath = encodeURI(cert.file);
+    const isImg = /\.(png|jpe?g|webp)$/i.test(cert.file);
+    const mediaHtml = isImg
+      ? `<img src="${encodedPath}" alt="${cert.title}" loading="lazy" />`
+      : `<iframe src="${encodedPath}#view=FitH" title="${cert.title} Inline Preview" loading="lazy"></iframe>`;
+
+    stageEl.innerHTML = `
+      <div class="cert-stage-media">${mediaHtml}</div>
+      <div class="cert-stage-meta">
+        <div>
+          <span class="cert-stage-issuer">${cert.issuer} &bull; ${cert.date}</span>
+          <h3 class="cert-stage-title">${cert.title}</h3>
+          <p class="cert-stage-desc">${cert.desc}</p>
+        </div>
+        <div class="cert-stage-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="certExpandModalBtn">Fullscreen View</button>
+          <a href="${cert.file}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open File &#8599;</a>
+        </div>
+      </div>
+    `;
+    const expandBtn = document.getElementById('certExpandModalBtn');
+    if (expandBtn) expandBtn.addEventListener('click', () => openCertModal(cert.id));
+  }
+
+  function renderLedger() {
+    const list = activeFilter === 'All' ? enriched : enriched.filter(c => c.kind === activeFilter);
+    if (!list.find(c => c.id === activeCertId) && list.length) {
+      activeCertId = list[0].id;
+    }
+
+    container.innerHTML = list.map((cert, idx) => {
+      const isImg = /\.(png|jpe?g|webp)$/i.test(cert.file);
+      const thumb = isImg
+        ? `<img src="${encodeURI(cert.file)}" alt="" class="cert-row-thumb" />`
+        : `<span class="cert-row-badge">PDF</span>`;
+      const selected = cert.id === activeCertId;
+      return `
+        <button type="button" role="option" aria-selected="${selected}" class="cert-ledger-row ${selected ? 'active' : ''}" data-cert-id="${cert.id}">
+          <span class="cert-row-index tabular-nums">${String(idx + 1).padStart(2, '0')}</span>
+          <span class="cert-row-media">${thumb}</span>
+          <span class="cert-row-body">
+            <span class="cert-row-title">${cert.title}</span>
+            <span class="cert-row-sub">${cert.issuer} &bull; ${cert.date}</span>
+          </span>
+          <span class="cert-row-arrow" aria-hidden="true">&#8594;</span>
+        </button>
+      `;
+    }).join('');
+
+    const cur = list.find(c => c.id === activeCertId) || list[0];
+    renderStage(cur);
+
+    container.querySelectorAll('.cert-ledger-row').forEach(row => {
+      const select = () => {
+        const id = parseInt(row.getAttribute('data-cert-id'), 10);
+        activeCertId = id;
+        container.querySelectorAll('.cert-ledger-row').forEach(r => {
+          const on = parseInt(r.getAttribute('data-cert-id'), 10) === id;
+          r.classList.toggle('active', on);
+          r.setAttribute('aria-selected', String(on));
+        });
+        renderStage(enriched.find(c => c.id === id));
+      };
+      row.addEventListener('click', () => {
+        select();
+        if (window.innerWidth <= 960) openCertModal(parseInt(row.getAttribute('data-cert-id'), 10));
+      });
+      row.addEventListener('mouseenter', select);
     });
-    card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        open();
-      }
+  }
+
+  if (filtersEl) {
+    const cats = ['All', 'Internships', 'Training'];
+    filtersEl.innerHTML = cats.map((cat, idx) => `
+      <button type="button" class="filter-btn ${idx === 0 ? 'active' : ''}" data-cert-cat="${cat}">
+        <span>${cat}</span>
+        <span class="filter-count tabular-nums">${cat === 'All' ? enriched.length : enriched.filter(c => c.kind === cat).length}</span>
+      </button>
+    `).join('');
+
+    filtersEl.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        filtersEl.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.getAttribute('data-cert-cat') || 'All';
+        renderLedger();
+      });
     });
-  });
+  }
+
+  renderLedger();
 }
 
 function openCertModal(certId) {

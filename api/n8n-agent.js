@@ -172,6 +172,30 @@ async function searchLiveFreelance(query) {
   return { gigs, query: cleanQ, errors, sources: ['Freelancer Active Projects API'] };
 }
 
+function isSafeHttpsWebhook(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return null;
+  try {
+    const u = new URL(rawUrl.trim());
+    if (u.protocol !== 'https:') return null;
+    const h = u.hostname.toLowerCase();
+    if (
+      h === 'localhost' ||
+      h === '::1' ||
+      h.endsWith('.local') ||
+      /^127\./.test(h) ||
+      /^10\./.test(h) ||
+      /^192\.168\./.test(h) ||
+      /^169\.254\./.test(h) ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(h)
+    ) {
+      return null;
+    }
+    return u.toString();
+  } catch (e) {
+    return null;
+  }
+}
+
 async function dispatchToN8n(webhookUrl, payload) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 9000);
@@ -248,14 +272,15 @@ module.exports = async function handler(req, res) {
       generatedMessage: messageText
     };
 
+    const overrideUrl = isSafeHttpsWebhook(body?.webhookUrlOverride);
     const envUrl = action === 'dispatch-apply'
-      ? process.env.N8N_JOB_WEBHOOK_URL
-      : process.env.N8N_FREELANCE_WEBHOOK_URL;
+      ? (overrideUrl || process.env.N8N_JOB_WEBHOOK_URL)
+      : (overrideUrl || process.env.N8N_FREELANCE_WEBHOOK_URL);
 
     if (!envUrl) {
       return res.status(503).json({
         status: 'unconfigured',
-        error: 'Server n8n webhook URL is not configured in environment variables.',
+        error: 'No HTTPS n8n webhook URL connected yet. Open n8n Webhook Settings or import the downloadable workflow JSON.',
         autoFillPacket: packet
       });
     }
