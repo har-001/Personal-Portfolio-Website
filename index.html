@@ -84,7 +84,7 @@
       rel="stylesheet" />
   </noscript>
 
-  <link rel="stylesheet" href="css/styles.css?v=v14-intro" />
+  <link rel="stylesheet" href="css/styles.css?v=v15-flow" />
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2303050A'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='600' fill='%23F8FAFC'>HM</text></svg>" />
 </head>
@@ -115,6 +115,7 @@
     <canvas class="intro-3d-canvas" id="intro3dCanvas" aria-hidden="true"></canvas>
     <canvas class="intro-portrait-canvas" id="introPortraitCanvas" aria-hidden="true"></canvas>
     <canvas class="intro-ink-mask-canvas" id="introInkMaskCanvas" aria-hidden="true"></canvas>
+    <div class="intro-global-spotlight" id="introGlobalSpotlight" aria-hidden="true"></div>
     <div class="intro-focus-word-pill" id="introFocusWordPill" aria-hidden="true">Python</div>
     <svg class="intro-crack-svg" id="introCrackSvg" viewBox="0 0 1000 600" preserveAspectRatio="none"
       aria-hidden="true"></svg>
@@ -143,8 +144,7 @@
           <path d="M 312 62 A 192 192 0 0 0 312 458" stroke="currentColor" stroke-width="1" opacity="0.45" />
         </svg>
         <div class="intro-arc-items" id="introArcItems">
-          <button type="button" class="portal-mode-pill intro-arc-node active" data-intro-mode="sculpture" aria-pressed="true">3D Face</button>
-          <button type="button" class="portal-mode-pill intro-arc-node" data-intro-mode="flashlight" aria-pressed="false">Flashlight</button>
+          <button type="button" class="portal-mode-pill intro-arc-node active" data-intro-mode="sculpture" aria-pressed="true">3D Spotlight</button>
           <button type="button" class="portal-mode-pill intro-arc-node" data-intro-mode="scatter" aria-pressed="false">Scatter</button>
           <button type="button" class="portal-mode-pill intro-arc-node" data-intro-mode="ink" aria-pressed="false">Ink Photo</button>
           <button type="button" class="portal-fx-pill intro-arc-node" data-intro-fx="burn" aria-pressed="true">Paper Burn</button>
@@ -1153,12 +1153,12 @@
 
   <!-- Engines & Application Scripts -->
   <script src="js/three.min.js" defer></script>
-  <script src="js/studio-three-fx.js?v=v14-intro" defer></script>
-  <script src="js/landing-portal.js?v=v14-intro" defer></script>
-  <script src="js/atmosphere-fx.js?v=v14-intro" defer></script>
-  <script src="js/companion.js?v=v14-intro" defer></script>
-  <script src="js/chatbot.js?v=v14-intro" defer></script>
-  <script src="js/main.js?v=v14-intro" defer></script>
+  <script src="js/studio-three-fx.js?v=v15-flow" defer></script>
+  <script src="js/landing-portal.js?v=v15-flow" defer></script>
+  <script src="js/atmosphere-fx.js?v=v15-flow" defer></script>
+  <script src="js/companion.js?v=v15-flow" defer></script>
+  <script src="js/chatbot.js?v=v15-flow" defer></script>
+  <script src="js/main.js?v=v15-flow" defer></script>
 </body>
 
 </html>

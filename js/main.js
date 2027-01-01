@@ -204,7 +204,39 @@ function initSideHoverMenu() {
 
   const nodes = arcContainer ? Array.from(arcContainer.querySelectorAll('.side-arc-node')) : [];
   let closeTimer = null;
+  let snapTimer = null;
+  let invokeTimer = null;
+  let scrollArmed = false;
   let scrollIdx = Math.floor((nodes.length - 1) / 2);
+
+  function clearDialTimers() {
+    if (snapTimer) { clearTimeout(snapTimer); snapTimer = null; }
+    if (invokeTimer) { clearTimeout(invokeTimer); invokeTimer = null; }
+    nodes.forEach((n) => n.classList.remove('is-invoking'));
+  }
+
+  function scheduleDialInvoke() {
+    clearDialTimers();
+    if (!scrollArmed || !rail.classList.contains('open')) return;
+    snapTimer = setTimeout(() => {
+      if (!scrollArmed || !rail.classList.contains('open')) return;
+      const targetIdx = Math.max(0, Math.min(nodes.length - 1, Math.round(scrollIdx)));
+      scrollIdx = targetIdx;
+      layoutArcNodes();
+      const targetNode = nodes[targetIdx];
+      if (!targetNode) return;
+      const isExternal = targetNode.getAttribute('href') === 'ai-hub.html';
+      const settleMs = isExternal ? 1050 : 660;
+      targetNode.classList.add('is-invoking');
+      targetNode.style.setProperty('--invoke-ms', `${settleMs}ms`);
+      invokeTimer = setTimeout(() => {
+        targetNode.classList.remove('is-invoking');
+        scrollArmed = false;
+        if (!rail.classList.contains('open')) return;
+        targetNode.click();
+      }, settleMs);
+    }, 150);
+  }
 
   function layoutArcNodes() {
     if (!nodes.length) return;
@@ -238,6 +270,10 @@ function initSideHoverMenu() {
       clearTimeout(closeTimer);
       closeTimer = null;
     }
+    if (!open) {
+      clearDialTimers();
+      scrollArmed = false;
+    }
     if (open) layoutArcNodes();
     rail.classList.toggle('open', open);
     grip.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -265,9 +301,11 @@ function initSideHoverMenu() {
     if (Math.hypot(e.clientX, e.clientY - vh * 0.5) <= hitR) {
       e.preventDefault();
       e.stopPropagation();
+      scrollArmed = true;
       const delta = e.deltaY > 0 ? 0.65 : -0.65;
       scrollIdx = Math.max(0, Math.min(nodes.length - 1, scrollIdx + delta));
       layoutArcNodes();
+      scheduleDialInvoke();
     }
   }, { passive: false, capture: true });
 
@@ -281,9 +319,11 @@ function initSideHoverMenu() {
     const y = e.touches && e.touches[0] ? e.touches[0].clientY : arcTouchY;
     const dy = arcTouchY - y;
     if (Math.abs(dy) > 10) {
+      scrollArmed = true;
       scrollIdx = Math.max(0, Math.min(nodes.length - 1, scrollIdx + dy * 0.025));
       arcTouchY = y;
       layoutArcNodes();
+      scheduleDialInvoke();
     }
   }, { passive: true });
 
@@ -313,7 +353,7 @@ function initSideHoverMenu() {
    ---------------------------------------------------------------- */
 function initImageSkeletons() {
   function attach(el) {
-    if (!el || el.dataset.skelBound === '1') return;
+    if (!el || el.dataset.skelBound === '1' || el.classList.contains('cert-stage-asset')) return;
     el.dataset.skelBound = '1';
     const parent = el.parentElement;
     const isFrame = el.tagName === 'IFRAME';
@@ -2685,17 +2725,29 @@ function renderCertificates() {
 
   let activeFilter = 'All';
   let activeCertId = enriched[0].id;
+  let stageRenderToken = 0;
+  let hoverPreviewTimer = null;
 
   function renderStage(cert) {
     if (!stageEl || !cert) return;
+    const myToken = ++stageRenderToken;
     const encodedPath = encodeURI(cert.file);
     const isImg = /\.(png|jpe?g|webp)$/i.test(cert.file);
     const mediaHtml = isImg
-      ? `<img src="${encodedPath}" alt="${cert.title}" loading="lazy" />`
-      : `<iframe src="${encodedPath}#view=FitH" title="${cert.title} Inline Preview" loading="lazy"></iframe>`;
+      ? `<img src="${encodedPath}" alt="${cert.title}" class="cert-stage-asset" />`
+      : `<iframe src="${encodedPath}#view=FitH" title="${cert.title} Inline Preview" class="cert-stage-asset"></iframe>`;
 
     stageEl.innerHTML = `
-      <div class="cert-stage-media">${mediaHtml}</div>
+      <div class="cert-stage-media is-cert-loading">
+        <div class="cert-skeleton-overlay" aria-hidden="true">
+          <div class="cert-skel-head"></div>
+          <div class="cert-skel-line w-85"></div>
+          <div class="cert-skel-line w-65"></div>
+          <div class="cert-skel-seal"></div>
+          <div class="cert-skel-status">Loading credential...</div>
+        </div>
+        ${mediaHtml}
+      </div>
       <div class="cert-stage-meta">
         <div>
           <span class="cert-stage-issuer">${cert.issuer} &bull; ${cert.date}</span>
@@ -2708,6 +2760,31 @@ function renderCertificates() {
         </div>
       </div>
     `;
+
+    const mediaBox = stageEl.querySelector('.cert-stage-media');
+    const assetEl = stageEl.querySelector('.cert-stage-asset');
+    const t0 = performance.now();
+    const minSkelMs = isImg ? 280 : 380;
+    let done = false;
+
+    const finishLoad = () => {
+      if (done || myToken !== stageRenderToken) return;
+      done = true;
+      const wait = Math.max(0, minSkelMs - (performance.now() - t0));
+      setTimeout(() => {
+        if (myToken !== stageRenderToken) return;
+        if (assetEl) assetEl.classList.add('is-ready');
+        if (mediaBox) mediaBox.classList.remove('is-cert-loading');
+      }, wait);
+    };
+
+    if (assetEl) {
+      assetEl.addEventListener('load', finishLoad, { once: true });
+      assetEl.addEventListener('error', finishLoad, { once: true });
+      if (isImg && assetEl.complete && assetEl.naturalWidth > 0) finishLoad();
+      if (!isImg) setTimeout(finishLoad, 2200);
+    }
+
     const expandBtn = document.getElementById('certExpandModalBtn');
     if (expandBtn) expandBtn.addEventListener('click', () => openCertModal(cert.id));
   }
@@ -2741,8 +2818,9 @@ function renderCertificates() {
     renderStage(cur);
 
     container.querySelectorAll('.cert-ledger-row').forEach(row => {
-      const select = () => {
-        const id = parseInt(row.getAttribute('data-cert-id'), 10);
+      const id = parseInt(row.getAttribute('data-cert-id'), 10);
+      const select = (force) => {
+        if (!force && id === activeCertId) return;
         activeCertId = id;
         container.querySelectorAll('.cert-ledger-row').forEach(r => {
           const on = parseInt(r.getAttribute('data-cert-id'), 10) === id;
@@ -2751,9 +2829,18 @@ function renderCertificates() {
         });
         renderStage(enriched.find(c => c.id === id));
       };
+      row.addEventListener('mouseenter', () => {
+        if (hoverPreviewTimer) clearTimeout(hoverPreviewTimer);
+        hoverPreviewTimer = setTimeout(() => select(false), 85);
+      });
+      row.addEventListener('mouseleave', () => {
+        if (hoverPreviewTimer) { clearTimeout(hoverPreviewTimer); hoverPreviewTimer = null; }
+      });
+      row.addEventListener('focus', () => select(false));
       row.addEventListener('click', () => {
-        select();
-        if (window.innerWidth <= 960) openCertModal(parseInt(row.getAttribute('data-cert-id'), 10));
+        if (hoverPreviewTimer) { clearTimeout(hoverPreviewTimer); hoverPreviewTimer = null; }
+        select(false);
+        if (window.innerWidth <= 960) openCertModal(id);
       });
     });
   }

@@ -3365,6 +3365,7 @@ body.intro-active {
 }
 
 /* Zero-Flash Intro First (renders immediately before deferred JS boots) */
+html.intro-pending,
 html.intro-pending body {
   overflow: hidden;
 }
@@ -3880,6 +3881,40 @@ body {
   color: #FFFFFF;
 }
 
+/* Scroll-and-stop auto-invoke lock-in sweep indicator */
+.side-arc-node.is-invoking,
+.intro-arc-node.is-invoking {
+  overflow: hidden;
+  border-color: rgba(56, 189, 248, 0.92);
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.42);
+}
+
+.intro-arc-node.is-invoking {
+  border-color: rgba(251, 191, 36, 0.92);
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.42);
+}
+
+.side-arc-node.is-invoking::after,
+.intro-arc-node.is-invoking::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2.5px;
+  width: 0%;
+  background: linear-gradient(90deg, #38BDF8, #E0F2FE);
+  animation: dialInvokeFill var(--invoke-ms, 660ms) linear forwards;
+}
+
+.intro-arc-node.is-invoking::after {
+  background: linear-gradient(90deg, #F59E0B, #FEF3C7);
+}
+
+@keyframes dialInvokeFill {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
 .side-arc-node:hover,
 .side-arc-node.active {
   color: var(--text-primary);
@@ -4135,16 +4170,16 @@ iframe.is-loaded {
 /* ---------- 4C. Smooth Choreographed Intro Exit -> Hero Settle ---------- */
 #main-content,
 .navbar {
-  transition: transform 920ms cubic-bezier(0.22, 1, 0.36, 1), opacity 760ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 1050ms cubic-bezier(0.16, 1, 0.3, 1), opacity 880ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 body.intro-active:not(.hero-entering) #main-content {
-  transform: scale(1.038) translateY(20px);
-  opacity: 0.25;
+  transform: scale(1.028) translateY(16px);
+  opacity: 0.16;
 }
 
 body.intro-active:not(.hero-entering) .navbar {
-  transform: translateY(-20px);
+  transform: translateY(-16px);
   opacity: 0;
 }
 
@@ -4723,6 +4758,10 @@ body.hero-entering .navbar {
   transform: translateX(-50%) translateY(0);
 }
 
+.landing-portal.is-exiting .intro-3d-canvas,
+.landing-portal.is-exiting .intro-portrait-canvas,
+.landing-portal.is-exiting .intro-instant-photo,
+.landing-portal.is-exiting .intro-global-spotlight,
 .landing-portal.is-exiting .intro-wordmark-backdrop,
 .landing-portal.is-exiting .intro-word-mosaic-canvas,
 .landing-portal.is-exiting .intro-rim-aura,
@@ -4730,8 +4769,24 @@ body.hero-entering .navbar {
 .landing-portal.is-exiting .intro-focus-word-pill,
 .landing-portal.is-exiting .intro-effects-rail,
 .landing-portal.is-exiting .intro-whisper-hint {
-  opacity: 0;
-  transition: opacity 420ms ease;
+  opacity: 0 !important;
+  transform: scale(1.03);
+  transition: opacity 160ms ease-out, transform 240ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* Full-screen volumetric flashlight overlay illuminating the entire intro stage */
+.intro-global-spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background:
+    radial-gradient(circle var(--spot-r, 410px) at var(--spot-x, 50%) var(--spot-y, 47%),
+      rgba(255, 248, 224, 0.14) 0%,
+      rgba(251, 191, 36, 0.05) 36%,
+      rgba(15, 23, 42, 0.18) 64%,
+      rgba(2, 4, 9, 0.62) 100%);
+  transition: opacity 320ms ease;
 }
 
 /* Realistic Impact Fracture Crack SVG (Glass Shatter Phase 1) */
@@ -5326,6 +5381,7 @@ body.hero-entering .navbar {
 }
 
 .cert-stage-media {
+  position: relative;
   width: 100%;
   height: 290px;
   border-radius: 12px;
@@ -5335,6 +5391,86 @@ body.hero-entering .navbar {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.cert-stage-asset {
+  opacity: 0;
+  transform: scale(0.985);
+  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cert-stage-asset.is-ready {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.cert-skeleton-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  padding: 26px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  background: linear-gradient(145deg, rgba(10, 16, 28, 0.96), rgba(6, 11, 20, 0.96));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms ease;
+}
+
+.cert-stage-media.is-cert-loading .cert-skeleton-overlay {
+  opacity: 1;
+}
+
+[data-theme="light"] .cert-skeleton-overlay {
+  background: linear-gradient(145deg, #F1F5F9, #E2E8F0);
+}
+
+.cert-skel-head,
+.cert-skel-line,
+.cert-skel-seal {
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0%, rgba(125, 211, 252, 0.18) 45%, rgba(255, 255, 255, 0.05) 100%);
+  background-size: 220% 100%;
+  animation: skelShimmer 1.15s linear infinite;
+}
+
+[data-theme="light"] .cert-skel-head,
+[data-theme="light"] .cert-skel-line,
+[data-theme="light"] .cert-skel-seal {
+  background: linear-gradient(90deg, #CBD5E1 0%, #F8FAFC 48%, #CBD5E1 100%);
+  background-size: 220% 100%;
+}
+
+.cert-skel-head {
+  height: 22px;
+  width: 52%;
+}
+
+.cert-skel-line {
+  height: 12px;
+}
+
+.cert-skel-line.w-85 { width: 85%; }
+.cert-skel-line.w-65 { width: 65%; }
+
+.cert-skel-seal {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  margin-top: 8px;
+}
+
+.cert-skel-status {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: rgba(148, 163, 184, 0.85);
+}
+
+[data-theme="light"] .cert-skel-status {
+  color: #475569;
 }
 
 .cert-stage-media img {

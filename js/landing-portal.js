@@ -40,6 +40,7 @@
   let transCtx = null;
   let lockupEl = null;
   let rimAuraEl = null;
+  let spotLayerEl = null;
   let focusPillEl = null;
   let railEl = null;
   let railGrip = null;
@@ -53,6 +54,8 @@
   let dpr = 1;
   let ptrX = -9999;
   let ptrY = -9999;
+  let spotX = 0;
+  let spotY = 0;
   let normX = 0;
   let normY = 0;
   let curYaw = 0;
@@ -307,9 +310,10 @@
         uTex: { value: portraitTex },
         uOpacity: { value: 1.0 },
         uIsFlash: { value: 0.0 },
+        uUnifiedSpot: { value: 1.0 },
         uHasPtr: { value: 0.0 },
         uBeamUv: { value: new THREE.Vector2(0.5, 0.5) },
-        uBeamRadius: { value: 0.46 },
+        uBeamRadius: { value: 0.62 },
         uLightDir: { value: new THREE.Vector3(0.35, 0.25, 1.0) },
         uTime: { value: 0.0 }
       },
@@ -329,6 +333,7 @@
         uniform sampler2D uTex;
         uniform float uOpacity;
         uniform float uIsFlash;
+        uniform float uUnifiedSpot;
         uniform float uHasPtr;
         uniform vec2 uBeamUv;
         uniform float uBeamRadius;
@@ -372,18 +377,22 @@
 
           float alpha = edgeMask * uOpacity;
 
-          // Flashlight mode: pure black outside beam; BRIGHT, crystal-clear halogen illumination inside!
+          // Flashlight-only legacy mode: pure black outside beam
           if (uIsFlash > 0.5) {
-            if (uHasPtr < 0.5) {
-              discard;
-            }
+            if (uHasPtr < 0.5) discard;
             float bd = length(vUv - uBeamUv);
             float inBeam = 1.0 - smoothstep(uBeamRadius * 0.12, uBeamRadius, bd);
             if (inBeam < 0.01) discard;
             float beamLift = pow(inBeam, 0.85);
-            // Warm studio halogen boost inside flashlight cone
             col = col * (0.95 + beamLift * 0.48) + vec3(0.08, 0.06, 0.03) * beamLift;
             alpha *= beamLift;
+          } else if (uUnifiedSpot > 0.5) {
+            // Unified 3D Face + Full-Screen Flashlight: natural cinematic exposure without blowing out highlights!
+            float bd = length(vUv - uBeamUv);
+            float spot = 1.0 - smoothstep(uBeamRadius * 0.22, uBeamRadius * 1.45, bd);
+            float glow = pow(spot, 0.9);
+            col = col * (0.58 + glow * 0.48) + vec3(0.032, 0.024, 0.012) * glow;
+            col += rimCol * fresnel * (0.38 + glow * 0.85);
           }
 
           gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));
@@ -558,7 +567,7 @@
     updateCameraFraming();
   }
 
-  function drawAmbientDust() {
+  function drawAmbientDust(beamR) {
     bgCtx.clearRect(0, 0, cw, ch);
     for (let i = 0; i < ambientDust.length; i++) {
       const d = ambientDust[i];
@@ -568,30 +577,58 @@
       if (d.x < -10) d.x = cw + 10;
       if (d.x > cw + 10) d.x = -10;
 
+      const bd = Math.hypot(d.x - spotX, d.y - spotY);
+      const boost = activeMode === 'sculpture' ? Math.max(0, 1 - bd / (beamR * 1.15)) : 0;
+      const a = Math.min(0.95, d.alpha * (0.38 + boost * 1.25));
+      const rr = d.r * (1 + boost * 0.65);
+
       bgCtx.fillStyle = d.warm
-        ? `rgba(251, 191, 36, ${(d.alpha * 0.52).toFixed(3)})`
-        : `rgba(125, 211, 252, ${(d.alpha * 0.48).toFixed(3)})`;
+        ? `rgba(253, 224, 130, ${a.toFixed(3)})`
+        : `rgba(125, 211, 252, ${a.toFixed(3)})`;
       bgCtx.beginPath();
-      bgCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      bgCtx.arc(d.x, d.y, rr, 0, Math.PI * 2);
       bgCtx.fill();
     }
   }
 
-  function drawWordMosaicLayer(elapsedSec, isFlashlightIdle, isFlashlightActive) {
+  function drawWordMosaicLayer(elapsedSec, isUnifiedSpot, beamR) {
     mosaicCtx.clearRect(0, 0, cw, ch);
-    if (!mosaicTex || isFlashlightIdle) return;
+    if (!mosaicTex) return;
 
     const rm = reducedMotion();
     const pullT = rm ? 1 : clamp(elapsedSec / 2.2, 0, 1);
     const pullEase = 1 - Math.pow(1 - pullT, 3);
-    const scale = 1.18 - pullEase * 0.18;
+    const scale = 1.16 - pullEase * 0.16;
+    const appear = Math.min(1, elapsedSec * 1.5);
 
+    // Ghostly ambient layer across full screen
     mosaicCtx.save();
     mosaicCtx.translate(cw * 0.5 - normX * 12, ch * 0.5 - normY * 8);
     mosaicCtx.scale(scale, scale);
-    mosaicCtx.globalAlpha = isFlashlightActive ? 0.14 : 0.65 * Math.min(1, elapsedSec * 1.4);
+    mosaicCtx.globalAlpha = (isUnifiedSpot ? 0.24 : 0.62) * appear;
     mosaicCtx.drawImage(mosaicTex, -cw * 0.5, -ch * 0.5, cw, ch);
     mosaicCtx.restore();
+
+    // Full-viewport flashlight pass: illuminates hidden background words brightly wherever the beam shines!
+    if (isUnifiedSpot) {
+      mosaicCtx.save();
+      mosaicCtx.beginPath();
+      mosaicCtx.arc(spotX, spotY, beamR * 1.05, 0, Math.PI * 2);
+      mosaicCtx.clip();
+      mosaicCtx.translate(cw * 0.5 - normX * 12, ch * 0.5 - normY * 8);
+      mosaicCtx.scale(scale, scale);
+      mosaicCtx.globalAlpha = 0.96 * appear;
+      mosaicCtx.drawImage(mosaicTex, -cw * 0.5, -ch * 0.5, cw, ch);
+      mosaicCtx.restore();
+
+      // Soft feathered radial attenuation rim around the illuminated words
+      const maskG = mosaicCtx.createRadialGradient(spotX, spotY, beamR * 0.16, spotX, spotY, beamR * 1.05);
+      maskG.addColorStop(0, 'rgba(255, 249, 230, 0.08)');
+      maskG.addColorStop(0.55, 'rgba(56, 189, 248, 0.025)');
+      maskG.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      mosaicCtx.fillStyle = maskG;
+      mosaicCtx.fillRect(0, 0, cw, ch);
+    }
   }
 
   function updateWordmarkParallax() {
@@ -748,14 +785,32 @@
 
     morphVal += (morphTarget - morphVal) * (rm ? 1 : 0.09);
 
-    const isFlashlight = activeMode === 'flashlight';
+    const isUnifiedSpot = activeMode === 'sculpture';
     const isScatter = activeMode === 'scatter';
     const isInk = activeMode === 'ink';
-    const isFlashlightIdle = isFlashlight && !hasPointerMoved;
-    portalEl.classList.toggle('is-flashlight-idle', isFlashlightIdle);
+    portalEl.classList.remove('is-flashlight-idle');
 
-    drawAmbientDust();
-    drawWordMosaicLayer(elapsedSec, isFlashlightIdle, isFlashlight);
+    // Full-screen smooth studio spotlight target: sweeps gently across stage until pointer moves, then tracks cursor anywhere!
+    const targetSpotX = hasPointerMoved
+      ? ptrX
+      : cw * 0.5 + (rm ? 0 : Math.sin(now * 0.00075) * Math.min(260, cw * 0.22));
+    const targetSpotY = hasPointerMoved
+      ? ptrY
+      : ch * 0.47 + (rm ? 0 : Math.cos(now * 0.00062) * Math.min(120, ch * 0.13));
+    if (!spotX && !spotY) { spotX = targetSpotX; spotY = targetSpotY; }
+    spotX += (targetSpotX - spotX) * (rm ? 1 : 0.14);
+    spotY += (targetSpotY - spotY) * (rm ? 1 : 0.14);
+
+    const beamR = (cw < 640 ? 270 : 410) + beamPulse * 120;
+    if (spotLayerEl) {
+      spotLayerEl.style.opacity = isUnifiedSpot ? '1' : '0';
+      spotLayerEl.style.setProperty('--spot-x', `${spotX.toFixed(1)}px`);
+      spotLayerEl.style.setProperty('--spot-y', `${spotY.toFixed(1)}px`);
+      spotLayerEl.style.setProperty('--spot-r', `${beamR.toFixed(0)}px`);
+    }
+
+    drawAmbientDust(beamR);
+    drawWordMosaicLayer(elapsedSec, isUnifiedSpot, beamR);
     updateWordmarkParallax();
 
     ctx2d.clearRect(0, 0, cw, ch);
@@ -767,28 +822,12 @@
     }
     if (glCanvas) glCanvas.style.visibility = 'visible';
 
-    // Subtle pulsing torch reticle when Flashlight hasn't moved yet
-    if (isFlashlightIdle) {
-      const pulse = 0.5 + 0.5 * Math.sin(now * 0.004);
-      ctx2d.save();
-      ctx2d.strokeStyle = `rgba(253, 230, 138, ${(0.28 + pulse * 0.32).toFixed(3)})`;
-      ctx2d.lineWidth = 1.4;
-      ctx2d.beginPath();
-      ctx2d.arc(cw * 0.5, ch * 0.5, 22 + pulse * 10, 0, Math.PI * 2);
-      ctx2d.stroke();
-      ctx2d.fillStyle = `rgba(255, 250, 240, ${(0.45 + pulse * 0.35).toFixed(3)})`;
-      ctx2d.beginPath();
-      ctx2d.arc(cw * 0.5, ch * 0.5, 3.2, 0, Math.PI * 2);
-      ctx2d.fill();
-      ctx2d.restore();
-    }
-
-    // Soft bright halogen glow cone on 2D canvas behind/around 3D face when Flashlight moves
-    if (isFlashlight && hasPointerMoved) {
-      const bRad = (cw < 640 ? 225 : 320) + beamPulse * 110;
-      const g = ctx2d.createRadialGradient(ptrX, ptrY, 10, ptrX, ptrY, bRad);
-      g.addColorStop(0, 'rgba(255, 249, 235, 0.24)');
-      g.addColorStop(0.45, 'rgba(251, 191, 36, 0.09)');
+    // Volumetric halogen cone illuminating the whole 100vw x 100vh stage around the cursor/orbit beam
+    if (isUnifiedSpot) {
+      const g = ctx2d.createRadialGradient(spotX, spotY, 8, spotX, spotY, beamR * 0.95);
+      g.addColorStop(0, 'rgba(255, 250, 236, 0.10)');
+      g.addColorStop(0.42, 'rgba(251, 191, 36, 0.045)');
+      g.addColorStop(0.72, 'rgba(56, 189, 248, 0.028)');
       g.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx2d.fillStyle = g;
       ctx2d.fillRect(0, 0, cw, ch);
@@ -811,20 +850,20 @@
       }
       if (haloStars) haloStars.rotation.y = now * 0.00018;
 
-      const showRings = !isFlashlightIdle && !isFlashlight;
-      if (ringBezel) ringBezel.visible = showRings && morphVal < 0.85;
-      if (ringOrbitA) ringOrbitA.visible = showRings;
-      if (ringOrbitB) ringOrbitB.visible = showRings;
-      if (haloStars) haloStars.visible = !isFlashlightIdle;
+      if (ringBezel) ringBezel.visible = morphVal < 0.85;
+      if (ringOrbitA) ringOrbitA.visible = true;
+      if (ringOrbitB) ringOrbitB.visible = true;
+      if (haloStars) haloStars.visible = true;
 
-      // Project pointer cleanly into bust UV (0..1) and local 3D coordinates for Flashlight / Scatter
-      const bu = clamp((ptrX - imgDrawRect.x) / Math.max(1, imgDrawRect.size), -0.5, 1.5);
-      const bv = clamp(1.0 - (ptrY - imgDrawRect.y) / Math.max(1, imgDrawRect.size), -0.5, 1.5);
+      // Project unified full-screen beam cleanly into bust UV (works seamlessly even when beam sweeps outside face!)
+      const bu = clamp((spotX - imgDrawRect.x) / Math.max(1, imgDrawRect.size), -1.8, 2.8);
+      const bv = clamp(1.0 - (spotY - imgDrawRect.y) / Math.max(1, imgDrawRect.size), -1.8, 2.8);
       bustMat.uniforms.uBeamUv.value.set(bu, bv);
-      bustMat.uniforms.uBeamRadius.value = (cw < 640 ? 0.62 : 0.50) + beamPulse * 0.16;
-      bustMat.uniforms.uIsFlash.value = isFlashlight ? 1.0 : 0.0;
+      bustMat.uniforms.uBeamRadius.value = (cw < 640 ? 1.05 : 0.92) + beamPulse * 0.25;
+      bustMat.uniforms.uIsFlash.value = 0.0;
+      bustMat.uniforms.uUnifiedSpot.value = isUnifiedSpot ? 1.0 : 0.0;
       bustMat.uniforms.uHasPtr.value = hasPointerMoved ? 1.0 : 0.0;
-      bustMat.uniforms.uLightDir.value.set(normX * 0.75 + 0.18, -normY * 0.55 + 0.25, 1.0);
+      bustMat.uniforms.uLightDir.value.set(((spotX / Math.max(1, cw)) - 0.5) * 2.0 + 0.15, (0.5 - (spotY / Math.max(1, ch))) * 1.6 + 0.25, 1.0);
       bustMat.uniforms.uTime.value = elapsedSec;
 
       if (isScatter) {
@@ -833,18 +872,15 @@
         const lx = (bu - 0.5) * 2.38;
         const ly = (bv - 0.5) * 2.38;
         updateFineParticlesScatter(true, lx, ly, rm);
-      } else if (isFlashlight) {
-        bustMat.uniforms.uOpacity.value = 1.0;
-        finePointsMat.opacity = 0.0;
       } else {
-        // Default 3D Face Model (morphs cleanly between crisp sculpted bust <-> fine holographic point cloud on click!)
+        // Unified 3D Face + Full-Screen Flashlight (click still morphs smoothly to fine 3D point cloud!)
         bustMat.uniforms.uOpacity.value = Math.max(0, 1 - morphVal * 1.08);
         finePointsMat.opacity = clamp(morphVal * 1.15, 0, 0.96);
         if (morphVal > 0.02) updateFineParticlesScatter(false, 0, 0, rm);
       }
 
       renderer.render(scene, camera);
-    } else if (spriteCanvas && !isFlashlightIdle) {
+    } else if (spriteCanvas) {
       // Crisp 2.5D Fallback if WebGL disabled
       const { cx, cy, size } = imgDrawRect;
       ctx2d.save();
@@ -899,7 +935,7 @@
     const myToken = ++exitToken;
     clearExitTimers();
     const start = performance.now();
-    const duration = kind === 'burn' ? 3400 : 2900;
+    const duration = kind === 'burn' ? 1900 : 1700;
     const maxR = Math.hypot(Math.max(originX, cw - originX), Math.max(originY, ch - originY)) * 1.24;
     transCanvas.style.display = 'block';
     burnEmbers = [];
@@ -943,10 +979,10 @@
     function step(now) {
       if (myToken !== exitToken) return;
       const p = clamp((now - start) / duration, 0, 1);
-      // Let the full burn/ink reveal sweep edge-to-edge before smoothly unveiling Hero
-      if (p > 0.58) emitEarlyReveal();
-      transCanvas.style.opacity = p > 0.86 ? String(Math.max(0, 1 - (p - 0.86) / 0.14)) : '1';
-      const ease = p < 0.35 ? 2.1 * p * p : 1 - Math.pow(1 - p, 2.25);
+      // Reveal hero immediately as the burn/ink curtain opens for silky continuous flow!
+      if (p > 0.05) emitEarlyReveal();
+      transCanvas.style.opacity = p > 0.68 ? String(Math.max(0, 1 - (p - 0.68) / 0.32)) : '1';
+      const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
       const radius = ease * maxR;
 
       transCtx.clearRect(0, 0, cw, ch);
@@ -1046,8 +1082,8 @@
     clearExitTimers();
     transCanvas.style.display = 'block';
     const start = performance.now();
-    const duration = 3200;
-    const crackPhase = 620;
+    const duration = 1800;
+    const crackPhase = 320;
 
     const rays = 14;
     const ringFracs = [0.16, 0.36, 0.62, 0.94, 1.38];
@@ -1096,8 +1132,8 @@
       if (myToken !== exitToken) return;
       const elapsed = now - start;
       const sp = clamp(elapsed / duration, 0, 1);
-      if (sp > 0.52) emitEarlyReveal();
-      transCanvas.style.opacity = sp > 0.85 ? String(Math.max(0, 1 - (sp - 0.85) / 0.15)) : '1';
+      if (sp > 0.06) emitEarlyReveal();
+      transCanvas.style.opacity = sp > 0.68 ? String(Math.max(0, 1 - (sp - 0.68) / 0.32)) : '1';
       transCtx.clearRect(0, 0, cw, ch);
       const crackP = clamp(elapsed / 420, 0, 1);
 
@@ -1162,7 +1198,7 @@
     clearExitTimers();
     transCanvas.style.display = 'block';
     const start = performance.now();
-    const duration = 2900;
+    const duration = 1700;
 
     function buildWaveEdge(edgeXBase, waveAmp, phase) {
       const steps = 40;
@@ -1180,9 +1216,9 @@
     function step(now) {
       if (myToken !== exitToken) return;
       const p = clamp((now - start) / duration, 0, 1);
-      if (p > 0.52) emitEarlyReveal();
-      transCanvas.style.opacity = p > 0.86 ? String(Math.max(0, 1 - (p - 0.86) / 0.14)) : '1';
-      const ease = p < 0.5 ? 2.2 * p * p : 1 - Math.pow(-2 * p + 2, 2.3) / 2;
+      if (p > 0.05) emitEarlyReveal();
+      transCanvas.style.opacity = p > 0.68 ? String(Math.max(0, 1 - (p - 0.68) / 0.32)) : '1';
+      const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
       const edgeX = cw * 1.32 - ease * cw * 2.04;
       const waveAmp = 24 + Math.sin(p * Math.PI) * 58;
       const phase = p * 3.2;
@@ -1323,6 +1359,8 @@
     openStartTime = performance.now();
     portalEl.style.opacity = '';
     portalEl.style.transition = '';
+    spotX = 0;
+    spotY = 0;
     portalEl.classList.remove('is-exiting', 'wordmark-ready', 'is-flashlight-idle', 'is-shaking');
     portalEl.classList.add('is-open');
     portalEl.setAttribute('aria-hidden', 'false');
@@ -1385,6 +1423,7 @@
     transCanvas = document.getElementById('introTransitionCanvas');
     lockupEl = document.getElementById('introWordmarkLockup');
     rimAuraEl = document.getElementById('introRimAura');
+    spotLayerEl = document.getElementById('introGlobalSpotlight');
     focusPillEl = document.getElementById('introFocusWordPill');
     railEl = document.getElementById('introEffectsRail');
     railGrip = document.getElementById('introRailGrip');
@@ -1479,13 +1518,22 @@
       const arcItems = document.getElementById('introArcItems');
       const arcNodes = arcItems ? Array.from(arcItems.querySelectorAll('.intro-arc-node')) : [];
       let rScrollIdx = Math.floor((arcNodes.length - 1) / 2);
+      let rSnapTimer = null;
+      let rInvokeTimer = null;
+      let rAutoArmed = false;
+
+      const clearRightTimers = () => {
+        if (rSnapTimer) { clearTimeout(rSnapTimer); rSnapTimer = null; }
+        if (rInvokeTimer) { clearTimeout(rInvokeTimer); rInvokeTimer = null; }
+        arcNodes.forEach((n) => n.classList.remove('is-invoking'));
+      };
 
       const layoutRightArc = () => {
         if (!arcNodes.length) return;
         const isMob = window.innerWidth < 640;
         const rx = isMob ? 128 : 206;
         const maxY = isMob ? 200 : 250;
-        const stepY = isMob ? 46 : 54;
+        const stepY = isMob ? 48 : 56;
         arcNodes.forEach((el, idx) => {
           const offset = idx - rScrollIdx;
           const ty = offset * stepY;
@@ -1506,7 +1554,7 @@
       layoutRightArc();
       window.addEventListener('resize', layoutRightArc);
 
-      // Capture-phase wheel scroll so ALL 8 items scroll cleanly top -> bottom even directly over buttons!
+      // Scroll-and-stop rotary dial: snapping + auto-invoking the settled item cleanly!
       window.addEventListener('wheel', (e) => {
         if (!isOpen || isExiting || !railEl.classList.contains('open')) return;
         const vw = window.innerWidth;
@@ -1515,12 +1563,33 @@
         if (Math.hypot(vw - e.clientX, e.clientY - vh * 0.5) <= hitR) {
           e.preventDefault();
           e.stopPropagation();
+          clearRightTimers();
+          rAutoArmed = true;
           rScrollIdx = Math.max(0, Math.min(arcNodes.length - 1, rScrollIdx + (e.deltaY > 0 ? 0.65 : -0.65)));
           layoutRightArc();
+
+          rSnapTimer = setTimeout(() => {
+            if (!isOpen || isExiting || !railEl.classList.contains('open') || !rAutoArmed) return;
+            const targetIdx = Math.max(0, Math.min(arcNodes.length - 1, Math.round(rScrollIdx)));
+            rScrollIdx = targetIdx;
+            layoutRightArc();
+            const targetNode = arcNodes[targetIdx];
+            if (!targetNode) return;
+            const isFx = targetNode.hasAttribute('data-intro-fx');
+            targetNode.classList.add('is-invoking');
+            targetNode.style.setProperty('--invoke-ms', isFx ? '860ms' : '560ms');
+            rInvokeTimer = setTimeout(() => {
+              targetNode.classList.remove('is-invoking');
+              rAutoArmed = false;
+              if (!isOpen || isExiting || !railEl.classList.contains('open')) return;
+              targetNode.click();
+            }, isFx ? 860 : 560);
+          }, 150);
         }
       }, { passive: false, capture: true });
 
       const setRailOpen = (open) => {
+        if (!open) { clearRightTimers(); rAutoArmed = false; }
         if (open) layoutRightArc();
         railEl.classList.toggle('open', open);
         railGrip.setAttribute('aria-expanded', String(open));
