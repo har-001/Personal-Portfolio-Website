@@ -1,18 +1,16 @@
 /**
- * Cinematic Single-Screen Landing Portal (V8 — Reel-Inspired Edition)
- * References synthesized cleanly:
- *  - @giftiee.in (DhR29Uaooub): micro-word mosaic portrait texture, slow pull-out & warm cursor touch glow + keyword pill
- *  - @nordicdesigns.co (DhON7VaIjjC): monumental slanted backdrop wordmark + dual cool/warm studio rim aura
- *  - @sl.devspace (DfSNfcsIAlG): Z-depth 3D dot-sculpture bust turning to follow cursor + click-to-dissolve real photo
- *
- * Modes (Right-Edge Hover Rail):
- *  - 3D Face (default): live cursor-following 3D dot bust; click face to morph seamlessly into crisp real photo
- *  - Flashlight: pitch-black before moving & outside cone; VERY bright wide halogen beam inside revealing vivid 3D face
- *  - Scatter: spring-physics particle repel + rebound on 3D tilting bust
- *  - Ink Photo: liquid velvet ink veil punched open with organic ink strokes over crisp 3D-tilting photo
- *
- * Slow, Physical Reveal Transitions:
- *  - Paper Burn (3400ms) | Glass Shatter (3200ms) | Silk Page (2800ms) | Ink Curtain (2900ms)
+ * Cinematic Single-Screen Landing Portal (V9 — True Three.js 3D Face Model Edition)
+ * - Clean upright metallic poster wordmark framing the center stage: HARSHIT / [3D FACE] / MISHRA
+ * - Real-time Three.js sculpted 3D bust relief mesh (96x96 Gaussian-smoothed heightfield + crisp full-res photo texture)
+ * - Dual-temperature Fresnel rim lighting (cool cyan left, warm gold right) + moving specular key + 3D orbital rings & star halo
+ * - Click face to smoothly dissolve between crisp 3D Face Model <-> ultra-fine holographic 3D point-cloud sculpture
+ * - Right-Edge Hover Rail Modes:
+ *    - 3D Face (default): crisp sculpted WebGL 3D bust turning to follow your cursor
+ *    - Flashlight: pitch-black before moving & outside cone; bright wide halogen beam inside on the crisp 3D face
+ *    - Scatter: fine 3D particles spring away from cursor & snap back cleanly
+ *    - Ink Photo: living organic sumi-e ink strokes revealing the crisp 3D-tilting portrait
+ * - Slower Physical Reveal Transitions (on transCanvas):
+ *    - Paper Burn (3400ms) | Glass Shatter (3200ms) | Silk Page (2900ms) | Ink Curtain (2900ms)
  */
 (function () {
   'use strict';
@@ -33,25 +31,20 @@
   let mosaicCtx = null;
   let mosaicTex = null;
   let wordMap = [];
-  let canvas = null;
-  let ctx = null;
+  let glCanvas = null;
+  let canvas2d = null;
+  let ctx2d = null;
   let inkLayerCanvas = null;
   let inkLayerCtx = null;
   let transCanvas = null;
   let transCtx = null;
-  let crackSvg = null;
-  let shardLayer = null;
-  let silkLayer = null;
   let lockupEl = null;
   let rimAuraEl = null;
   let focusPillEl = null;
   let railEl = null;
   let railGrip = null;
 
-  let particles = [];
   let ambientDust = [];
-  let exitToken = 0;
-  let exitTimers = [];
   let burnEmbers = [];
   let burnSmoke = [];
   let inkDrops = [];
@@ -66,23 +59,41 @@
   let curPitch = 0;
   let hasPointerMoved = false;
   let beamPulse = 0;
-  let photoTarget = 0;
-  let photoMorph = 0;
+  let morphTarget = 0;
+  let morphVal = 0;
   let openStartTime = 0;
   let rafId = null;
   let isOpen = false;
   let isExiting = false;
+  let exitToken = 0;
+  let exitTimers = [];
   let avatarImg = null;
   let avatarReady = false;
-  let imgDrawRect = { x: 0, y: 0, size: 420, cx: 640, cy: 400 };
+  let spriteCanvas = null;
+  let imgDrawRect = { x: 0, y: 0, size: 360, cx: 640, cy: 400 };
   let lastInkTrail = 0;
   let lastWordIdx = -1;
   let pillHideTimer = null;
 
-  // Reusable offscreen portrait sprite & flashlight mask canvas (zero per-frame getImageData!)
-  let spriteCanvas = null;
-  let flashMaskCanvas = null;
-  let flashMaskCtx = null;
+  // Three.js 3D Face Model State
+  let threeOk = false;
+  let renderer = null;
+  let scene = null;
+  let camera = null;
+  let bustGroup = null;
+  let bustMesh = null;
+  let bustMat = null;
+  let bustGeo = null;
+  let finePoints = null;
+  let finePointsMat = null;
+  let finePosArr = null;
+  let fineBaseArr = null;
+  let fineVelArr = null;
+  let ringBezel = null;
+  let ringOrbitA = null;
+  let ringOrbitB = null;
+  let haloStars = null;
+  let portraitTex = null;
 
   function reducedMotion() {
     return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -94,15 +105,15 @@
 
   function initAmbientDust() {
     ambientDust = [];
-    const count = cw < 640 ? 42 : 90;
+    const count = cw < 640 ? 34 : 72;
     for (let i = 0; i < count; i++) {
       ambientDust.push({
         x: Math.random() * cw,
         y: Math.random() * ch,
-        vx: (Math.random() - 0.5) * 0.22,
-        vy: -0.07 - Math.random() * 0.22,
-        r: 0.7 + Math.random() * 1.9,
-        alpha: 0.14 + Math.random() * 0.42,
+        vx: (Math.random() - 0.5) * 0.2,
+        vy: -0.06 - Math.random() * 0.18,
+        r: 0.65 + Math.random() * 1.5,
+        alpha: 0.12 + Math.random() * 0.36,
         warm: i % 3 !== 0
       });
     }
@@ -114,8 +125,8 @@
     const sh = avatarImg.naturalHeight;
     const crop = Math.min(sw, sh);
     const sx = (sw - crop) / 2;
-    const sy = Math.max(0, (sh - crop) * 0.12);
-    const res = 512;
+    const sy = Math.max(0, (sh - crop) * 0.10);
+    const res = 768;
 
     if (!spriteCanvas) {
       spriteCanvas = document.createElement('canvas');
@@ -124,22 +135,7 @@
     }
     const sCtx = spriteCanvas.getContext('2d');
     sCtx.clearRect(0, 0, res, res);
-
-    // Feathered soft vignette circle so portrait blends seamlessly over giant wordmark
-    sCtx.save();
-    sCtx.beginPath();
-    sCtx.arc(res / 2, res / 2, res * 0.49, 0, Math.PI * 2);
-    sCtx.clip();
     sCtx.drawImage(avatarImg, sx, sy, crop, crop, 0, 0, res, res);
-
-    // Subtle feathered outer fade ring
-    const vig = sCtx.createRadialGradient(res / 2, res * 0.48, res * 0.30, res / 2, res / 2, res * 0.50);
-    vig.addColorStop(0, 'rgba(0,0,0,0)');
-    vig.addColorStop(0.75, 'rgba(0,0,0,0)');
-    vig.addColorStop(1, 'rgba(2,4,8,0.92)');
-    sCtx.fillStyle = vig;
-    sCtx.fillRect(0, 0, res, res);
-    sCtx.restore();
   }
 
   function buildWordMosaicTexture() {
@@ -150,31 +146,15 @@
     const mCtx = mosaicTex.getContext('2d');
     mCtx.clearRect(0, 0, cw, ch);
 
-    // Sample portrait brightness map once into small array if ready
-    let lumMap = null;
-    const mw = 80;
-    const mh = 50;
-    if (avatarReady && avatarImg.naturalWidth) {
-      const off = document.createElement('canvas');
-      off.width = mw;
-      off.height = mh;
-      const oCtx = off.getContext('2d', { willReadFrequently: true });
-      const sw = avatarImg.naturalWidth;
-      const sh = avatarImg.naturalHeight;
-      const crop = Math.min(sw, sh);
-      oCtx.drawImage(avatarImg, (sw - crop) / 2, Math.max(0, (sh - crop) * 0.12), crop, crop, 0, 0, mw, mh);
-      lumMap = oCtx.getImageData(0, 0, mw, mh).data;
-    }
-
-    const lineH = cw < 640 ? 11 : 12;
-    const fontSize = cw < 640 ? 9 : 10;
+    const lineH = cw < 640 ? 13 : 14;
+    const fontSize = cw < 640 ? 8.5 : 9.5;
     mCtx.font = `500 ${fontSize}px "JetBrains Mono", monospace`;
     mCtx.textBaseline = 'top';
     wordMap = [];
 
     let wIdx = 0;
     for (let y = 0; y < ch; y += lineH) {
-      let x = -((Math.floor(y / lineH) * 43) % 90);
+      let x = -((Math.floor(y / lineH) * 53) % 100);
       while (x < cw + 20) {
         const word = WORDS[wIdx % WORDS.length];
         wIdx++;
@@ -182,145 +162,384 @@
         const cx = x + ww * 0.5;
         const cy = y + lineH * 0.5;
 
-        // Compute soft ambient luminance influenced by portrait silhouette
-        const dx = (cx - cw * 0.5) / (cw * 0.44);
-        const dy = (cy - ch * 0.5) / (ch * 0.50);
+        const dx = (cx - cw * 0.5) / (cw * 0.48);
+        const dy = (cy - ch * 0.5) / (ch * 0.52);
         const radial = Math.max(0, 1 - Math.hypot(dx, dy));
+        const lum = 0.045 + radial * 0.09;
 
-        let lum = 0.08 + radial * 0.16;
-        if (lumMap) {
-          const sx = Math.floor((cx - (cw - ch * 0.72) / 2) / (ch * 0.72) * mw);
-          const sy = Math.floor((cy / ch) * mh);
-          if (sx >= 0 && sx < mw && sy >= 0 && sy < mh) {
-            const ii = (sy * mw + sx) * 4;
-            const pLum = (0.2126 * lumMap[ii] + 0.7152 * lumMap[ii + 1] + 0.0722 * lumMap[ii + 2]) / 255;
-            lum = Math.max(lum, 0.06 + pLum * 0.34 * radial);
-          }
-        }
-
-        const isCool = (cx < cw * 0.44) && (wIdx % 4 === 0);
-        mCtx.fillStyle = isCool
-          ? `rgba(125, 211, 252, ${(lum * 0.55).toFixed(3)})`
-          : `rgba(245, 196, 128, ${(lum * 0.62).toFixed(3)})`;
+        mCtx.fillStyle = (wIdx % 4 === 0)
+          ? `rgba(125, 211, 252, ${(lum * 0.95).toFixed(3)})`
+          : `rgba(245, 196, 128, ${(lum * 0.92).toFixed(3)})`;
         mCtx.fillText(word, x, y);
 
-        if (wordMap.length < 1800 && lum > 0.12) {
-          wordMap.push({ x: cx, y: cy, word });
-        }
-        x += ww + 8;
+        if (wordMap.length < 1200) wordMap.push({ x: cx, y: cy, word });
+        x += ww + 12;
       }
     }
   }
 
-  function samplePortrait() {
-    if (!canvas || !avatarReady || !avatarImg.naturalWidth) return;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const side = Math.min(vw * (vw < 640 ? 0.78 : 0.44), vh * 0.68, 520);
-    const ox = (vw - side) / 2;
-    const oy = (vh - side) / 2 + vh * 0.015;
-    imgDrawRect = { x: ox, y: oy, size: side, cx: ox + side / 2, cy: oy + side / 2 };
-
-    const grid = vw < 640 ? 48 : 74;
-    const off = document.createElement('canvas');
-    off.width = grid;
-    off.height = grid;
-    const oCtx = off.getContext('2d', { willReadFrequently: true });
-    const sw = avatarImg.naturalWidth;
-    const sh = avatarImg.naturalHeight;
-    const crop = Math.min(sw, sh);
-    oCtx.drawImage(avatarImg, (sw - crop) / 2, Math.max(0, (sh - crop) * 0.12), crop, crop, 0, 0, grid, grid);
-    const raw = oCtx.getImageData(0, 0, grid, grid).data;
-
-    // Precompute luminance array for 3D depth gradients & silhouette rim detection
-    const lums = new Float32Array(grid * grid);
-    for (let i = 0; i < grid * grid; i++) {
-      lums[i] = (0.2126 * raw[i * 4] + 0.7152 * raw[i * 4 + 1] + 0.0722 * raw[i * 4 + 2]) / 255;
+  /**
+   * 3-pass separable box blur for silky-smooth anatomical facial heightfield (zero spiky nose/eye tearing!)
+   */
+  function smoothHeightfield(src, size, passes) {
+    let cur = new Float32Array(src);
+    let next = new Float32Array(src.length);
+    for (let p = 0; p < passes; p++) {
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          let sum = 0;
+          let cnt = 0;
+          for (let ky = -2; ky <= 2; ky++) {
+            const yy = y + ky;
+            if (yy < 0 || yy >= size) continue;
+            for (let kx = -2; kx <= 2; kx++) {
+              const xx = x + kx;
+              if (xx < 0 || xx >= size) continue;
+              sum += cur[yy * size + xx];
+              cnt++;
+            }
+          }
+          next[y * size + x] = sum / cnt;
+        }
+      }
+      const tmp = cur;
+      cur = next;
+      next = tmp;
     }
+    return cur;
+  }
 
-    const step = side / grid;
-    particles = [];
-    for (let gy = 0; gy < grid; gy++) {
-      for (let gx = 0; gx < grid; gx++) {
-        const i = gy * grid + gx;
-        const idx = i * 4;
-        const r = raw[idx];
-        const g = raw[idx + 1];
-        const b = raw[idx + 2];
-        const lum = lums[i];
-        if (lum < 0.045) continue;
+  function updateCameraFraming() {
+    if (!threeOk || !camera || !renderer || !bustGroup) return;
+    renderer.setSize(cw, ch, false);
+    camera.aspect = cw / Math.max(1, ch);
+    // Keep the sculpted 3D bust comfortably framed RIGHT between HARSHIT and MISHRA on both desktop & mobile
+    const isMobile = cw < 640;
+    const isShort = ch < 680;
+    camera.position.z = isMobile ? 7.8 : isShort ? 6.8 : 6.75;
+    camera.updateProjectionMatrix();
+    const s = isMobile ? 0.78 : isShort ? 0.82 : 0.90;
+    bustGroup.scale.set(s, s, s);
+    bustGroup.position.y = isMobile ? 0.10 : 0.14;
 
-        const nx = (gx + 0.5) / grid - 0.5;
-        const ny = (gy + 0.5) / grid - 0.5;
-        const distNorm = Math.hypot(nx, ny) * 2;
-        if (distNorm > 1.0) continue;
+    // Approximate screen pixel center & diameter for pointer hit detection & beam math
+    const vFovRad = (camera.fov * Math.PI) / 180;
+    const visibleH = 2 * Math.tan(vFovRad / 2) * camera.position.z;
+    const pxPerUnit = ch / visibleH;
+    const sizePx = 2.25 * s * pxPerUnit;
+    imgDrawRect = {
+      x: cw * 0.5 - sizePx * 0.5,
+      y: ch * 0.5 - sizePx * 0.5,
+      size: sizePx,
+      cx: cw * 0.5,
+      cy: ch * 0.5
+    };
+  }
 
-        // Subject ellipsoid weight around Harshit's face + clasped hands so bust pops OUT in 3D Z
-        const headW = Math.max(0, 1 - Math.hypot(nx / 0.30, (ny + 0.07) / 0.34));
-        const handsW = Math.max(0, 1 - Math.hypot(nx / 0.25, (ny - 0.20) / 0.22));
-        const subjectW = Math.min(1, Math.max(headW, handsW * 0.88));
+  function buildThreeScene() {
+    if (!window.THREE || !glCanvas || !spriteCanvas) return false;
+    const THREE = window.THREE;
 
-        // Edge sharpness boosts rim highlights & depth creases
-        const gxDiff = gx > 0 && gx < grid - 1 ? Math.abs(lums[i + 1] - lums[i - 1]) : 0;
-        const gyDiff = gy > 0 && gy < grid - 1 ? Math.abs(lums[i + grid] - lums[i - grid]) : 0;
-        const edge = Math.min(1, (gxDiff + gyDiff) * 2.2);
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: glCanvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+    } catch (err) {
+      return false;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setClearColor(0x000000, 0);
 
-        const lx = (gx + 0.5) * step - side / 2;
-        const ly = (gy + 0.5) * step - side / 2;
-        // 3D depth relief: nose/forehead/face/hands bulge forward toward viewer
-        const lz = subjectW * (34 + lum * 78) + edge * 22 - (1 - subjectW) * 32;
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(36, cw / Math.max(1, ch), 0.1, 40);
+    camera.position.set(0, 0, 5.35);
 
-        // Subtle dual-temperature rim lighting (cool cyan left, warm amber/crimson right)
-        const rimFactor = Math.min(1, edge * 1.15 + Math.max(0, distNorm - 0.56) * 0.72);
-        const warmSide = clamp((nx + 0.12) * 3.0, 0, 1);
-        const coolSide = clamp((-nx + 0.08) * 3.0, 0, 1);
-        const dr = Math.min(255, Math.round(r + rimFactor * (warmSide * 62 - coolSide * 10)));
-        const dg = Math.min(255, Math.round(g + rimFactor * (warmSide * 26 + coolSide * 38)));
-        const db = Math.min(255, Math.round(b + rimFactor * (coolSide * 74 - warmSide * 12)));
+    bustGroup = new THREE.Group();
+    scene.add(bustGroup);
 
-        const fade = distNorm > 0.82 ? Math.max(0, (1.0 - distNorm) / 0.18) : 1;
-        const ang = Math.atan2(ny, nx) + (Math.random() - 0.5) * 0.95;
-        const spread = side * (0.55 + Math.random() * 0.85);
+    // High-res portrait texture
+    portraitTex = new THREE.CanvasTexture(spriteCanvas);
+    portraitTex.minFilter = THREE.LinearMipmapLinearFilter;
+    portraitTex.magFilter = THREE.LinearFilter;
+    portraitTex.generateMipmaps = true;
+    portraitTex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 1);
+    portraitTex.needsUpdate = true;
 
-        particles.push({
-          lx,
-          ly,
-          lz,
-          hx: imgDrawRect.cx + lx,
-          hy: imgDrawRect.cy + ly,
-          x: reducedMotion() ? imgDrawRect.cx + lx : imgDrawRect.cx + Math.cos(ang) * spread,
-          y: reducedMotion() ? imgDrawRect.cy + ly : imgDrawRect.cy + Math.sin(ang) * spread,
-          vx: 0,
-          vy: 0,
-          r,
-          g,
-          b,
-          dr,
-          dg,
-          db,
-          lum,
-          subjectW,
-          edge,
-          rad: Math.max(1.25, step * (0.31 + lum * 0.29 + subjectW * 0.08)),
-          fade,
-          delay: 0.16 + Math.hypot(nx, ny) * 0.42 + Math.random() * 0.14
-        });
+    // Sample heavily smoothed luminance heightfield once on load
+    const seg = 96;
+    const gridN = seg + 1;
+    const hCanvas = document.createElement('canvas');
+    hCanvas.width = gridN;
+    hCanvas.height = gridN;
+    const hCtx = hCanvas.getContext('2d', { willReadFrequently: true });
+    hCtx.drawImage(spriteCanvas, 0, 0, gridN, gridN);
+    const hRaw = hCtx.getImageData(0, 0, gridN, gridN).data;
+    const lumField = new Float32Array(gridN * gridN);
+    for (let i = 0; i < gridN * gridN; i++) {
+      lumField[i] = (0.2126 * hRaw[i * 4] + 0.7152 * hRaw[i * 4 + 1] + 0.0722 * hRaw[i * 4 + 2]) / 255;
+    }
+    const smoothLum = smoothHeightfield(lumField, gridN, 3);
+
+    // 1. Sculpted 3D Bust Relief Mesh (96x96 smooth curved portrait medallion)
+    const bustSize = 2.38;
+    bustGeo = new THREE.PlaneGeometry(bustSize, bustSize, seg, seg);
+    const posAttr = bustGeo.attributes.position;
+    for (let gy = 0; gy < gridN; gy++) {
+      for (let gx = 0; gx < gridN; gx++) {
+        const i = gy * gridN + gx;
+        const nx = gx / seg - 0.5;
+        const ny = gy / seg - 0.5;
+        const rNorm = Math.hypot(nx / 0.49, ny / 0.49);
+        const inside = Math.max(0, 1 - Math.min(1, rNorm * rNorm));
+        // Gentle convex 3D sculpted bust + subtle Gaussian-smoothed anatomical relief (zero jagged tearing!)
+        const dome = Math.pow(inside, 0.78) * 0.44;
+        const centerFocus = Math.max(0, 1 - Math.hypot(nx / 0.30, (ny + 0.04) / 0.38));
+        const relief = (smoothLum[i] - 0.34) * centerFocus * 0.16;
+        posAttr.setZ(i, dome + relief);
+      }
+    }
+    bustGeo.computeVertexNormals();
+
+    // Custom GLSL Shader: razor-sharp photo texture + Fresnel dual-rim + dynamic specular + bright Flashlight!
+    bustMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: true,
+      uniforms: {
+        uTex: { value: portraitTex },
+        uOpacity: { value: 1.0 },
+        uIsFlash: { value: 0.0 },
+        uHasPtr: { value: 0.0 },
+        uBeamUv: { value: new THREE.Vector2(0.5, 0.5) },
+        uBeamRadius: { value: 0.46 },
+        uLightDir: { value: new THREE.Vector3(0.35, 0.25, 1.0) },
+        uTime: { value: 0.0 }
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        varying vec3 vNormal;
+        varying vec3 vViewPos;
+        void main() {
+          vUv = uv;
+          vNormal = normalize(normalMatrix * normal);
+          vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+          vViewPos = -mvPosition.xyz;
+          gl_Position = projectionMatrix * mvPosition;
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D uTex;
+        uniform float uOpacity;
+        uniform float uIsFlash;
+        uniform float uHasPtr;
+        uniform vec2 uBeamUv;
+        uniform float uBeamRadius;
+        uniform vec3 uLightDir;
+        uniform float uTime;
+        varying vec2 vUv;
+        varying vec3 vNormal;
+        varying vec3 vViewPos;
+
+        void main() {
+          vec2 centered = vUv - vec2(0.5);
+          float dist = length(centered);
+          // Feathered smooth medallion edge so zero hard square box ever shows
+          float edgeMask = 1.0 - smoothstep(0.42, 0.495, dist);
+          if (edgeMask < 0.01) discard;
+
+          vec3 col = texture2D(uTex, vUv).rgb;
+          // Crisp slight studio contrast lift (keeps Harshit's real skin tone natural & handsome!)
+          col = pow(max(col, vec3(0.0)), vec3(0.96)) * 1.06;
+
+          vec3 N = normalize(vNormal);
+          vec3 V = normalize(vViewPos);
+          float ndotv = max(dot(N, V), 0.0);
+
+          // Real 3D Fresnel dual-temperature studio rim light (cool cyan left, warm gold right)
+          float fresnel = pow(1.0 - ndotv, 2.35);
+          float leftRim = smoothstep(0.18, -0.70, N.x);
+          float rightRim = smoothstep(-0.18, 0.70, N.x);
+          vec3 rimCol = vec3(0.22, 0.74, 0.97) * leftRim * 0.58 + vec3(0.98, 0.72, 0.22) * rightRim * 0.68;
+          col += rimCol * fresnel;
+
+          // Subtle moving cursor specular sheen gliding over the sculpted 3D surface
+          vec3 L = normalize(uLightDir);
+          vec3 H = normalize(L + V);
+          float spec = pow(max(dot(N, H), 0.0), 28.0) * 0.14;
+          col += vec3(1.0, 0.96, 0.88) * spec;
+
+          // Soft perimeter vignette blending edge cleanly into obsidian backdrop
+          float vig = 1.0 - smoothstep(0.32, 0.495, dist) * 0.34;
+          col *= vig;
+
+          float alpha = edgeMask * uOpacity;
+
+          // Flashlight mode: pure black outside beam; BRIGHT, crystal-clear halogen illumination inside!
+          if (uIsFlash > 0.5) {
+            if (uHasPtr < 0.5) {
+              discard;
+            }
+            float bd = length(vUv - uBeamUv);
+            float inBeam = 1.0 - smoothstep(uBeamRadius * 0.12, uBeamRadius, bd);
+            if (inBeam < 0.01) discard;
+            float beamLift = pow(inBeam, 0.85);
+            // Warm studio halogen boost inside flashlight cone
+            col = col * (0.95 + beamLift * 0.48) + vec3(0.08, 0.06, 0.03) * beamLift;
+            alpha *= beamLift;
+          }
+
+          gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));
+        }
+      `
+    });
+
+    bustMesh = new THREE.Mesh(bustGeo, bustMat);
+    bustGroup.add(bustMesh);
+
+    // 2. Refined Holographic Fine 3D Point-Cloud Sculpture (click-morph & Scatter modes!)
+    const pGrid = cw < 640 ? 64 : 88;
+    const pCount = pGrid * pGrid;
+    const positions = new Float32Array(pCount * 3);
+    const colors = new Float32Array(pCount * 3);
+    fineBaseArr = new Float32Array(pCount * 3);
+    fineVelArr = new Float32Array(pCount * 3);
+
+    const pCanvas = document.createElement('canvas');
+    pCanvas.width = pGrid;
+    pCanvas.height = pGrid;
+    const pCtx = pCanvas.getContext('2d', { willReadFrequently: true });
+    pCtx.drawImage(spriteCanvas, 0, 0, pGrid, pGrid);
+    const pRaw = pCtx.getImageData(0, 0, pGrid, pGrid).data;
+
+    let ptr = 0;
+    for (let gy = 0; gy < pGrid; gy++) {
+      for (let gx = 0; gx < pGrid; gx++) {
+        const i = gy * pGrid + gx;
+        const nx = gx / (pGrid - 1) - 0.5;
+        const ny = 0.5 - gy / (pGrid - 1);
+        const rNorm = Math.hypot(nx / 0.48, ny / 0.48);
+        if (rNorm > 0.99) continue;
+
+        const r = pRaw[i * 4] / 255;
+        const g = pRaw[i * 4 + 1] / 255;
+        const b = pRaw[i * 4 + 2] / 255;
+        const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        if (lum < 0.04) continue;
+
+        const inside = Math.max(0, 1 - rNorm * rNorm);
+        const lx = nx * bustSize;
+        const ly = ny * bustSize;
+        const lz = Math.pow(inside, 0.78) * 0.46 + 0.03;
+
+        positions[ptr * 3] = lx;
+        positions[ptr * 3 + 1] = ly;
+        positions[ptr * 3 + 2] = lz;
+        fineBaseArr[ptr * 3] = lx;
+        fineBaseArr[ptr * 3 + 1] = ly;
+        fineBaseArr[ptr * 3 + 2] = lz;
+
+        // Subtle cool-left / warm-right studio tint matching Harshit's portrait
+        const warmBias = clamp((nx + 0.1) * 2.2, 0, 1);
+        const coolBias = clamp((-nx + 0.1) * 2.2, 0, 1);
+        colors[ptr * 3] = Math.min(1, r * 1.15 + warmBias * 0.18);
+        colors[ptr * 3 + 1] = Math.min(1, g * 1.12 + warmBias * 0.08 + coolBias * 0.08);
+        colors[ptr * 3 + 2] = Math.min(1, b * 1.15 + coolBias * 0.22);
+        ptr++;
       }
     }
 
-    // Painter's depth order (back-to-front baseline)
-    particles.sort((a, b) => a.lz - b.lz);
-    preparePortraitSprite();
-    buildWordMosaicTexture();
+    const ptGeo = new THREE.BufferGeometry();
+    finePosArr = positions.slice(0, ptr * 3);
+    fineBaseArr = fineBaseArr.slice(0, ptr * 3);
+    fineVelArr = fineVelArr.slice(0, ptr * 3);
+    ptGeo.setAttribute('position', new THREE.BufferAttribute(finePosArr, 3));
+    ptGeo.setAttribute('color', new THREE.BufferAttribute(colors.slice(0, ptr * 3), 3));
+
+    finePointsMat = new THREE.PointsMaterial({
+      size: cw < 640 ? 0.024 : 0.021,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.0,
+      sizeAttenuation: true,
+      depthWrite: false
+    });
+    finePoints = new THREE.Points(ptGeo, finePointsMat);
+    bustGroup.add(finePoints);
+
+    // 3. Sculpted Thin Metallic Medallion Rim Bezel hugging the 3D bust edge
+    const bezelGeo = new THREE.TorusGeometry(1.16, 0.015, 16, 128);
+    const bezelMat = new THREE.MeshBasicMaterial({
+      color: 0xe2e8f0,
+      transparent: true,
+      opacity: 0.36
+    });
+    ringBezel = new THREE.Mesh(bezelGeo, bezelMat);
+    ringBezel.position.z = 0.02;
+    bustGroup.add(ringBezel);
+
+    // 4. Two Whisper-Thin Outer 3D Halo Rings framing BEHIND the bust (never crossing Harshit's face!)
+    const orbitAGeo = new THREE.TorusGeometry(1.30, 0.009, 12, 128);
+    const orbitAMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.34
+    });
+    ringOrbitA = new THREE.Mesh(orbitAGeo, orbitAMat);
+    ringOrbitA.position.z = -0.26;
+    ringOrbitA.rotation.x = 0.32;
+    ringOrbitA.rotation.y = 0.22;
+    bustGroup.add(ringOrbitA);
+
+    const orbitBGeo = new THREE.TorusGeometry(1.42, 0.008, 12, 128);
+    const orbitBMat = new THREE.MeshBasicMaterial({
+      color: 0xfbbf24,
+      transparent: true,
+      opacity: 0.28
+    });
+    ringOrbitB = new THREE.Mesh(orbitBGeo, orbitBMat);
+    ringOrbitB.position.z = -0.42;
+    ringOrbitB.rotation.x = -0.28;
+    ringOrbitB.rotation.y = -0.34;
+    bustGroup.add(ringOrbitB);
+
+    // 5. Delicate Floating 3D Star/Dust Halo orbiting around the bust
+    const starCount = 220;
+    const starPos = new Float32Array(starCount * 3);
+    const starCol = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      const th = Math.random() * Math.PI * 2;
+      const ph = Math.acos(2 * Math.random() - 1);
+      const rad = 1.55 + Math.random() * 0.95;
+      starPos[i * 3] = rad * Math.sin(ph) * Math.cos(th);
+      starPos[i * 3 + 1] = rad * Math.cos(ph) * 0.85;
+      starPos[i * 3 + 2] = rad * Math.sin(ph) * Math.sin(th);
+      if (i % 2 === 0) {
+        starCol[i * 3] = 0.98; starCol[i * 3 + 1] = 0.78; starCol[i * 3 + 2] = 0.38;
+      } else {
+        starCol[i * 3] = 0.49; starCol[i * 3 + 1] = 0.83; starCol[i * 3 + 2] = 0.99;
+      }
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+    haloStars = new THREE.Points(starGeo, new THREE.PointsMaterial({
+      size: 0.025,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.55,
+      depthWrite: false
+    }));
+    bustGroup.add(haloStars);
+
+    threeOk = true;
+    updateCameraFraming();
+    return true;
   }
 
   function resizeCanvases() {
-    if (!canvas || !bgCanvas || !mosaicCanvas || !transCanvas || !inkLayerCanvas) return;
+    if (!bgCanvas || !mosaicCanvas || !canvas2d || !transCanvas || !inkLayerCanvas) return;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     cw = window.innerWidth;
     ch = window.innerHeight;
 
-    [bgCanvas, mosaicCanvas, canvas, inkLayerCanvas, transCanvas].forEach((el) => {
+    [bgCanvas, mosaicCanvas, canvas2d, inkLayerCanvas, transCanvas].forEach((el) => {
       el.width = Math.floor(cw * dpr);
       el.height = Math.floor(ch * dpr);
       el.style.width = `${cw}px`;
@@ -328,21 +547,13 @@
     });
     bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     mosaicCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
     inkLayerCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     transCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    if (!flashMaskCanvas) flashMaskCanvas = document.createElement('canvas');
-    flashMaskCanvas.width = Math.floor(cw);
-    flashMaskCanvas.height = Math.floor(ch);
-    flashMaskCtx = flashMaskCanvas.getContext('2d');
-
     initAmbientDust();
-    if (avatarReady) {
-      samplePortrait();
-    } else {
-      buildWordMosaicTexture();
-    }
+    buildWordMosaicTexture();
+    updateCameraFraming();
   }
 
   function drawAmbientDust() {
@@ -356,89 +567,59 @@
       if (d.x > cw + 10) d.x = -10;
 
       bgCtx.fillStyle = d.warm
-        ? `rgba(251, 191, 36, ${(d.alpha * 0.56).toFixed(3)})`
-        : `rgba(125, 211, 252, ${(d.alpha * 0.52).toFixed(3)})`;
+        ? `rgba(251, 191, 36, ${(d.alpha * 0.52).toFixed(3)})`
+        : `rgba(125, 211, 252, ${(d.alpha * 0.48).toFixed(3)})`;
       bgCtx.beginPath();
       bgCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
       bgCtx.fill();
     }
   }
 
-  function drawWordMosaicLayer(elapsedSec, isFlashlightIdle, isFlashlightActive, beamRadius) {
+  function drawWordMosaicLayer(elapsedSec, isFlashlightIdle, isFlashlightActive) {
     mosaicCtx.clearRect(0, 0, cw, ch);
     if (!mosaicTex || isFlashlightIdle) return;
 
     const rm = reducedMotion();
-    // Smooth cinematic camera pull-out inspired by @giftiee.in
-    const pullT = rm ? 1 : clamp(elapsedSec / 2.6, 0, 1);
+    const pullT = rm ? 1 : clamp(elapsedSec / 2.2, 0, 1);
     const pullEase = 1 - Math.pow(1 - pullT, 3);
-    const scale = 1.28 - pullEase * 0.28;
-    const shiftX = -normX * 14;
-    const shiftY = -normY * 10;
+    const scale = 1.18 - pullEase * 0.18;
 
     mosaicCtx.save();
-    mosaicCtx.translate(cw * 0.5 + shiftX, ch * 0.5 + shiftY);
+    mosaicCtx.translate(cw * 0.5 - normX * 12, ch * 0.5 - normY * 8);
     mosaicCtx.scale(scale, scale);
-    mosaicCtx.globalAlpha = isFlashlightActive ? 0.16 : 0.72 * Math.min(1, elapsedSec * 1.15);
+    mosaicCtx.globalAlpha = isFlashlightActive ? 0.14 : 0.65 * Math.min(1, elapsedSec * 1.4);
     mosaicCtx.drawImage(mosaicTex, -cw * 0.5, -ch * 0.5, cw, ch);
     mosaicCtx.restore();
-
-    // Warm golden interactive word-glow spotlight beneath cursor
-    if (hasPointerMoved && !isFlashlightIdle) {
-      const glowR = isFlashlightActive ? beamRadius * 0.92 : 190;
-      mosaicCtx.save();
-      const g = mosaicCtx.createRadialGradient(ptrX, ptrY, 8, ptrX, ptrY, glowR);
-      g.addColorStop(0, isFlashlightActive ? 'rgba(255, 240, 195, 0.20)' : 'rgba(251, 191, 36, 0.16)');
-      g.addColorStop(0.55, 'rgba(245, 158, 11, 0.05)');
-      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      mosaicCtx.fillStyle = g;
-      mosaicCtx.fillRect(0, 0, cw, ch);
-      mosaicCtx.restore();
-    }
   }
 
   function updateWordmarkParallax() {
     if (!lockupEl || !rimAuraEl) return;
-    lockupEl.style.setProperty('--wm-x', `${(-normX * 26).toFixed(1)}px`);
-    lockupEl.style.setProperty('--wm-y', `${(-normY * 16).toFixed(1)}px`);
-    lockupEl.style.setProperty('--wm-ry', `${(normX * 7).toFixed(2)}deg`);
-    lockupEl.style.setProperty('--wm-rx', `${(-normY * 5).toFixed(2)}deg`);
-    rimAuraEl.style.setProperty('--aura-x', `${(normX * 18).toFixed(1)}px`);
-    rimAuraEl.style.setProperty('--aura-y', `${(normY * 12).toFixed(1)}px`);
-  }
-
-  function drawTiltedPhotoSprite(targetCtx, alpha, clipToBeam, beamRadius) {
-    if (!spriteCanvas || alpha <= 0.01) return;
-    const { cx, cy, size } = imgDrawRect;
-
-    targetCtx.save();
-    targetCtx.translate(cx + curYaw * 48, cy - curPitch * 36);
-    // Subtle 3D foreshortening matching the dot sculpture's yaw/pitch
-    const sx = 1 - Math.abs(curYaw) * 0.14;
-    const sy = 1 - Math.abs(curPitch) * 0.12;
-    targetCtx.transform(sx, curPitch * 0.08, -curYaw * 0.08, sy, 0, 0);
-
-    // Subtle dual-rim halo framing the crisp 3D-tilting portrait
-    if (!clipToBeam) {
-      targetCtx.shadowColor = curYaw >= 0 ? 'rgba(245, 158, 11, 0.42)' : 'rgba(56, 189, 248, 0.42)';
-      targetCtx.shadowBlur = 46;
-    }
-    targetCtx.globalAlpha = alpha;
-    targetCtx.drawImage(spriteCanvas, -size * 0.5, -size * 0.5, size, size);
-    targetCtx.restore();
+    lockupEl.style.setProperty('--wm-x', `${(-normX * 22).toFixed(1)}px`);
+    lockupEl.style.setProperty('--wm-y', `${(-normY * 14).toFixed(1)}px`);
+    lockupEl.style.setProperty('--wm-ry', `${(normX * 5).toFixed(2)}deg`);
+    lockupEl.style.setProperty('--wm-rx', `${(-normY * 3.5).toFixed(2)}deg`);
+    rimAuraEl.style.setProperty('--aura-x', `${(normX * 16).toFixed(1)}px`);
+    rimAuraEl.style.setProperty('--aura-y', `${(normY * 10).toFixed(1)}px`);
   }
 
   function drawInkPhotoMode(now) {
-    ctx.clearRect(0, 0, cw, ch);
+    ctx2d.clearRect(0, 0, cw, ch);
     inkLayerCtx.clearRect(0, 0, cw, ch);
     if (!spriteCanvas) return;
 
     const { cx, cy, size } = imgDrawRect;
-    drawTiltedPhotoSprite(ctx, 1, false, 0);
+    ctx2d.save();
+    ctx2d.translate(cx + curYaw * 36, cy - curPitch * 28);
+    ctx2d.transform(1 - Math.abs(curYaw) * 0.12, curPitch * 0.06, -curYaw * 0.06, 1 - Math.abs(curPitch) * 0.10, 0, 0);
+    ctx2d.beginPath();
+    ctx2d.arc(0, 0, size * 0.49, 0, Math.PI * 2);
+    ctx2d.clip();
+    ctx2d.drawImage(spriteCanvas, -size * 0.5, -size * 0.5, size, size);
+    ctx2d.restore();
 
     inkLayerCtx.save();
     inkLayerCtx.beginPath();
-    inkLayerCtx.arc(cx + curYaw * 48, cy - curPitch * 36, size * 0.495, 0, Math.PI * 2);
+    inkLayerCtx.arc(cx + curYaw * 36, cy - curPitch * 28, size * 0.495, 0, Math.PI * 2);
     inkLayerCtx.fillStyle = 'rgba(2, 4, 9, 0.96)';
     inkLayerCtx.fill();
 
@@ -457,7 +638,7 @@
       const lobes = 18;
       for (let k = 0; k <= lobes; k++) {
         const ang = (k / lobes) * Math.PI * 2;
-        const wob = 1 + Math.sin(ang * 4 + dr.seed) * 0.17 + Math.cos(ang * 7 - dr.seed * 1.4) * 0.08;
+        const wob = 1 + Math.sin(ang * 4 + dr.seed) * 0.16 + Math.cos(ang * 7 - dr.seed * 1.4) * 0.08;
         const vx = dr.x + Math.cos(ang) * rad * wob;
         const vy = dr.y + Math.sin(ang) * rad * wob;
         if (k === 0) inkLayerCtx.moveTo(vx, vy);
@@ -468,28 +649,27 @@
     }
     inkLayerCtx.restore();
 
-    ctx.strokeStyle = 'rgba(251, 191, 36, 0.20)';
-    ctx.lineWidth = 1.25;
-    ctx.beginPath();
-    ctx.arc(cx + curYaw * 48, cy - curPitch * 36, size * 0.49, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx2d.strokeStyle = 'rgba(251, 191, 36, 0.28)';
+    ctx2d.lineWidth = 1.5;
+    ctx2d.beginPath();
+    ctx2d.arc(cx + curYaw * 36, cy - curPitch * 28, size * 0.49, 0, Math.PI * 2);
+    ctx2d.stroke();
 
-    ctx.drawImage(inkLayerCanvas, 0, 0, cw, ch);
+    ctx2d.drawImage(inkLayerCanvas, 0, 0, cw, ch);
   }
 
   function updateFocusWordPill() {
-    if (!focusPillEl || !hasPointerMoved || activeMode === 'flashlight' && !hasPointerMoved) return;
-    if (cw < 640 || !wordMap.length) {
+    if (!focusPillEl || !hasPointerMoved || !wordMap.length) return;
+    if (cw < 640) {
       focusPillEl.classList.remove('visible');
       return;
     }
     const distFromCenter = Math.hypot(ptrX - imgDrawRect.cx, ptrY - imgDrawRect.cy);
-    if (distFromCenter > imgDrawRect.size * 0.56) {
+    if (distFromCenter > imgDrawRect.size * 0.68) {
       focusPillEl.classList.remove('visible');
       return;
     }
 
-    // Pick closest keyword gracefully
     let bestIdx = -1;
     let bestD = 90;
     for (let i = 0; i < wordMap.length; i += 3) {
@@ -506,8 +686,47 @@
     pillHideTimer = setTimeout(() => focusPillEl.classList.remove('visible'), 1400);
   }
 
+  function updateFineParticlesScatter(isScatter, ptrLocalX, ptrLocalY, rm) {
+    if (!finePoints || !finePosArr || !fineBaseArr || !fineVelArr) return;
+    const count = fineBaseArr.length / 3;
+    const repelR = 0.68;
+
+    for (let i = 0; i < count; i++) {
+      const i3 = i * 3;
+      const bx = fineBaseArr[i3];
+      const by = fineBaseArr[i3 + 1];
+      const bz = fineBaseArr[i3 + 2];
+
+      if (isScatter && hasPointerMoved && !rm) {
+        const dx = finePosArr[i3] - ptrLocalX;
+        const dy = finePosArr[i3 + 1] - ptrLocalY;
+        const dist = Math.hypot(dx, dy);
+        if (dist < repelR && dist > 0.001) {
+          const force = ((repelR - dist) / repelR) * 0.055;
+          fineVelArr[i3] += (dx / dist) * force;
+          fineVelArr[i3 + 1] += (dy / dist) * force;
+          fineVelArr[i3 + 2] += force * 0.7;
+        }
+        fineVelArr[i3] += (bx - finePosArr[i3]) * 0.065;
+        fineVelArr[i3 + 1] += (by - finePosArr[i3 + 1]) * 0.065;
+        fineVelArr[i3 + 2] += (bz - finePosArr[i3 + 2]) * 0.065;
+        fineVelArr[i3] *= 0.84;
+        fineVelArr[i3 + 1] *= 0.84;
+        fineVelArr[i3 + 2] *= 0.84;
+        finePosArr[i3] += fineVelArr[i3];
+        finePosArr[i3 + 1] += fineVelArr[i3 + 1];
+        finePosArr[i3 + 2] += fineVelArr[i3 + 2];
+      } else {
+        finePosArr[i3] += (bx - finePosArr[i3]) * 0.16;
+        finePosArr[i3 + 1] += (by - finePosArr[i3 + 1]) * 0.16;
+        finePosArr[i3 + 2] += (bz - finePosArr[i3 + 2]) * 0.16;
+      }
+    }
+    finePoints.geometry.attributes.position.needsUpdate = true;
+  }
+
   function drawFrame(now) {
-    if (!isOpen || !ctx) {
+    if (!isOpen) {
       rafId = null;
       return;
     }
@@ -517,171 +736,122 @@
     const elapsedSec = (now - openStartTime) / 1000;
     if (beamPulse > 0.01) beamPulse *= 0.93;
 
-    // Smooth 3D cursor tracking (yaw & pitch) — idle gentle breathing float before cursor moves
-    const idleYaw = Math.sin(now * 0.00055) * 0.10;
+    // Smooth 3D head/bust rotation following user cursor (±22° yaw, ±14° pitch)
+    const idleYaw = Math.sin(now * 0.00055) * 0.11;
     const idlePitch = Math.cos(now * 0.00042) * 0.055;
-    const targetYaw = hasPointerMoved ? clamp(normX * 0.58, -0.36, 0.36) : idleYaw;
-    const targetPitch = hasPointerMoved ? clamp(-normY * 0.38, -0.24, 0.24) : idlePitch;
-    curYaw += (targetYaw - curYaw) * (rm ? 1 : 0.09);
-    curPitch += (targetPitch - curPitch) * (rm ? 1 : 0.09);
+    const targetYaw = hasPointerMoved ? clamp(normX * 0.42, -0.38, 0.38) : idleYaw;
+    const targetPitch = hasPointerMoved ? clamp(normY * 0.28, -0.24, 0.24) : idlePitch;
+    curYaw += (targetYaw - curYaw) * (rm ? 1 : 0.085);
+    curPitch += (targetPitch - curPitch) * (rm ? 1 : 0.085);
 
-    // Smooth click-to-dissolve morph between 3D dot sculpture & crisp real portrait
-    photoMorph += (photoTarget - photoMorph) * (rm ? 1 : 0.095);
+    morphVal += (morphTarget - morphVal) * (rm ? 1 : 0.09);
 
     const isFlashlight = activeMode === 'flashlight';
     const isScatter = activeMode === 'scatter';
+    const isInk = activeMode === 'ink';
     const isFlashlightIdle = isFlashlight && !hasPointerMoved;
     portalEl.classList.toggle('is-flashlight-idle', isFlashlightIdle);
 
-    // Much brighter, wider halogen studio beam for Flashlight mode!
-    const beamRadius = (cw < 640 ? 225 : 315) + beamPulse * 120;
-
     drawAmbientDust();
-    drawWordMosaicLayer(elapsedSec, isFlashlightIdle, isFlashlight, beamRadius);
+    drawWordMosaicLayer(elapsedSec, isFlashlightIdle, isFlashlight);
     updateWordmarkParallax();
 
-    if (activeMode === 'ink') {
+    ctx2d.clearRect(0, 0, cw, ch);
+
+    if (isInk) {
+      if (glCanvas) glCanvas.style.visibility = 'hidden';
       drawInkPhotoMode(now);
       return;
     }
+    if (glCanvas) glCanvas.style.visibility = 'visible';
 
-    ctx.clearRect(0, 0, cw, ch);
-
-    // Subtle pulsing torch center ring when flashlight hasn't moved yet so visitor knows immediately to sweep!
+    // Subtle pulsing torch reticle when Flashlight hasn't moved yet
     if (isFlashlightIdle) {
       const pulse = 0.5 + 0.5 * Math.sin(now * 0.004);
-      ctx.save();
-      ctx.strokeStyle = `rgba(253, 230, 138, ${(0.22 + pulse * 0.28).toFixed(3)})`;
-      ctx.lineWidth = 1.25;
-      ctx.beginPath();
-      ctx.arc(cw * 0.5, ch * 0.5, 22 + pulse * 10, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = `rgba(255, 250, 240, ${(0.35 + pulse * 0.35).toFixed(3)})`;
-      ctx.beginPath();
-      ctx.arc(cw * 0.5, ch * 0.5, 3.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      return;
+      ctx2d.save();
+      ctx2d.strokeStyle = `rgba(253, 230, 138, ${(0.28 + pulse * 0.32).toFixed(3)})`;
+      ctx2d.lineWidth = 1.4;
+      ctx2d.beginPath();
+      ctx2d.arc(cw * 0.5, ch * 0.5, 22 + pulse * 10, 0, Math.PI * 2);
+      ctx2d.stroke();
+      ctx2d.fillStyle = `rgba(255, 250, 240, ${(0.45 + pulse * 0.35).toFixed(3)})`;
+      ctx2d.beginPath();
+      ctx2d.arc(cw * 0.5, ch * 0.5, 3.2, 0, Math.PI * 2);
+      ctx2d.fill();
+      ctx2d.restore();
     }
 
-    // 1. Bright Halogen Beam Glow & Masked Crisp Real-Face Undertone inside Flashlight cone!
+    // Soft bright halogen glow cone on 2D canvas behind/around 3D face when Flashlight moves
     if (isFlashlight && hasPointerMoved) {
-      // Mask crisp portrait smoothly inside the bright flashlight cone so Harshit's eyes/face pop unmistakably
-      if (spriteCanvas && flashMaskCtx) {
-        flashMaskCtx.clearRect(0, 0, cw, ch);
-        drawTiltedPhotoSprite(flashMaskCtx, 0.72, true, beamRadius);
-        flashMaskCtx.globalCompositeOperation = 'destination-in';
-        const mGrad = flashMaskCtx.createRadialGradient(ptrX, ptrY, 12, ptrX, ptrY, beamRadius * 0.96);
-        mGrad.addColorStop(0, 'rgba(255,255,255,0.95)');
-        mGrad.addColorStop(0.55, 'rgba(255,255,255,0.68)');
-        mGrad.addColorStop(0.84, 'rgba(255,255,255,0.18)');
-        mGrad.addColorStop(1, 'rgba(255,255,255,0)');
-        flashMaskCtx.fillStyle = mGrad;
-        flashMaskCtx.fillRect(0, 0, cw, ch);
-        flashMaskCtx.globalCompositeOperation = 'source-over';
-        ctx.drawImage(flashMaskCanvas, 0, 0, cw, ch);
-      }
-
-      // Vivid studio halogen spotlight glow cone
-      const fGrad = ctx.createRadialGradient(ptrX, ptrY, 10, ptrX, ptrY, beamRadius * 1.12);
-      fGrad.addColorStop(0, 'rgba(255, 250, 240, 0.34)');
-      fGrad.addColorStop(0.32, 'rgba(253, 224, 71, 0.14)');
-      fGrad.addColorStop(0.65, 'rgba(245, 158, 11, 0.055)');
-      fGrad.addColorStop(1, 'rgba(2, 4, 8, 0)');
-      ctx.fillStyle = fGrad;
-      ctx.fillRect(0, 0, cw, ch);
+      const bRad = (cw < 640 ? 225 : 320) + beamPulse * 110;
+      const g = ctx2d.createRadialGradient(ptrX, ptrY, 10, ptrX, ptrY, bRad);
+      g.addColorStop(0, 'rgba(255, 249, 235, 0.24)');
+      g.addColorStop(0.45, 'rgba(251, 191, 36, 0.09)');
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx2d.fillStyle = g;
+      ctx2d.fillRect(0, 0, cw, ch);
     }
 
-    // 2. If user clicked the face to morph into real photo in 3D Face / Scatter mode, draw crisp tilted photo behind fading dots
-    if (!isFlashlight && photoMorph > 0.02) {
-      drawTiltedPhotoSprite(ctx, photoMorph, false, 0);
-    }
+    // Render True Three.js 3D Face Bust Model!
+    if (threeOk && renderer && scene && camera && bustGroup && bustMat) {
+      bustGroup.rotation.y = curYaw;
+      bustGroup.rotation.x = curPitch;
+      bustGroup.position.y = (cw < 640 ? 0.10 : 0.14) + (rm ? 0 : Math.sin(now * 0.0012) * 0.032);
 
-    // 3. Draw 3D Perspective-Rotated Dot Sculpture (follows cursor smoothly in Yaw & Pitch!)
-    const cosY = Math.cos(curYaw);
-    const sinY = Math.sin(curYaw);
-    const cosX = Math.cos(curPitch);
-    const sinX = Math.sin(curPitch);
-    const fov = 760;
-    const dotGlobalAlpha = isFlashlight ? 1 : (1 - photoMorph * 0.92);
-
-    if (dotGlobalAlpha > 0.02) {
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-
-        // Rotate 3D bust coordinates (lx, ly, lz) by cursor-driven yaw/pitch
-        const x1 = p.lx * cosY + p.lz * sinY;
-        const z1 = -p.lx * sinY + p.lz * cosY;
-        const y2 = p.ly * cosX - z1 * sinX;
-        const z2 = p.ly * sinX + z1 * cosX;
-        const persp = fov / (fov - z2);
-        const projX = imgDrawRect.cx + x1 * persp;
-        const projY = imgDrawRect.cy + y2 * persp;
-
-        if (!rm && elapsedSec < 1.35) {
-          const t = clamp((elapsedSec - p.delay) / 0.62, 0, 1);
-          const ease = 1 - Math.pow(1 - t, 3.2);
-          if (t > 0) {
-            p.x += (projX - p.x) * (0.14 + ease * 0.26);
-            p.y += (projY - p.y) * (0.14 + ease * 0.26);
-          }
-        } else if (isScatter && !rm) {
-          const dx = p.x - ptrX;
-          const dy = p.y - ptrY;
-          const dist = Math.hypot(dx, dy);
-          const repelR = cw < 640 ? 105 : 155;
-          if (dist < repelR && dist > 0.1) {
-            const force = ((repelR - dist) / repelR) * 8.6;
-            p.vx += (dx / dist) * force;
-            p.vy += (dy / dist) * force;
-          }
-          p.vx += (projX - p.x) * 0.085;
-          p.vy += (projY - p.y) * 0.085;
-          p.vx *= 0.82;
-          p.vy *= 0.82;
-          p.x += p.vx;
-          p.y += p.vy;
-        } else {
-          p.x += (projX - p.x) * 0.24;
-          p.y += (projY - p.y) * 0.24;
-        }
-
-        const assembleFade = rm ? 1 : clamp((elapsedSec - p.delay) / 0.48, 0, 1);
-        let alpha = p.fade * assembleFade * dotGlobalAlpha;
-        let radius = p.rad * persp;
-        let cr = p.dr;
-        let cg = p.dg;
-        let cb = p.db;
-
-        if (isFlashlight) {
-          const dist = Math.hypot(p.x - ptrX, p.y - ptrY);
-          if (dist >= beamRadius) continue; // pitch black outside the flashlight cone!
-          const inBeam = 1 - dist / beamRadius;
-          const eased = Math.pow(inBeam, 1.08);
-          alpha = p.fade * assembleFade * eased;
-          radius = p.rad * persp * (0.85 + eased * 0.55);
-          // Warm halogen exposure boost inside beam so face reads brightly & crisply
-          const boost = 1 + eased * 0.42;
-          cr = Math.min(255, Math.round(p.dr * boost + 26 * eased));
-          cg = Math.min(255, Math.round(p.dg * boost + 18 * eased));
-          cb = Math.min(255, Math.round(p.db * boost + 8 * eased));
-        } else if (isScatter) {
-          const disp = Math.min(1, Math.hypot(p.x - projX, p.y - projY) / 65);
-          radius = p.rad * persp * (0.95 + disp * 0.34);
-          alpha = p.fade * assembleFade * (0.82 + disp * 0.18) * dotGlobalAlpha;
-        } else {
-          // 3D Face sculpture mode: subtle specular boost on forward-facing features + rim edge pop
-          const depthLift = clamp((z2 + 30) / 110, 0, 1);
-          alpha *= (0.48 + depthLift * 0.52);
-          radius *= (0.86 + depthLift * 0.28);
-        }
-
-        if (alpha < 0.025) continue;
-        ctx.fillStyle = `rgba(${cr},${cg},${cb},${alpha.toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
-        ctx.fill();
+      // Subtle gyroscopic halo motion safely BEHIND the 3D bust (never crosses Harshit's face!)
+      if (ringOrbitA) {
+        ringOrbitA.rotation.x = 0.28 + Math.sin(now * 0.00052) * 0.12;
+        ringOrbitA.rotation.y = 0.22 + Math.cos(now * 0.00041) * 0.16;
       }
+      if (ringOrbitB) {
+        ringOrbitB.rotation.x = -0.24 + Math.cos(now * 0.00045) * 0.12;
+        ringOrbitB.rotation.y = -0.28 + Math.sin(now * 0.00036) * 0.16;
+      }
+      if (haloStars) haloStars.rotation.y = now * 0.00018;
+
+      const showRings = !isFlashlightIdle && !isFlashlight;
+      if (ringBezel) ringBezel.visible = showRings && morphVal < 0.85;
+      if (ringOrbitA) ringOrbitA.visible = showRings;
+      if (ringOrbitB) ringOrbitB.visible = showRings;
+      if (haloStars) haloStars.visible = !isFlashlightIdle;
+
+      // Project pointer cleanly into bust UV (0..1) and local 3D coordinates for Flashlight / Scatter
+      const bu = clamp((ptrX - imgDrawRect.x) / Math.max(1, imgDrawRect.size), -0.5, 1.5);
+      const bv = clamp(1.0 - (ptrY - imgDrawRect.y) / Math.max(1, imgDrawRect.size), -0.5, 1.5);
+      bustMat.uniforms.uBeamUv.value.set(bu, bv);
+      bustMat.uniforms.uBeamRadius.value = (cw < 640 ? 0.62 : 0.50) + beamPulse * 0.16;
+      bustMat.uniforms.uIsFlash.value = isFlashlight ? 1.0 : 0.0;
+      bustMat.uniforms.uHasPtr.value = hasPointerMoved ? 1.0 : 0.0;
+      bustMat.uniforms.uLightDir.value.set(normX * 0.75 + 0.18, -normY * 0.55 + 0.25, 1.0);
+      bustMat.uniforms.uTime.value = elapsedSec;
+
+      if (isScatter) {
+        bustMat.uniforms.uOpacity.value = 0.0;
+        finePointsMat.opacity = 1.0;
+        const lx = (bu - 0.5) * 2.38;
+        const ly = (bv - 0.5) * 2.38;
+        updateFineParticlesScatter(true, lx, ly, rm);
+      } else if (isFlashlight) {
+        bustMat.uniforms.uOpacity.value = 1.0;
+        finePointsMat.opacity = 0.0;
+      } else {
+        // Default 3D Face Model (morphs cleanly between crisp sculpted bust <-> fine holographic point cloud on click!)
+        bustMat.uniforms.uOpacity.value = Math.max(0, 1 - morphVal * 1.08);
+        finePointsMat.opacity = clamp(morphVal * 1.15, 0, 0.96);
+        if (morphVal > 0.02) updateFineParticlesScatter(false, 0, 0, rm);
+      }
+
+      renderer.render(scene, camera);
+    } else if (spriteCanvas && !isFlashlightIdle) {
+      // Crisp 2.5D Fallback if WebGL disabled
+      const { cx, cy, size } = imgDrawRect;
+      ctx2d.save();
+      ctx2d.translate(cx + curYaw * 36, cy - curPitch * 28);
+      ctx2d.beginPath();
+      ctx2d.arc(0, 0, size * 0.48, 0, Math.PI * 2);
+      ctx2d.clip();
+      ctx2d.drawImage(spriteCanvas, -size * 0.5, -size * 0.5, size, size);
+      ctx2d.restore();
     }
   }
 
@@ -699,18 +869,6 @@
     document.body.classList.remove('intro-active');
     if (railEl) railEl.classList.remove('open');
     if (focusPillEl) focusPillEl.classList.remove('visible');
-    if (crackSvg) {
-      crackSvg.innerHTML = '';
-      crackSvg.classList.remove('visible');
-    }
-    if (shardLayer) {
-      shardLayer.innerHTML = '';
-      shardLayer.style.display = 'none';
-    }
-    if (silkLayer) {
-      silkLayer.classList.remove('sweeping');
-      silkLayer.style.display = 'none';
-    }
     transCtx.clearRect(0, 0, cw, ch);
     transCanvas.style.display = 'none';
     isOpen = false;
@@ -724,9 +882,6 @@
     window.dispatchEvent(new CustomEvent('portfolio-intro-complete'));
   }
 
-  /**
-   * Realistic Slower Canvas Exit: Paper Burn (3400ms) or Sumi-e Ink Curtain (2900ms)
-   */
   function runCanvasMaskExit(kind, originX, originY) {
     const myToken = ++exitToken;
     clearExitTimers();
@@ -737,7 +892,6 @@
     burnEmbers = [];
     burnSmoke = [];
 
-    // Precompute ragged multi-octave paper-fiber harmonic phases so burn edge looks authentically torn
     const p1 = Math.random() * 6.28;
     const p2 = Math.random() * 6.28;
     const p3 = Math.random() * 6.28;
@@ -776,7 +930,6 @@
     function step(now) {
       if (myToken !== exitToken) return;
       const p = clamp((now - start) / duration, 0, 1);
-      // Heavy realistic start-slow, swell, settle curve
       const ease = p < 0.35 ? 2.1 * p * p : 1 - Math.pow(1 - p, 2.25);
       const radius = ease * maxR;
 
@@ -784,7 +937,6 @@
       transCtx.fillStyle = kind === 'burn' ? '#070606' : '#020408';
       transCtx.fillRect(0, 0, cw, ch);
 
-      // Cut transparent reveal window
       transCtx.save();
       transCtx.globalCompositeOperation = 'destination-out';
       tracePath(transCtx, radius, p, 0);
@@ -793,21 +945,17 @@
 
       if (kind === 'burn') {
         const flicker = 0.85 + Math.sin(now * 0.022) * 0.12 + Math.cos(now * 0.037) * 0.08;
-
-        // 1. Heat-scorch warm brown stain halo ahead of the flames
         transCtx.save();
         transCtx.strokeStyle = `rgba(92, 42, 16, ${(0.55 * (1 - p * 0.35)).toFixed(3)})`;
         transCtx.lineWidth = Math.max(18, 72 * (1 - p * 0.3));
         tracePath(transCtx, radius, p, 22);
         transCtx.stroke();
 
-        // 2. Curled carbonized black ash rim
         transCtx.strokeStyle = `rgba(10, 8, 7, ${(0.96 * (1 - p * 0.25)).toFixed(3)})`;
         transCtx.lineWidth = Math.max(10, 34 * (1 - p * 0.4));
         tracePath(transCtx, radius, p, 6);
         transCtx.stroke();
 
-        // 3. Flickering crimson-orange combustion band
         transCtx.strokeStyle = `rgba(234, 88, 12, ${(0.92 * flicker * (1 - p * 0.15)).toFixed(3)})`;
         transCtx.lineWidth = Math.max(6, 22 * (1 - p * 0.45));
         transCtx.shadowColor = '#DC2626';
@@ -815,7 +963,6 @@
         tracePath(transCtx, radius, p, 1);
         transCtx.stroke();
 
-        // 4. White-gold intense ignition core line right on the tear edge
         transCtx.strokeStyle = `rgba(254, 240, 138, ${(0.95 * flicker * (1 - p * 0.2)).toFixed(3)})`;
         transCtx.lineWidth = Math.max(2, 6 * (1 - p * 0.5));
         transCtx.shadowColor = '#F59E0B';
@@ -824,69 +971,36 @@
         transCtx.stroke();
         transCtx.restore();
 
-        // 5. Spawn rising translucent smoke puffs + drifting glowing embers
         if (p < 0.88 && radius > 12) {
           for (let s = 0; s < 2; s++) {
             const ang = Math.random() * Math.PI * 2;
             const rr = raggedRadius(radius, ang, p) + 8;
-            burnSmoke.push({
-              x: originX + Math.cos(ang) * rr,
-              y: originY + Math.sin(ang) * rr,
-              vx: (Math.random() - 0.5) * 0.7,
-              vy: -0.55 - Math.random() * 1.15,
-              r: 18 + Math.random() * 24,
-              life: 1
-            });
+            burnSmoke.push({ x: originX + Math.cos(ang) * rr, y: originY + Math.sin(ang) * rr, vx: (Math.random() - 0.5) * 0.7, vy: -0.55 - Math.random() * 1.15, r: 18 + Math.random() * 24, life: 1 });
           }
           for (let e = 0; e < 4; e++) {
             const ang = Math.random() * Math.PI * 2;
             const rr = raggedRadius(radius, ang, p);
-            burnEmbers.push({
-              x: originX + Math.cos(ang) * rr,
-              y: originY + Math.sin(ang) * rr,
-              vx: (Math.random() - 0.5) * 2.2,
-              vy: -1.1 - Math.random() * 2.6,
-              drift: (Math.random() - 0.5) * 0.08,
-              size: 1.4 + Math.random() * 2.2,
-              life: 1
-            });
+            burnEmbers.push({ x: originX + Math.cos(ang) * rr, y: originY + Math.sin(ang) * rr, vx: (Math.random() - 0.5) * 2.2, vy: -1.1 - Math.random() * 2.6, drift: (Math.random() - 0.5) * 0.08, size: 1.4 + Math.random() * 2.2, life: 1 });
           }
         }
-
-        // Draw smoke wisps first
         for (let i = burnSmoke.length - 1; i >= 0; i--) {
           const sm = burnSmoke[i];
-          sm.x += sm.vx;
-          sm.y += sm.vy;
-          sm.r += 0.55;
-          sm.life -= 0.015;
+          sm.x += sm.vx; sm.y += sm.vy; sm.r += 0.55; sm.life -= 0.015;
           if (sm.life <= 0) { burnSmoke.splice(i, 1); continue; }
           const sg = transCtx.createRadialGradient(sm.x, sm.y, 2, sm.x, sm.y, sm.r);
           sg.addColorStop(0, `rgba(28, 22, 18, ${(sm.life * 0.24).toFixed(3)})`);
           sg.addColorStop(1, 'rgba(28, 22, 18, 0)');
           transCtx.fillStyle = sg;
-          transCtx.beginPath();
-          transCtx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2);
-          transCtx.fill();
+          transCtx.beginPath(); transCtx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2); transCtx.fill();
         }
-
-        // Draw curving bright ember sparks
         for (let i = burnEmbers.length - 1; i >= 0; i--) {
           const em = burnEmbers[i];
-          em.vx += em.drift;
-          em.x += em.vx;
-          em.y += em.vy;
-          em.life -= 0.018;
+          em.vx += em.drift; em.x += em.vx; em.y += em.vy; em.life -= 0.018;
           if (em.life <= 0) { burnEmbers.splice(i, 1); continue; }
-          transCtx.fillStyle = em.life > 0.55
-            ? `rgba(254, 240, 138, ${em.life.toFixed(3)})`
-            : `rgba(249, 115, 22, ${em.life.toFixed(3)})`;
-          transCtx.beginPath();
-          transCtx.arc(em.x, em.y, em.size * em.life + 0.5, 0, Math.PI * 2);
-          transCtx.fill();
+          transCtx.fillStyle = em.life > 0.55 ? `rgba(254, 240, 138, ${em.life.toFixed(3)})` : `rgba(249, 115, 22, ${em.life.toFixed(3)})`;
+          transCtx.beginPath(); transCtx.arc(em.x, em.y, em.size * em.life + 0.5, 0, Math.PI * 2); transCtx.fill();
         }
       } else {
-        // Realistic Sumi-e Watercolor Wet-Edge Ink Dispersion
         transCtx.save();
         transCtx.strokeStyle = `rgba(30, 58, 138, ${(0.58 * (1 - p * 0.65)).toFixed(3)})`;
         transCtx.lineWidth = Math.max(12, 42 * (1 - p * 0.55));
@@ -907,19 +1021,10 @@
     }
 
     portalEl.classList.add('is-exiting');
-    if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
-    }
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     requestAnimationFrame(step);
   }
 
-  /**
-   * Realistic Canvas Glass Shatter (3200ms):
-   *  - True opaque tinted obsidian glass sheet with crisp radial Voronoi/polar fracture panes
-   *  - Phase 1 (0-620ms): radiating bright ice-white jagged spiderweb cracks + subtle impact tremor
-   *  - Phase 2 (620-3200ms): beveled refractive polygon shards with real crisp glass-edge highlights tumble downward with gravity!
-   */
   function runGlassShatterExit(originX, originY) {
     const myToken = ++exitToken;
     clearExitTimers();
@@ -928,7 +1033,6 @@
     const duration = 3200;
     const crackPhase = 620;
 
-    // Build polar jagged fracture grid of real polygon shards radiating from impact
     const rays = 14;
     const ringFracs = [0.16, 0.36, 0.62, 0.94, 1.38];
     const maxDist = Math.hypot(Math.max(originX, cw - originX), Math.max(originY, ch - originY)) * 1.15;
@@ -951,40 +1055,24 @@
       const ang = Math.atan2(cy - originY, cx - originX);
       shards.push({
         pts: pts.map((p) => ({ x: p.x - cx, y: p.y - cy })),
-        cx,
-        cy,
+        cx, cy,
         delay: d * 460 + Math.random() * 90,
         vx: Math.cos(ang) * (1.2 + Math.random() * 2.8),
         vy: Math.sin(ang) * (0.6 + Math.random() * 1.4) - 0.8,
-        rot: 0,
         vRot: (Math.random() - 0.5) * 0.055,
-        tiltScale: 1,
         vTilt: (Math.random() * 0.015 + 0.008) * (Math.random() > 0.5 ? 1 : -1),
         tint: Math.random() > 0.45 ? 'cool' : 'warm',
         sheen: 0.16 + Math.random() * 0.22
       });
     };
 
-    // Inner fan triangles around impact point
-    for (let r = 0; r < rays; r++) {
-      const rn = (r + 1) % rays;
-      makeShard([{ x: originX, y: originY }, verts[0][r], verts[0][rn]]);
-    }
-    // Outer ring quads split diagonally into dramatic angular glass shards
+    for (let r = 0; r < rays; r++) makeShard([{ x: originX, y: originY }, verts[0][r], verts[0][(r + 1) % rays]]);
     for (let ring = 0; ring < ringFracs.length - 1; ring++) {
       for (let r = 0; r < rays; r++) {
         const rn = (r + 1) % rays;
-        const a = verts[ring][r];
-        const b = verts[ring][rn];
-        const c = verts[ring + 1][rn];
-        const d = verts[ring + 1][r];
-        if ((ring + r) % 2 === 0) {
-          makeShard([a, b, c]);
-          makeShard([a, c, d]);
-        } else {
-          makeShard([a, b, d]);
-          makeShard([b, c, d]);
-        }
+        const a = verts[ring][r], b = verts[ring][rn], c = verts[ring + 1][rn], d = verts[ring + 1][r];
+        if ((ring + r) % 2 === 0) { makeShard([a, b, c]); makeShard([a, c, d]); }
+        else { makeShard([a, b, d]); makeShard([b, c, d]); }
       }
     }
 
@@ -992,14 +1080,11 @@
       if (myToken !== exitToken) return;
       const elapsed = now - start;
       transCtx.clearRect(0, 0, cw, ch);
-
       const crackP = clamp(elapsed / 420, 0, 1);
 
       for (let i = 0; i < shards.length; i++) {
         const sh = shards[i];
-        const fallT = elapsed > crackPhase + sh.delay
-          ? (elapsed - (crackPhase + sh.delay)) / 1000
-          : 0;
+        const fallT = elapsed > crackPhase + sh.delay ? (elapsed - (crackPhase + sh.delay)) / 1000 : 0;
         const fade = fallT > 0 ? clamp(1 - fallT * 0.62, 0, 1) : 1;
         if (fade <= 0.01) continue;
 
@@ -1013,13 +1098,11 @@
         transCtx.translate(px, py);
         transCtx.rotate(rot);
         transCtx.scale(1, sy);
-
         transCtx.beginPath();
         transCtx.moveTo(sh.pts[0].x, sh.pts[0].y);
         for (let k = 1; k < sh.pts.length; k++) transCtx.lineTo(sh.pts[k].x, sh.pts[k].y);
         transCtx.closePath();
 
-        // Deep opaque smoked architectural glass body + prism tint sheen
         const g = transCtx.createLinearGradient(sh.pts[0].x, sh.pts[0].y, sh.pts[2].x, sh.pts[2].y);
         g.addColorStop(0, sh.tint === 'cool' ? '#0A1322' : '#0E0D14');
         g.addColorStop(0.55, '#04070D');
@@ -1027,7 +1110,6 @@
         transCtx.fillStyle = g;
         transCtx.fill();
 
-        // Bright beveled ice-white specular glass fracture edge!
         const edgeAlpha = elapsed < crackPhase ? (0.35 + crackP * 0.65) : (0.55 + sh.sheen);
         transCtx.strokeStyle = `rgba(240, 249, 255, ${edgeAlpha.toFixed(3)})`;
         transCtx.lineWidth = elapsed < crackPhase ? 1.8 : 1.5;
@@ -1037,7 +1119,6 @@
         transCtx.restore();
       }
 
-      // Impact flash center flare during crack strike
       if (elapsed < 380) {
         const fp = 1 - elapsed / 380;
         const fg = transCtx.createRadialGradient(originX, originY, 4, originX, originY, 160 * (1 - fp * 0.3));
@@ -1053,19 +1134,10 @@
     }
 
     portalEl.classList.add('is-exiting', 'is-shaking');
-    if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
-    }
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     requestAnimationFrame(step);
   }
 
-  /**
-   * Realistic Curved Canvas Silk Curtain / Page Peel (2900ms):
-   *  - Runs directly on transCanvas (100% reliable, silky-smooth curved fabric wave!)
-   *  - Projects a realistic soft cast shadow over the live Hero underneath
-   *  - Renders heavy obsidian woven silk with billowing S-curve trailing fold & luminous satin crest highlight
-   */
   function runSilkPageExit() {
     const myToken = ++exitToken;
     clearExitTimers();
@@ -1089,7 +1161,6 @@
     function step(now) {
       if (myToken !== exitToken) return;
       const p = clamp((now - start) / duration, 0, 1);
-      // Heavy luxury curtain ease: slow weighty peel accelerating smoothly, soft settle
       const ease = p < 0.5 ? 2.2 * p * p : 1 - Math.pow(-2 * p + 2, 2.3) / 2;
       const edgeX = cw * 1.24 - ease * cw * 1.68;
       const waveAmp = 24 + Math.sin(p * Math.PI) * 58;
@@ -1098,7 +1169,6 @@
 
       transCtx.clearRect(0, 0, cw, ch);
 
-      // 1. Soft cast shadow falling onto revealed Hero ahead of the silk edge
       transCtx.save();
       transCtx.beginPath();
       transCtx.moveTo(-40, 0);
@@ -1113,7 +1183,6 @@
       transCtx.fill();
       transCtx.restore();
 
-      // 2. Main heavy obsidian satin silk body with billowing vertical drape sheen
       transCtx.save();
       transCtx.beginPath();
       transCtx.moveTo(-40, 0);
@@ -1130,7 +1199,6 @@
       transCtx.fillStyle = fGrad;
       transCtx.fill();
 
-      // Soft feathered cloth fold shading inside the draped silk (zero hard stripes!)
       transCtx.clip();
       for (let f = 0; f < 4; f++) {
         const off = 85 + f * 120;
@@ -1157,13 +1225,9 @@
       }
       transCtx.restore();
 
-      // 3. Crisp bright satin cylinder rim specular highlight right along the curled edge
       transCtx.save();
       transCtx.beginPath();
-      pts.forEach((pt, idx) => {
-        if (idx === 0) transCtx.moveTo(pt.x, pt.y);
-        else transCtx.lineTo(pt.x, pt.y);
-      });
+      pts.forEach((pt, idx) => { if (idx === 0) transCtx.moveTo(pt.x, pt.y); else transCtx.lineTo(pt.x, pt.y); });
       transCtx.strokeStyle = `rgba(248, 250, 252, ${(0.88 * (1 - p * 0.25)).toFixed(3)})`;
       transCtx.lineWidth = 5;
       transCtx.shadowColor = 'rgba(125, 211, 252, 0.72)';
@@ -1176,10 +1240,7 @@
     }
 
     portalEl.classList.add('is-exiting');
-    if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
-    }
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     requestAnimationFrame(step);
   }
 
@@ -1216,11 +1277,9 @@
 
     const makeLetters = (el, text, seedOffset) => {
       el.innerHTML = text.split('').map((ch, idx) => {
-        const rx = ((idx - (text.length - 1) / 2) * 44 + ((idx + seedOffset) % 2 === 0 ? -48 : 48)).toFixed(0);
-        const ry = (((idx + seedOffset) % 2 === 0 ? -78 : 78) + ((idx % 3) - 1) * 28).toFixed(0);
-        const rz = (-160 - idx * 18).toFixed(0);
-        const rot = ((idx + seedOffset) % 2 === 0 ? -18 : 18).toFixed(0);
-        return `<span class="word-char" style="--sx:${rx}px;--sy:${ry}px;--sz:${rz}px;--srot:${rot}deg;transition-delay:${idx * 65}ms">${ch}</span>`;
+        const rx = ((idx - (text.length - 1) / 2) * 20).toFixed(0);
+        const ry = seedOffset === 0 ? -36 : 36;
+        return `<span class="word-char" style="--sx:${rx}px;--sy:${ry}px;--sz:-80px;transition-delay:${idx * 55}ms">${ch}</span>`;
       }).join('');
     };
 
@@ -1235,8 +1294,8 @@
     isOpen = true;
     isExiting = false;
     hasPointerMoved = false;
-    photoTarget = 0;
-    photoMorph = 0;
+    morphTarget = 0;
+    morphVal = 0;
     inkDrops = [];
     openStartTime = performance.now();
     portalEl.classList.remove('is-exiting', 'wordmark-ready', 'is-flashlight-idle', 'is-shaking');
@@ -1276,22 +1335,20 @@
     portalEl = document.getElementById('landingPortal');
     bgCanvas = document.getElementById('introAmbientCanvas');
     mosaicCanvas = document.getElementById('introWordMosaicCanvas');
-    canvas = document.getElementById('introPortraitCanvas');
+    glCanvas = document.getElementById('intro3dCanvas');
+    canvas2d = document.getElementById('introPortraitCanvas');
     inkLayerCanvas = document.getElementById('introInkMaskCanvas');
     transCanvas = document.getElementById('introTransitionCanvas');
-    crackSvg = document.getElementById('introCrackSvg');
-    shardLayer = document.getElementById('introShardLayer');
-    silkLayer = document.getElementById('introSilkLayer');
     lockupEl = document.getElementById('introWordmarkLockup');
     rimAuraEl = document.getElementById('introRimAura');
     focusPillEl = document.getElementById('introFocusWordPill');
     railEl = document.getElementById('introEffectsRail');
     railGrip = document.getElementById('introRailGrip');
-    if (!portalEl || !bgCanvas || !mosaicCanvas || !canvas || !inkLayerCanvas || !transCanvas) return;
+    if (!portalEl || !bgCanvas || !mosaicCanvas || !canvas2d || !inkLayerCanvas || !transCanvas) return;
 
     bgCtx = bgCanvas.getContext('2d');
     mosaicCtx = mosaicCanvas.getContext('2d');
-    ctx = canvas.getContext('2d');
+    ctx2d = canvas2d.getContext('2d');
     inkLayerCtx = inkLayerCanvas.getContext('2d');
     transCtx = transCanvas.getContext('2d');
 
@@ -1300,7 +1357,9 @@
     avatarImg.src = 'image.png';
     avatarImg.onload = () => {
       avatarReady = true;
-      samplePortrait();
+      preparePortraitSprite();
+      if (!threeOk) buildThreeScene();
+      updateCameraFraming();
     };
 
     portalEl.addEventListener('pointermove', (e) => {
@@ -1317,13 +1376,7 @@
         if (now - lastInkTrail > 36) {
           lastInkTrail = now;
           if (inkDrops.length > 38) inkDrops.shift();
-          inkDrops.push({
-            x: e.clientX,
-            y: e.clientY,
-            maxR: cw < 640 ? 68 : 98,
-            born: now,
-            seed: Math.random() * 10
-          });
+          inkDrops.push({ x: e.clientX, y: e.clientY, maxR: cw < 640 ? 68 : 98, born: now, seed: Math.random() * 10 });
         }
       }
     }, { passive: true });
@@ -1339,22 +1392,20 @@
 
       if (activeMode === 'ink') {
         inkDrops.push({ x: e.clientX, y: e.clientY, maxR: 138, born: performance.now(), seed: Math.random() * 10 });
-      } else if (activeMode === 'sculpture' || activeMode === 'scatter') {
-        // Click toggles smoothly between 3D dot sculpture and crisp real photo (inspired by @sl.devspace)!
+      } else if (activeMode === 'sculpture') {
+        // Click smoothly morphs between crisp sculpted 3D Face Model <-> fine holographic 3D point cloud!
         const distToFace = Math.hypot(e.clientX - imgDrawRect.cx, e.clientY - imgDrawRect.cy);
-        if (distToFace < imgDrawRect.size * 0.56) {
-          photoTarget = photoTarget > 0.5 ? 0 : 1;
+        if (distToFace < imgDrawRect.size * 0.58) {
+          morphTarget = morphTarget > 0.5 ? 0 : 1;
         }
       }
     });
 
-    // Double-click open space enters cleanly with current selected effect
     portalEl.addEventListener('dblclick', (e) => {
       if (e.target && e.target.closest('#introEffectsRail, button, a')) return;
       triggerEnter(e);
     });
 
-    // Right-Edge Hover Effects Rail
     if (railEl && railGrip) {
       let closeTimer = null;
       railEl.addEventListener('pointerenter', () => {
@@ -1381,18 +1432,16 @@
         e.stopPropagation();
         activeMode = b.getAttribute('data-intro-mode') || 'sculpture';
         if (activeMode === 'flashlight') hasPointerMoved = false;
-        if (activeMode === 'sculpture') photoTarget = 0;
+        if (activeMode === 'sculpture') morphTarget = 0;
         if (focusPillEl) focusPillEl.classList.remove('visible');
         syncButtons();
       });
     });
 
-    // Clicking ANY transition effect button invokes/envelops the transition immediately!
     document.querySelectorAll('[data-intro-fx]').forEach((b) => {
       b.addEventListener('click', (e) => {
         e.stopPropagation();
-        const fxName = b.getAttribute('data-intro-fx') || 'burn';
-        triggerEnter({ clientX: cw / 2, clientY: ch / 2 }, fxName);
+        triggerEnter({ clientX: cw / 2, clientY: ch / 2 }, b.getAttribute('data-intro-fx') || 'burn');
       });
     });
 

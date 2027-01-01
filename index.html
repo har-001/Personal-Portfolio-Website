@@ -63,10 +63,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=v8-reels" />
+  <link rel="stylesheet" href="css/styles.css?v=v9-3dmodel" />
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2303050A'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='600' fill='%23F8FAFC'>HM</text></svg>" />
 </head>
@@ -83,19 +83,22 @@
     <!-- Dual-Rim Studio Backlight Behind 3D Portrait (Cool Left / Warm Amber Right) -->
     <div class="intro-rim-aura" id="introRimAura" aria-hidden="true"></div>
 
-    <!-- Giant Blended Kinetic Wordmark Behind 3D Portrait -->
+    <!-- Giant Clean Upright Poster Wordmark Framing the 3D Face Model -->
     <div class="intro-wordmark-backdrop" id="introWordmarkBackdrop" aria-hidden="true">
       <div class="intro-wordmark-lockup" id="introWordmarkLockup">
         <div class="intro-word-line intro-word-upper" id="introWordLine1"></div>
-        <div class="intro-word-inner-band">DATA ANALYTICS &bull; AI &amp; ML &bull; FULL-STACK DEV</div>
+        <div class="intro-word-spacer" aria-hidden="true"></div>
         <div class="intro-word-line intro-word-lower" id="introWordLine2"></div>
+        <div class="intro-word-inner-band">DATA ANALYTICS &bull; AI &amp; ML &bull; FULL-STACK DEV</div>
       </div>
     </div>
 
+    <canvas class="intro-3d-canvas" id="intro3dCanvas" aria-hidden="true"></canvas>
     <canvas class="intro-portrait-canvas" id="introPortraitCanvas" aria-hidden="true"></canvas>
     <canvas class="intro-ink-mask-canvas" id="introInkMaskCanvas" aria-hidden="true"></canvas>
     <div class="intro-focus-word-pill" id="introFocusWordPill" aria-hidden="true">Python</div>
-    <svg class="intro-crack-svg" id="introCrackSvg" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <svg class="intro-crack-svg" id="introCrackSvg" viewBox="0 0 1000 600" preserveAspectRatio="none"
+      aria-hidden="true"></svg>
     <div class="intro-shard-layer" id="introShardLayer" aria-hidden="true"></div>
     <div class="intro-silk-layer" id="introSilkLayer" aria-hidden="true">
       <div class="intro-silk-shadow"></div>
@@ -118,8 +121,10 @@
       <div class="intro-rail-drawer" role="menu">
         <div class="intro-rail-section-title">Photo Mode</div>
         <div class="intro-rail-group">
-          <button type="button" class="portal-mode-pill active" data-intro-mode="sculpture" aria-pressed="true">3D Face</button>
-          <button type="button" class="portal-mode-pill" data-intro-mode="flashlight" aria-pressed="false">Flashlight</button>
+          <button type="button" class="portal-mode-pill active" data-intro-mode="sculpture" aria-pressed="true">3D
+            Face</button>
+          <button type="button" class="portal-mode-pill" data-intro-mode="flashlight"
+            aria-pressed="false">Flashlight</button>
           <button type="button" class="portal-mode-pill" data-intro-mode="scatter" aria-pressed="false">Scatter</button>
           <button type="button" class="portal-mode-pill" data-intro-mode="ink" aria-pressed="false">Ink Photo</button>
         </div>
@@ -136,7 +141,8 @@
       </div>
     </aside>
 
-    <div class="intro-whisper-hint" aria-hidden="true">Move cursor to turn 3D face &bull; Click face to morph photo &bull; Hover right edge for modes &amp; reveals</div>
+    <div class="intro-whisper-hint" aria-hidden="true">Move cursor to turn 3D face &bull; Click face to morph photo
+      &bull; Hover right edge for modes &amp; reveals</div>
   </section>
 
   <!-- Sunset-to-Night Atmospheric Layer + Pond Water Ripples + 3D Canvases -->
@@ -1143,12 +1149,12 @@
 
   <!-- Engines & Application Scripts -->
   <script src="js/three.min.js" defer></script>
-  <script src="js/studio-three-fx.js?v=v8-reels" defer></script>
-  <script src="js/landing-portal.js?v=v8-reels" defer></script>
-  <script src="js/atmosphere-fx.js?v=v8-reels" defer></script>
-  <script src="js/companion.js?v=v8-reels" defer></script>
-  <script src="js/chatbot.js?v=v8-reels" defer></script>
-  <script src="js/main.js?v=v8-reels" defer></script>
+  <script src="js/studio-three-fx.js?v=v9-3dmodel" defer></script>
+  <script src="js/landing-portal.js?v=v9-3dmodel" defer></script>
+  <script src="js/atmosphere-fx.js?v=v9-3dmodel" defer></script>
+  <script src="js/companion.js?v=v9-3dmodel" defer></script>
+  <script src="js/chatbot.js?v=v9-3dmodel" defer></script>
+  <script src="js/main.js?v=v9-3dmodel" defer></script>
 </body>
 
 </html>
