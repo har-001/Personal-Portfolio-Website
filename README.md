@@ -1,77 +1,92 @@
 # Harshit Mishra — Personal Portfolio Website
 
-A premium, single-page portfolio website built with vanilla HTML5, CSS3, and JavaScript ES6+. Zero framework dependencies.
+Interactive portfolio and AI/n8n Automation Hub built with HTML, CSS, JavaScript, Three.js, and Vercel serverless API routes.
 
-## Live Demo
+## Live Links
 
-Deploy to Vercel or GitHub Pages (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
-
----
-
-## ⚡ Core Features
-
-- **Cyber-Glass Dark Theme** — Particle background, glassmorphism, responsive UI
-- **24 Interactive Skill Roadmaps** — 5-step learning roadmaps with free YouTube resources
-- **AI Assistant Chatbot** — Interview tutor engine covering Python, ML/DL, RAG, Computer Vision, Web Dev, SQL, and DSA
-- **7 Authentic Certificates** — Interactive viewer with direct document access
-- **n8n Autonomous Job Agent** — Multi-source job scraper (LinkedIn, Indeed, Naukri, Internshala, Wellfound, RemoteOK, Glassdoor) with one-click apply & Mail/WhatsApp alerts
-- **Freelance Gig Finder Agent** — Multi-platform project scraper (Upwork, Fiverr, Freelancer, Toptal, PeoplePerHour, Guru, 99designs, FlexJobs) with one-click bid submission
-- **Dynamic GitHub Repositories** — Auto-fetches repos from GitHub API
-- **Live Contact Form** — EmailJS integration with mailto fallback
-- **Dual GitHub Profiles** — Dropdown for `@harshit-001-it` and `@har-001`
+- **Live Portfolio:** [https://personal-portfolio-website-26gf.vercel.app/](https://personal-portfolio-website-26gf.vercel.app/)
+- **AI & n8n Automation Hub:** [https://personal-portfolio-website-26gf.vercel.app/ai-hub.html](https://personal-portfolio-website-26gf.vercel.app/ai-hub.html)
+- **Resume (PDF):** [https://personal-portfolio-website-26gf.vercel.app/Harshit_Mishra_Resume%20New.pdf](https://personal-portfolio-website-26gf.vercel.app/Harshit_Mishra_Resume%20New.pdf)
+- **Global n8n Automation Guide (Interactive PDF):** [n8n/Harshit_n8n_Global_Automation_Guide.pdf](n8n/Harshit_n8n_Global_Automation_Guide.pdf)
 
 ---
 
-## 📁 Clean Directory Structure
+## Core Features
 
-```
+- **Zero-Flash Interactive 3D Landing Portal:** Clean `HARSHIT` / `MISHRA` poster wordmark framing a real-time Three.js sculpted 3D face model with cursor tracking, click-to-morph fine point-cloud mode, bright halogen Flashlight, Scatter, Ink Photo, scroll-to-dismiss, and four full-screen reveal transitions (`Paper Burn`, `Glass Shatter`, `Silk Page`, `Ink Curtain`).
+- **3D Interactive ID Card & Companion:** Spring-physics 3D identity card with dot-portrait dissolve and HD inspection, plus a cursor-following 3D companion character that flips and bursts sparks on click.
+- **Smooth Navigation & Semi-Circle Arc Menu:** Capsule navbar with scroll-spy glider, wheel-scrollable left-edge radial semicircle menu, sunset-to-night scroll atmosphere, pond ripple canvas, and shimmer skeleton loaders for images and PDF certificate previews.
+- **Skills Workspace (`Roadmap` / `YouTube` / `Docs & Practice`):** Dedicated tabs per skill with checkable progress tracking (`localStorage`) and curated free YouTube playlists & documentation.
+- **Verified Projects & Inline Case Studies:** Audited repositories from `@har-001` and `@harshit-001-it`, plus clean inline ML case studies showing objective, workflow, recorded metrics, and scope.
+- **Certificates Archive:** Filterable ledger (`Internships` / `Training`) with fast on-click inline preview and fullscreen view.
+- **AI & n8n Automation Hub (`ai-hub.html`):**
+  - Live zero-key job & gig feeds: **Remotive**, **ArbeitNow**, **Jobicy**, and **Freelancer Active Projects API** (optional **Adzuna** & **Gemini** pitch keys via env vars).
+  - Server-side HTTPS webhook relay (`api/n8n-agent.js`) with SSRF guard, rate limiting, caching, and 1-click webhook ping tests.
+  - Importable n8n blueprints with Ping Guard, **Gmail SMTP**, and **Meta WhatsApp Cloud API** notification nodes.
+- **Responsive Design:** Tested cleanly across phone (`375px`), tablet (`768px`, `1024px`), laptop (`1280px`), and desktop (`1440px`) viewports in both Dark and Light themes.
+
+---
+
+## Repository Structure
+
+```text
 Personal-Portfolio-Website/
-├── index.html                    # Main portfolio HTML
-├── css/                          # CSS design system & styles
-│   └── styles.css
-├── js/                           # Main JavaScript logic & agents
-│   └── main.js
-├── Certificates/                 # Authentic certificate files
-├── docs/                         # Clean documentation directory
-│   ├── DEPLOYMENT.md             # Free live deployment guide
-│   ├── N8N_AGENT_SETUP.md        # n8n workflow setup guide
-│   ├── NOTIFICATION_SETUP_GUIDE.md # Email & WhatsApp notification guide
-│   └── MEMORY.md                 # Complete project architecture memory
-├── n8n-workflows/                # n8n JSON workflow exports
-├── scripts/                      # Standalone Python CLI agents
-│   └── job_agent.py
-├── .env.example                  # Secret API keys & environment template
-├── .gitignore                    # Protects .env & private keys from GitHub
-├── Harshit_Mishra.pdf            # Updated Resume PDF file
-├── vercel.json                   # Vercel deployment config
-└── README.md                     # Main repository README
+├── index.html                           # Main portfolio entry & 3D landing portal
+├── ai-hub.html                          # Dedicated AI & n8n automation hub
+├── api/
+│   ├── chat.js                          # Portfolio chatbot endpoint
+│   ├── contact.js                       # Contact form serverless handler
+│   └── n8n-agent.js                     # Live job/gig search, pitch & webhook relay
+├── css/
+│   ├── styles.css                       # Main design system & responsive layouts
+│   └── ai-hub.css                       # AI Hub styling
+├── js/
+│   ├── three.min.js                     # Bundled Three.js engine
+│   ├── studio-three-fx.js               # Studio lighting & reflection helpers
+│   ├── landing-portal.js                # 3D face model, modes & reveal transitions
+│   ├── atmosphere-fx.js                 # Sunset-to-night scroll & pond ripple canvas
+│   ├── companion.js                     # Interactive 3D cursor-following companion
+│   ├── chatbot.js                       # Portfolio assistant drawer
+│   ├── ai-hub.js                        # n8n Hub controllers & cached API clients
+│   └── main.js                          # Navigation, arc menu, 3D card, skills & certs
+├── n8n/
+│   ├── job-auto-apply-workflow.json     # Job webhook + Email/WhatsApp alert workflow
+│   ├── freelance-auto-bid-workflow.json # Bid webhook + Email/WhatsApp alert workflow
+│   └── Harshit_n8n_Global_Automation_Guide.pdf
+├── Certificates/                        # Certificate PDF & image files
+├── data/portfolio-knowledge.json        # Grounded chatbot knowledge base
+├── Harshit_Mishra_Resume New.pdf        # Updated Resume PDF
+├── .env.example                         # Environment variable template (no secrets)
+├── vercel.json                          # Vercel configuration
+└── README.md
 ```
 
 ---
 
-## 🔐 Security & Secret Management
+## Environment Variables (Optional)
 
-All sensitive credentials and API keys are protected:
-1. Never commit private keys to GitHub.
-2. Copy `.env.example` to `.env` for local credentials setup:
-   ```bash
-   cp .env.example .env
-   ```
-3. `.env` is automatically ignored by `.gitignore`.
+Copy [.env.example](.env.example) for local reference or add keys in **Vercel Project Settings → Environment Variables** (never commit `.env` or secrets):
 
----
+- `N8N_JOB_WEBHOOK_URL` / `N8N_FREELANCE_WEBHOOK_URL` / `N8N_WEBHOOK_SECRET` — Connect live HTTPS n8n webhooks for 1-click dispatch & Email/WhatsApp alerts.
+- `GEMINI_API_KEY` — Enable tailored cover notes & proposals (`generate-pitch`).
+- `ADZUNA_APP_ID` / `ADZUNA_APP_KEY` — Unlock supplemental Adzuna India/Global job results.
 
-## 📚 Documentation Links
-
-- 🚀 **[Deployment Guide](docs/DEPLOYMENT.md)**
-- 🤖 **[n8n Agent Setup](docs/N8N_AGENT_SETUP.md)**
-- 🔔 **[Email & WhatsApp Setup](docs/NOTIFICATION_SETUP_GUIDE.md)**
-- 📝 **[Project Architecture Memory](docs/MEMORY.md)**
+For full n8n Cloud/VPS, Gmail SMTP, Meta WhatsApp Cloud API, and Supabase schema setup, open [n8n/Harshit_n8n_Global_Automation_Guide.pdf](n8n/Harshit_n8n_Global_Automation_Guide.pdf).
 
 ---
 
-## 📬 Contact
+## Local Preview
 
-- **Email**: harshitmishra1208@gmail.com
-- **LinkedIn**: [linkedin.com/in/harshit-mishra-51275b219](https://linkedin.com/in/harshit-mishra-51275b219)
-- **GitHub**: [github.com/harshit-001-it](https://github.com/harshit-001-it)
+```bash
+python -m http.server 8000
+```
+
+Open `http://localhost:8000/`. (Serverless `/api/*` endpoints require `vercel dev` or a live Vercel deployment.)
+
+---
+
+## Contact
+
+- **Email:** [harshitmishra1208@gmail.com](mailto:harshitmishra1208@gmail.com)
+- **LinkedIn:** [linkedin.com/in/harshit-mishra-51275b219](https://www.linkedin.com/in/harshit-mishra-51275b219)
+- **GitHub:** [github.com/har-001](https://github.com/har-001) | [github.com/harshit-001-it](https://github.com/harshit-001-it)
