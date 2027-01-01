@@ -1,5 +1,5 @@
 {
-  "name": "Harshit Mishra - Freelance Gig Radar & Bid Pipeline",
+  "name": "Harshit Mishra - Freelance Gig Radar & Email/WhatsApp Alert Pipeline",
   "nodes": [
     {
       "parameters": {
@@ -12,7 +12,82 @@
       "name": "Portfolio Bid Webhook Trigger",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [220, 260]
+      "position": [180, 260]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst isPing = body.action === 'ping';\nreturn [{ json: {\n  isPing,\n  action: body.action || 'dispatch-bid',\n  title: body.target?.title || 'Freelance Bid',\n  platform: body.target?.companyOrPlatform || 'Freelancer',\n  bidAmount: body.target?.bidAmount || 'Open',\n  portalUrl: body.target?.portalUrl || '',\n  proposal: body.generatedMessage || '',\n  resumeUrl: body.candidate?.resumeUrl || 'https://personal-portfolio-website-26gf.vercel.app/Harshit_Mishra_Resume%20New.pdf',\n  notifyEmail: $env.NOTIFY_EMAIL_TO || 'harshitmishra1208@gmail.com',\n  whatsappTo: $env.WHATSAPP_TO_NUMBER || '918299608457',\n  timestamp: new Date().toISOString()\n}}];"
+      },
+      "id": "code-format-bid",
+      "name": "Format Proposal Packet",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [420, 260]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, ping: $json.isPing, project: $json.title, bid: $json.bidAmount, timestamp: $json.timestamp } }}"
+      },
+      "id": "respond-bid-ok",
+      "name": "Confirm Bid Dispatch",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [660, 140]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.isPing }}",
+              "value2": false
+            }
+          ]
+        }
+      },
+      "id": "if-bid-not-ping",
+      "name": "Skip Alerts On Ping Test",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [660, 320]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.SMTP_FROM_EMAIL || 'harshitmishra1208@gmail.com' }}",
+        "toEmail": "={{ $json.notifyEmail }}",
+        "subject": "={{ '[n8n Bid Alert] ' + $json.title + ' (' + $json.bidAmount + ')' }}",
+        "emailFormat": "html",
+        "html": "={{ '<div style=\"font-family:Arial,sans-serif;max-width:600px;color:#0B1626;\"><h2 style=\"color:#0284C7;margin:0 0 8px;\">Freelance Bid Dispatched</h2><p><strong>Project:</strong> ' + $json.title + '<br/><strong>Platform:</strong> ' + $json.platform + '<br/><strong>Bid Amount:</strong> ' + $json.bidAmount + '<br/><strong>Time:</strong> ' + $json.timestamp + '</p><p><strong>Project Link:</strong> <a href=\"' + $json.portalUrl + '\">' + $json.portalUrl + '</a></p><hr style=\"border:none;border-top:1px solid #CBD5E1;\"/><p style=\"white-space:pre-wrap;font-size:13px;\">' + $json.proposal + '</p></div>' }}",
+        "options": {}
+      },
+      "id": "email-bid-alert",
+      "name": "Send Bid Email Confirmation",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [940, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://graph.facebook.com/v21.0/' + $env.WHATSAPP_PHONE_NUMBER_ID + '/messages' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "={{ 'Bearer ' + $env.WHATSAPP_ACCESS_TOKEN }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: $json.whatsappTo, type: 'text', text: { preview_url: true, body: 'n8n Bid Alert\\nProject: ' + $json.title + '\\nBid: ' + $json.bidAmount + '\\nLink: ' + $json.portalUrl + '\\nTime: ' + $json.timestamp } }) }}",
+        "options": { "ignoreResponseCode": false }
+      },
+      "id": "whatsapp-bid-alert",
+      "name": "Send Bid WhatsApp Alert (Meta Cloud)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [940, 400]
     },
     {
       "parameters": {
@@ -24,7 +99,7 @@
       "name": "Every 4h Gig Scan",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [220, 480]
+      "position": [180, 620]
     },
     {
       "parameters": {
@@ -35,28 +110,7 @@
       "name": "Search Freelancer Active Projects",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 480]
-    },
-    {
-      "parameters": {
-        "jsCode": "const body = $input.first().json.body || $input.first().json;\nreturn [{ json: {\n  title: body.target?.title || 'Freelance Bid',\n  bidAmount: body.target?.bidAmount || 'Open',\n  portalUrl: body.target?.portalUrl || '',\n  proposal: body.generatedMessage || '',\n  timestamp: new Date().toISOString()\n}}];"
-      },
-      "id": "code-format-bid",
-      "name": "Format Proposal Packet",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [480, 260]
-    },
-    {
-      "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ { ok: true, project: $json.title, bid: $json.bidAmount, timestamp: $json.timestamp } }}"
-      },
-      "id": "respond-bid-ok",
-      "name": "Confirm Bid Dispatch",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.1,
-      "position": [760, 260]
+      "position": [420, 620]
     }
   ],
   "connections": {
@@ -64,7 +118,16 @@
       "main": [[{ "node": "Format Proposal Packet", "type": "main", "index": 0 }]]
     },
     "Format Proposal Packet": {
-      "main": [[{ "node": "Confirm Bid Dispatch", "type": "main", "index": 0 }]]
+      "main": [[
+        { "node": "Confirm Bid Dispatch", "type": "main", "index": 0 },
+        { "node": "Skip Alerts On Ping Test", "type": "main", "index": 0 }
+      ]]
+    },
+    "Skip Alerts On Ping Test": {
+      "main": [[
+        { "node": "Send Bid Email Confirmation", "type": "main", "index": 0 },
+        { "node": "Send Bid WhatsApp Alert (Meta Cloud)", "type": "main", "index": 0 }
+      ]]
     },
     "Every 4h Gig Scan": {
       "main": [[{ "node": "Search Freelancer Active Projects", "type": "main", "index": 0 }]]

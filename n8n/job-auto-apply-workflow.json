@@ -1,5 +1,5 @@
 {
-  "name": "Harshit Mishra - Job Auto-Apply & Alert Pipeline",
+  "name": "Harshit Mishra - Job Auto-Apply & Email/WhatsApp Alert Pipeline",
   "nodes": [
     {
       "parameters": {
@@ -12,7 +12,82 @@
       "name": "Portfolio Webhook Trigger",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [220, 260]
+      "position": [180, 260]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst isPing = body.action === 'ping';\nreturn [{ json: {\n  isPing,\n  action: body.action || 'dispatch-apply',\n  title: body.target?.title || body.title || 'Job Application',\n  company: body.target?.companyOrPlatform || 'Employer',\n  portalUrl: body.target?.portalUrl || '',\n  coverNote: body.generatedMessage || '',\n  resumeUrl: body.candidate?.resumeUrl || 'https://personal-portfolio-website-26gf.vercel.app/Harshit_Mishra_Resume%20New.pdf',\n  portfolioUrl: body.candidate?.portfolioUrl || 'https://personal-portfolio-website-26gf.vercel.app/',\n  notifyEmail: $env.NOTIFY_EMAIL_TO || 'harshitmishra1208@gmail.com',\n  whatsappTo: $env.WHATSAPP_TO_NUMBER || '918299608457',\n  timestamp: new Date().toISOString()\n}}];"
+      },
+      "id": "code-format-packet",
+      "name": "Format Application Packet",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [420, 260]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, ping: $json.isPing, received: $json.title, timestamp: $json.timestamp } }}"
+      },
+      "id": "respond-ok",
+      "name": "Confirm Dispatch",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [660, 140]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.isPing }}",
+              "value2": false
+            }
+          ]
+        }
+      },
+      "id": "if-not-ping",
+      "name": "Skip Alerts On Ping Test",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [660, 320]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.SMTP_FROM_EMAIL || 'harshitmishra1208@gmail.com' }}",
+        "toEmail": "={{ $json.notifyEmail }}",
+        "subject": "={{ '[n8n Job Alert] Applied: ' + $json.title + ' @ ' + $json.company }}",
+        "emailFormat": "html",
+        "html": "={{ '<div style=\"font-family:Arial,sans-serif;max-width:600px;color:#0B1626;\"><h2 style=\"color:#0284C7;margin:0 0 8px;\">Job Application Dispatched</h2><p><strong>Role:</strong> ' + $json.title + '<br/><strong>Company:</strong> ' + $json.company + '<br/><strong>Time:</strong> ' + $json.timestamp + '</p><p><strong>Official Link:</strong> <a href=\"' + $json.portalUrl + '\">' + $json.portalUrl + '</a><br/><strong>Resume Sent:</strong> <a href=\"' + $json.resumeUrl + '\">View Resume PDF</a></p><hr style=\"border:none;border-top:1px solid #CBD5E1;\"/><p style=\"white-space:pre-wrap;font-size:13px;\">' + $json.coverNote + '</p></div>' }}",
+        "options": {}
+      },
+      "id": "email-job-alert",
+      "name": "Send Email Confirmation",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [940, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://graph.facebook.com/v21.0/' + $env.WHATSAPP_PHONE_NUMBER_ID + '/messages' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "={{ 'Bearer ' + $env.WHATSAPP_ACCESS_TOKEN }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: $json.whatsappTo, type: 'text', text: { preview_url: true, body: 'n8n Job Alert\\nRole: ' + $json.title + '\\nCompany: ' + $json.company + '\\nApply Link: ' + $json.portalUrl + '\\nTime: ' + $json.timestamp } }) }}",
+        "options": { "ignoreResponseCode": false }
+      },
+      "id": "whatsapp-job-alert",
+      "name": "Send WhatsApp Alert (Meta Cloud)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [940, 400]
     },
     {
       "parameters": {
@@ -21,10 +96,10 @@
         }
       },
       "id": "schedule-daily-job-scan",
-      "name": "Daily Job Scan Schedule",
+      "name": "Daily Global Job Scan",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [220, 480]
+      "position": [180, 620]
     },
     {
       "parameters": {
@@ -35,28 +110,18 @@
       "name": "Search Remotive Jobs",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 480]
+      "position": [420, 560]
     },
     {
       "parameters": {
-        "jsCode": "const body = $input.first().json.body || $input.first().json;\nreturn [{ json: {\n  title: body.target?.title || body.title || 'Job Application',\n  company: body.target?.companyOrPlatform || '',\n  portalUrl: body.target?.portalUrl || '',\n  coverNote: body.generatedMessage || '',\n  resumeUrl: body.candidate?.resumeUrl || 'https://personal-portfolio-website-26gf.vercel.app/Harshit_Mishra_Resume%20New.pdf',\n  timestamp: new Date().toISOString()\n}}];"
+        "url": "https://jobicy.com/api/v2/remote-jobs?count=10&tag=python",
+        "options": {}
       },
-      "id": "code-format-packet",
-      "name": "Format Application Packet",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [480, 260]
-    },
-    {
-      "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ { ok: true, received: $json.title, timestamp: $json.timestamp } }}"
-      },
-      "id": "respond-ok",
-      "name": "Confirm Dispatch",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.1,
-      "position": [760, 260]
+      "id": "http-jobicy-search",
+      "name": "Search Jobicy Jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [420, 700]
     }
   ],
   "connections": {
@@ -64,10 +129,22 @@
       "main": [[{ "node": "Format Application Packet", "type": "main", "index": 0 }]]
     },
     "Format Application Packet": {
-      "main": [[{ "node": "Confirm Dispatch", "type": "main", "index": 0 }]]
+      "main": [[
+        { "node": "Confirm Dispatch", "type": "main", "index": 0 },
+        { "node": "Skip Alerts On Ping Test", "type": "main", "index": 0 }
+      ]]
     },
-    "Daily Job Scan Schedule": {
-      "main": [[{ "node": "Search Remotive Jobs", "type": "main", "index": 0 }]]
+    "Skip Alerts On Ping Test": {
+      "main": [[
+        { "node": "Send Email Confirmation", "type": "main", "index": 0 },
+        { "node": "Send WhatsApp Alert (Meta Cloud)", "type": "main", "index": 0 }
+      ]]
+    },
+    "Daily Global Job Scan": {
+      "main": [[
+        { "node": "Search Remotive Jobs", "type": "main", "index": 0 },
+        { "node": "Search Jobicy Jobs", "type": "main", "index": 0 }
+      ]]
     }
   },
   "active": false,
