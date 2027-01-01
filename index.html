@@ -69,14 +69,19 @@
   <link rel="preload" as="image" href="image.png" fetchpriority="high" />
   <link rel="preload" as="script" href="js/three.min.js" />
 
-  <!-- Google Fonts -->
+  <!-- Non-blocking Google Fonts so intro paints instantly on slow networks -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap"
-    rel="stylesheet" />
+    rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet" />
+  </noscript>
 
-  <link rel="stylesheet" href="css/styles.css?v=v11-polished" />
+  <link rel="stylesheet" href="css/styles.css?v=v12-arc" />
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2303050A'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='600' fill='%23F8FAFC'>HM</text></svg>" />
 </head>
@@ -96,9 +101,9 @@
     <!-- Giant Clean Upright Poster Wordmark Framing the 3D Face Model -->
     <div class="intro-wordmark-backdrop" id="introWordmarkBackdrop" aria-hidden="true">
       <div class="intro-wordmark-lockup" id="introWordmarkLockup">
-        <div class="intro-word-line intro-word-upper" id="introWordLine1"></div>
+        <div class="intro-word-line intro-word-upper" id="introWordLine1"><span class="word-static">HARSHIT</span></div>
         <div class="intro-word-spacer" aria-hidden="true"></div>
-        <div class="intro-word-line intro-word-lower" id="introWordLine2"></div>
+        <div class="intro-word-line intro-word-lower" id="introWordLine2"><span class="word-static">MISHRA</span></div>
         <div class="intro-word-inner-band">DATA ANALYTICS &bull; AI &amp; ML &bull; FULL-STACK DEV</div>
       </div>
     </div>
@@ -117,36 +122,31 @@
     </div>
     <canvas class="intro-transition-canvas" id="introTransitionCanvas" aria-hidden="true"></canvas>
 
-    <!-- Tiny Right-Edge Hover Effects Rail (No Skip / No Enter Portfolio Buttons) -->
+    <!-- Right-Edge Semi-Circle Radial Arc Effects Menu (Matches Portfolio Left Arc) -->
     <aside class="intro-effects-rail" id="introEffectsRail" aria-label="Portal effects and reveal transitions">
-      <button type="button" class="intro-rail-grip" id="introRailGrip" aria-label="Open landing effects menu"
+      <button type="button" class="intro-rail-grip" id="introRailGrip" aria-label="Open landing effects arc menu"
         aria-expanded="false">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="3" />
           <path
             d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
         </svg>
       </button>
-      <div class="intro-rail-drawer" role="menu">
-        <div class="intro-rail-section-title">Photo Mode</div>
-        <div class="intro-rail-group">
-          <button type="button" class="portal-mode-pill active" data-intro-mode="sculpture" aria-pressed="true">3D
-            Face</button>
-          <button type="button" class="portal-mode-pill" data-intro-mode="flashlight"
-            aria-pressed="false">Flashlight</button>
-          <button type="button" class="portal-mode-pill" data-intro-mode="scatter" aria-pressed="false">Scatter</button>
-          <button type="button" class="portal-mode-pill" data-intro-mode="ink" aria-pressed="false">Ink Photo</button>
-        </div>
-
-        <div class="intro-rail-section-title">Reveal Portfolio</div>
-        <div class="intro-rail-group">
-          <button type="button" class="portal-fx-pill active" data-intro-fx="burn" aria-pressed="true">Paper
-            Burn</button>
-          <button type="button" class="portal-fx-pill" data-intro-fx="shatter" aria-pressed="false">Glass
-            Shatter</button>
-          <button type="button" class="portal-fx-pill" data-intro-fx="silk" aria-pressed="false">Silk Page</button>
-          <button type="button" class="portal-fx-pill" data-intro-fx="ink" aria-pressed="false">Ink Curtain</button>
+      <div class="intro-arc-menu" id="introArcMenu" role="menu">
+        <svg class="intro-arc-track" viewBox="0 0 320 520" fill="none" aria-hidden="true">
+          <path d="M 310 20 A 230 230 0 0 0 310 500" stroke="currentColor" stroke-width="1" stroke-dasharray="4 6" />
+          <path d="M 312 62 A 192 192 0 0 0 312 458" stroke="currentColor" stroke-width="1" opacity="0.45" />
+        </svg>
+        <div class="intro-arc-items" id="introArcItems">
+          <button type="button" class="portal-mode-pill intro-arc-node active" data-intro-mode="sculpture" aria-pressed="true">3D Face</button>
+          <button type="button" class="portal-mode-pill intro-arc-node" data-intro-mode="flashlight" aria-pressed="false">Flashlight</button>
+          <button type="button" class="portal-mode-pill intro-arc-node" data-intro-mode="scatter" aria-pressed="false">Scatter</button>
+          <button type="button" class="portal-mode-pill intro-arc-node" data-intro-mode="ink" aria-pressed="false">Ink Photo</button>
+          <button type="button" class="portal-fx-pill intro-arc-node" data-intro-fx="burn" aria-pressed="true">Paper Burn</button>
+          <button type="button" class="portal-fx-pill intro-arc-node" data-intro-fx="shatter" aria-pressed="false">Glass Shatter</button>
+          <button type="button" class="portal-fx-pill intro-arc-node" data-intro-fx="silk" aria-pressed="false">Silk Page</button>
+          <button type="button" class="portal-fx-pill intro-arc-node" data-intro-fx="ink" aria-pressed="false">Ink Curtain</button>
         </div>
       </div>
     </aside>
@@ -1146,12 +1146,12 @@
 
   <!-- Engines & Application Scripts -->
   <script src="js/three.min.js" defer></script>
-  <script src="js/studio-three-fx.js?v=v11-polished" defer></script>
-  <script src="js/landing-portal.js?v=v11-polished" defer></script>
-  <script src="js/atmosphere-fx.js?v=v11-polished" defer></script>
-  <script src="js/companion.js?v=v11-polished" defer></script>
-  <script src="js/chatbot.js?v=v11-polished" defer></script>
-  <script src="js/main.js?v=v11-polished" defer></script>
+  <script src="js/studio-three-fx.js?v=v12-arc" defer></script>
+  <script src="js/landing-portal.js?v=v12-arc" defer></script>
+  <script src="js/atmosphere-fx.js?v=v12-arc" defer></script>
+  <script src="js/companion.js?v=v12-arc" defer></script>
+  <script src="js/chatbot.js?v=v12-arc" defer></script>
+  <script src="js/main.js?v=v12-arc" defer></script>
 </body>
 
 </html>

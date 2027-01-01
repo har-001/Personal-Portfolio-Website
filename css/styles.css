@@ -3373,6 +3373,19 @@ html.intro-pending .landing-portal {
   display: block;
 }
 
+.word-static {
+  display: inline-block;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.intro-word-upper .word-static {
+  background-image: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 52%, #94A3B8 100%);
+}
+.intro-word-lower .word-static {
+  background-image: linear-gradient(180deg, #FEF3C7 0%, #FBBF24 58%, #D97706 100%);
+}
+
 /* ---------- 1. Single-Screen Dotted Portrait Landing Portal ---------- */
 .landing-portal {
   position: fixed;
@@ -3695,8 +3708,8 @@ html[data-theme="light"] .atmos-night-veil {
   position: fixed;
   left: 0;
   top: 50%;
-  width: 340px;
-  height: 580px;
+  width: 310px;
+  height: 520px;
   transform: translateY(-50%);
   pointer-events: none;
   z-index: 2;
@@ -3707,42 +3720,13 @@ html[data-theme="light"] .atmos-night-veil {
   clip-path: circle(315px at 0% 50%);
 }
 
-/* Soft curved glass semicircle fan scrim separating radial menu cleanly from page text */
-.side-arc-menu::before {
-  content: "";
-  position: absolute;
-  left: -260px;
-  top: 50%;
-  width: 580px;
-  height: 580px;
-  border-radius: 50%;
-  transform: translateY(-50%) scale(0.7);
-  background: radial-gradient(circle, rgba(3, 7, 16, 0.88) 0%, rgba(5, 11, 24, 0.72) 58%, rgba(5, 11, 24, 0.0) 76%);
-  border: 1px solid rgba(56, 189, 248, 0.14);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  opacity: 0;
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease;
-  pointer-events: none;
-}
-
-[data-theme="light"] .side-arc-menu::before {
-  background: radial-gradient(circle, rgba(248, 250, 252, 0.94) 0%, rgba(241, 245, 249, 0.80) 58%, rgba(241, 245, 249, 0) 76%);
-  border-color: rgba(2, 132, 199, 0.18);
-}
-
-.side-menu-rail.open .side-arc-menu::before {
-  transform: translateY(-50%) scale(1);
-  opacity: 1;
-}
-
 .side-arc-track {
   position: absolute;
   left: 0;
   top: 50%;
-  width: 320px;
-  height: 520px;
-  color: rgba(56, 189, 248, 0.55);
+  width: 280px;
+  height: 480px;
+  color: var(--accent-border);
   transform: translateY(-50%) scale(0.75);
   transform-origin: left center;
   opacity: 0;
@@ -3751,7 +3735,7 @@ html[data-theme="light"] .atmos-night-veil {
 
 .side-menu-rail.open .side-arc-track {
   transform: translateY(-50%) scale(1);
-  opacity: 0.88;
+  opacity: 0.78;
 }
 
 .side-arc-items {
@@ -3771,12 +3755,12 @@ html[data-theme="light"] .atmos-night-veil {
   border-radius: 999px;
   font-size: 0.80rem;
   font-weight: 500;
-  color: #E2E8F0;
-  background: rgba(8, 13, 24, 0.94);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  color: var(--text-secondary);
+  background: var(--bg-glass);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm), var(--highlight-top);
   transform: translate3d(-16px, -50%, 0) scale(0.65);
   opacity: 0;
   pointer-events: none;
@@ -3788,13 +3772,6 @@ html[data-theme="light"] .atmos-night-veil {
     background-color 180ms ease;
 }
 
-[data-theme="light"] .side-arc-node {
-  color: #0F172A;
-  background: rgba(255, 255, 255, 0.96);
-  border-color: rgba(15, 23, 42, 0.18);
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
-}
-
 .side-menu-rail.open .side-arc-node {
   transform: translate3d(var(--arc-x, 120px), calc(var(--arc-y, 0px) - 50%), 0) scale(1);
   opacity: 1;
@@ -3803,21 +3780,14 @@ html[data-theme="light"] .atmos-night-veil {
 
 .side-arc-node:hover,
 .side-arc-node.active {
-  color: #FFFFFF;
-  border-color: rgba(56, 189, 248, 0.72);
-  background: rgba(14, 165, 233, 0.28);
-}
-
-[data-theme="light"] .side-arc-node:hover,
-[data-theme="light"] .side-arc-node.active {
-  color: #0369A1;
-  background: #E0F2FE;
-  border-color: #0284C7;
+  color: var(--text-primary);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
 }
 
 .side-arc-node.side-action-link {
-  color: #7DD3FC;
-  border-color: rgba(56, 189, 248, 0.52);
+  color: var(--accent-ink);
+  border-color: var(--accent-border);
 }
 
 /* ---------- 4B. Universal Shimmer Skeleton Loading for Photos ---------- */
@@ -3831,12 +3801,10 @@ html[data-theme="light"] .atmos-night-veil {
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.03) 0%,
-    rgba(255, 255, 255, 0.11) 50%,
-    rgba(255, 255, 255, 0.03) 100%
-  );
+  background: linear-gradient(90deg,
+      rgba(255, 255, 255, 0.03) 0%,
+      rgba(255, 255, 255, 0.11) 50%,
+      rgba(255, 255, 255, 0.03) 100%);
   background-size: 200% 100%;
   animation: skelShimmer 1.35s linear infinite;
   pointer-events: none;
@@ -3985,8 +3953,13 @@ iframe.is-loaded {
 }
 
 @keyframes skelShimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 /* ---------- 4C. Smooth Choreographed Intro Exit -> Hero Settle ---------- */
@@ -4584,14 +4557,11 @@ body.hero-entering .navbar {
 .landing-portal.is-exiting .intro-word-mosaic-canvas,
 .landing-portal.is-exiting .intro-rim-aura,
 .landing-portal.is-exiting .intro-ambient-canvas,
-.landing-portal.is-exiting .intro-3d-canvas,
-.landing-portal.is-exiting .intro-portrait-canvas,
 .landing-portal.is-exiting .intro-focus-word-pill,
 .landing-portal.is-exiting .intro-effects-rail,
 .landing-portal.is-exiting .intro-whisper-hint {
   opacity: 0;
-  transform: scale(1.03);
-  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 580ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 420ms ease;
 }
 
 /* Realistic Impact Fracture Crack SVG (Glass Shatter Phase 1) */
@@ -4717,7 +4687,7 @@ body.hero-entering .navbar {
   opacity: 0.15;
 }
 
-/* ---------- 2. Tiny Right-Edge Hover Effects Rail ---------- */
+/* ---------- 2. Right-Edge Semi-Circle Radial Arc Effects Menu (Mirrors Left Portfolio Arc) ---------- */
 .intro-effects-rail {
   position: fixed;
   top: 50%;
@@ -4729,13 +4699,15 @@ body.hero-entering .navbar {
 }
 
 .intro-rail-grip {
-  width: 30px;
-  height: 58px;
-  border-radius: 14px 0 0 14px;
-  background: rgba(8, 12, 20, 0.62);
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
-  border: 1px solid rgba(248, 250, 252, 0.20);
+  position: relative;
+  z-index: 3;
+  width: 34px;
+  height: 68px;
+  border-radius: 34px 0 0 34px;
+  background: rgba(8, 12, 20, 0.72);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid rgba(248, 250, 252, 0.22);
   border-right: none;
   color: #CBD5E1;
   display: flex;
@@ -4743,38 +4715,123 @@ body.hero-entering .navbar {
   justify-content: center;
   cursor: pointer;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  transition: width 220ms var(--ease-studio), color 180ms ease, border-color 180ms ease;
+  transition: width 180ms ease, color 180ms ease, border-color 180ms ease;
 }
 
-.intro-rail-grip:hover {
-  width: 36px;
+.intro-rail-grip:hover,
+.intro-effects-rail.open .intro-rail-grip {
+  width: 40px;
   color: #F8FAFC;
-  border-color: rgba(56, 189, 248, 0.55);
+  border-color: rgba(251, 191, 36, 0.65);
 }
 
-.intro-rail-drawer {
+.intro-arc-menu {
   position: fixed;
+  right: 0;
   top: 50%;
-  right: 44px;
-  width: 196px;
-  padding: 14px;
-  border-radius: 18px;
-  background: rgba(6, 10, 18, 0.80);
-  backdrop-filter: blur(26px) saturate(180%);
-  -webkit-backdrop-filter: blur(26px) saturate(180%);
-  border: 1px solid rgba(248, 250, 252, 0.20);
-  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  transform: translate(120%, -50%);
+  width: 340px;
+  height: 560px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.intro-effects-rail.open .intro-arc-menu {
+  pointer-events: auto;
+  clip-path: circle(315px at 100% 50%);
+}
+
+.intro-arc-menu::before {
+  content: "";
+  position: absolute;
+  right: -260px;
+  top: 50%;
+  width: 580px;
+  height: 580px;
+  border-radius: 50%;
+  transform: translateY(-50%) scale(0.7);
+  background: radial-gradient(circle, rgba(3, 7, 16, 0.90) 0%, rgba(7, 13, 28, 0.74) 58%, rgba(7, 13, 28, 0) 76%);
+  border: 1px solid rgba(251, 191, 36, 0.18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+  pointer-events: none;
+}
+
+.intro-effects-rail.open .intro-arc-menu::before {
+  transform: translateY(-50%) scale(1);
+  opacity: 1;
+}
+
+.intro-arc-track {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 320px;
+  height: 520px;
+  color: rgba(251, 191, 36, 0.52);
+  transform: translateY(-50%) scale(0.75);
+  transform-origin: right center;
+  opacity: 0;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+}
+
+.intro-effects-rail.open .intro-arc-track {
+  transform: translateY(-50%) scale(1);
+  opacity: 0.9;
+}
+
+.intro-arc-items {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+
+.intro-arc-node {
+  position: absolute;
+  right: 0;
+  top: 0;
+  white-space: nowrap;
+  padding: 7px 14px;
+  height: auto;
+  border-radius: 999px;
+  font-size: 0.79rem;
+  font-weight: 500;
+  color: #E2E8F0;
+  background: rgba(8, 13, 24, 0.94);
+  border: 1px solid rgba(148, 163, 184, 0.30);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  transform: translate3d(18px, -50%, 0) scale(0.65);
   opacity: 0;
   pointer-events: none;
-  transition: transform 360ms var(--ease-drawer), opacity 260ms var(--ease-studio);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 120ms ease, border-color 150ms ease, background-color 150ms ease;
 }
 
-.intro-effects-rail.open .intro-rail-drawer,
-.intro-effects-rail:hover .intro-rail-drawer {
-  transform: translate(0, -50%);
+.intro-effects-rail.open .intro-arc-node {
+  transform: translate3d(var(--rarc-x, -160px), calc(var(--rarc-y, 0px) - 50%), 0) scale(1);
   opacity: 1;
   pointer-events: auto;
+}
+
+.intro-arc-node.portal-mode-pill.active {
+  background: rgba(14, 165, 233, 0.30);
+  border-color: rgba(56, 189, 248, 0.78);
+  color: #FFFFFF;
+}
+
+.intro-arc-node.portal-fx-pill:hover,
+.intro-arc-node.portal-fx-pill.active {
+  background: rgba(245, 158, 11, 0.24);
+  border-color: rgba(251, 191, 36, 0.75);
+  color: #FEF3C7;
+}
+
+@media (max-width: 640px) {
+  .intro-arc-menu::before { width: 460px; height: 460px; right: -210px; }
+  .intro-effects-rail.open .intro-arc-menu { clip-path: circle(260px at 100% 50%); }
 }
 
 .intro-rail-section-title {

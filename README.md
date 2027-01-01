@@ -1,77 +1,54 @@
-# Harshit Mishra — Personal Portfolio Website
+<div align="center">
 
-Interactive portfolio and AI/n8n Automation Hub built with HTML, CSS, JavaScript, Three.js, and Vercel serverless API routes.
+# Harshit Mishra
 
-## Live Links
+**Data Analytics · AI / ML Engineer · Full-Stack Developer**
 
-- **Live Portfolio:** [https://personal-portfolio-website-26gf.vercel.app/](https://personal-portfolio-website-26gf.vercel.app/)
-- **AI & n8n Automation Hub:** [https://personal-portfolio-website-26gf.vercel.app/ai-hub.html](https://personal-portfolio-website-26gf.vercel.app/ai-hub.html)
-- **Resume (PDF):** [https://personal-portfolio-website-26gf.vercel.app/Harshit_Mishra_Resume%20New.pdf](https://personal-portfolio-website-26gf.vercel.app/Harshit_Mishra_Resume%20New.pdf)
-- **Global n8n Automation Guide (Interactive PDF):** [n8n/Harshit_n8n_Global_Automation_Guide.pdf](n8n/Harshit_n8n_Global_Automation_Guide.pdf)
+[![Live Portfolio](https://img.shields.io/badge/Live_Portfolio-0B1626?style=for-the-badge&logo=vercel&logoColor=white)](https://personal-portfolio-website-26gf.vercel.app/)
+[![AI & n8n Hub](https://img.shields.io/badge/AI_%26_n8n_Hub-0284C7?style=for-the-badge&logo=n8n&logoColor=white)](https://personal-portfolio-website-26gf.vercel.app/ai-hub.html)
+[![Resume PDF](https://img.shields.io/badge/Resume-PDF-D97706?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](https://personal-portfolio-website-26gf.vercel.app/Harshit_Mishra_Resume%20New.pdf)
+[![n8n Guide PDF](https://img.shields.io/badge/n8n_Guide-Interactive_PDF-166534?style=for-the-badge&logo=readme&logoColor=white)](n8n/Harshit_n8n_Global_Automation_Guide.pdf)
+
+[![GitHub @har-001](https://img.shields.io/badge/GitHub-@har--001-181717?style=flat-square&logo=github)](https://github.com/har-001)
+[![GitHub @harshit-001-it](https://img.shields.io/badge/GitHub-@harshit--001--it-181717?style=flat-square&logo=github)](https://github.com/harshit-001-it)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat-square&logo=linkedin)](https://www.linkedin.com/in/harshit-mishra-51275b219)
+[![Email](https://img.shields.io/badge/Email-Contact-EA4335?style=flat-square&logo=gmail&logoColor=white)](mailto:harshitmishra1208@gmail.com)
+
+</div>
 
 ---
 
 ## Core Features
 
-- **Zero-Flash Interactive 3D Landing Portal:** Clean `HARSHIT` / `MISHRA` poster wordmark framing a real-time Three.js sculpted 3D face model with cursor tracking, click-to-morph fine point-cloud mode, bright halogen Flashlight, Scatter, Ink Photo, scroll-to-dismiss, and four full-screen reveal transitions (`Paper Burn`, `Glass Shatter`, `Silk Page`, `Ink Curtain`).
-- **3D Interactive ID Card & Companion:** Spring-physics 3D identity card with dot-portrait dissolve and HD inspection, plus a cursor-following 3D companion character that flips and bursts sparks on click.
-- **Smooth Navigation & Semi-Circle Arc Menu:** Capsule navbar with scroll-spy glider, wheel-scrollable left-edge radial semicircle menu, sunset-to-night scroll atmosphere, pond ripple canvas, and shimmer skeleton loaders for images and PDF certificate previews.
-- **Skills Workspace (`Roadmap` / `YouTube` / `Docs & Practice`):** Dedicated tabs per skill with checkable progress tracking (`localStorage`) and curated free YouTube playlists & documentation.
-- **Verified Projects & Inline Case Studies:** Audited repositories from `@har-001` and `@harshit-001-it`, plus clean inline ML case studies showing objective, workflow, recorded metrics, and scope.
-- **Certificates Archive:** Filterable ledger (`Internships` / `Training`) with fast on-click inline preview and fullscreen view.
-- **AI & n8n Automation Hub (`ai-hub.html`):**
-  - Live zero-key job & gig feeds: **Remotive**, **ArbeitNow**, **Jobicy**, and **Freelancer Active Projects API** (optional **Adzuna** & **Gemini** pitch keys via env vars).
-  - Server-side HTTPS webhook relay (`api/n8n-agent.js`) with SSRF guard, rate limiting, caching, and 1-click webhook ping tests.
-  - Importable n8n blueprints with Ping Guard, **Gmail SMTP**, and **Meta WhatsApp Cloud API** notification nodes.
-- **Responsive Design:** Tested cleanly across phone (`375px`), tablet (`768px`, `1024px`), laptop (`1280px`), and desktop (`1440px`) viewports in both Dark and Light themes.
+- **Zero-Flash 3D Landing Portal:** Clean `HARSHIT` / `MISHRA` poster wordmark framing a real-time Three.js sculpted 3D face model with cursor tracking, click-to-morph fine point-cloud mode, bright halogen Flashlight, Scatter, Ink Photo, scroll-to-dismiss, matching right-edge **semi-circle arc effects menu**, and four full-screen reveal transitions (`Paper Burn`, `Glass Shatter`, `Silk Page`, `Ink Curtain`).
+- **3D Interactive ID Card & Companion:** Spring-physics 3D identity card with dot-portrait dissolve and HD inspection, plus a cursor-following 3D companion that flips and bursts sparks on click.
+- **Smooth Navigation & Semi-Circle Arc Menu:** Capsule navbar with scroll-spy glider, wheel-scrollable left-edge radial semicircle menu (instant close outside arc), sunset-to-night atmosphere, pond ripples, and image/PDF skeleton shimmer loaders.
+- **Skills Workspace:** Dedicated `Roadmap` / `YouTube` / `Docs & Practice` tabs per skill with progress tracking (`localStorage`) and curated free playlists.
+- **Verified Projects & Case Studies:** Audited repositories from both GitHub profiles, inline ML case studies (objective, workflow, recorded metrics, scope), and fast click-to-preview Certificates archive.
+- **AI & n8n Automation Hub:** Zero-key live feeds (**Remotive**, **ArbeitNow**, **Jobicy**, **Freelancer**), server-side HTTPS relay (`api/n8n-agent.js`), 1-click webhook tests, and downloadable v2.1 workflows with **Gmail SMTP + Meta WhatsApp Cloud API** alerts.
+- **Multi-Device Responsive:** Verified across phone (`375px`), tablet (`768px`, `1024px`), laptop (`1280px`), and desktop (`1440px`) in Dark and Light themes.
 
 ---
 
-## Repository Structure
+## Quick Links
 
-```text
-Personal-Portfolio-Website/
-├── index.html                           # Main portfolio entry & 3D landing portal
-├── ai-hub.html                          # Dedicated AI & n8n automation hub
-├── api/
-│   ├── chat.js                          # Portfolio chatbot endpoint
-│   ├── contact.js                       # Contact form serverless handler
-│   └── n8n-agent.js                     # Live job/gig search, pitch & webhook relay
-├── css/
-│   ├── styles.css                       # Main design system & responsive layouts
-│   └── ai-hub.css                       # AI Hub styling
-├── js/
-│   ├── three.min.js                     # Bundled Three.js engine
-│   ├── studio-three-fx.js               # Studio lighting & reflection helpers
-│   ├── landing-portal.js                # 3D face model, modes & reveal transitions
-│   ├── atmosphere-fx.js                 # Sunset-to-night scroll & pond ripple canvas
-│   ├── companion.js                     # Interactive 3D cursor-following companion
-│   ├── chatbot.js                       # Portfolio assistant drawer
-│   ├── ai-hub.js                        # n8n Hub controllers & cached API clients
-│   └── main.js                          # Navigation, arc menu, 3D card, skills & certs
-├── n8n/
-│   ├── job-auto-apply-workflow.json     # Job webhook + Email/WhatsApp alert workflow
-│   ├── freelance-auto-bid-workflow.json # Bid webhook + Email/WhatsApp alert workflow
-│   └── Harshit_n8n_Global_Automation_Guide.pdf
-├── Certificates/                        # Certificate PDF & image files
-├── data/portfolio-knowledge.json        # Grounded chatbot knowledge base
-├── Harshit_Mishra_Resume New.pdf        # Updated Resume PDF
-├── .env.example                         # Environment variable template (no secrets)
-├── vercel.json                          # Vercel configuration
-└── README.md
-```
+| Action | Button |
+| :--- | :--- |
+| Visit Live Website | [![Open Site](https://img.shields.io/badge/Open_Portfolio-%E2%86%97-0B1626?style=flat-square)](https://personal-portfolio-website-26gf.vercel.app/) |
+| Launch Automation Hub | [![Open Hub](https://img.shields.io/badge/Open_AI_Hub-%E2%86%97-0284C7?style=flat-square)](https://personal-portfolio-website-26gf.vercel.app/ai-hub.html) |
+| Download Job Workflow | [![Job JSON](https://img.shields.io/badge/Job_Workflow-JSON-166534?style=flat-square)](n8n/job-auto-apply-workflow.json) |
+| Download Bid Workflow | [![Bid JSON](https://img.shields.io/badge/Bid_Workflow-JSON-166534?style=flat-square)](n8n/freelance-auto-bid-workflow.json) |
+| Read Interactive Setup Guide | [![Guide PDF](https://img.shields.io/badge/Setup_Guide-PDF-B45309?style=flat-square)](n8n/Harshit_n8n_Global_Automation_Guide.pdf) |
 
 ---
 
-## Environment Variables (Optional)
+## Optional Environment Variables
 
-Copy [.env.example](.env.example) for local reference or add keys in **Vercel Project Settings → Environment Variables** (never commit `.env` or secrets):
+Copy [`.env.example`](.env.example) for reference or configure in **Vercel Project Settings → Environment Variables** (never commit real secrets):
 
-- `N8N_JOB_WEBHOOK_URL` / `N8N_FREELANCE_WEBHOOK_URL` / `N8N_WEBHOOK_SECRET` — Connect live HTTPS n8n webhooks for 1-click dispatch & Email/WhatsApp alerts.
-- `GEMINI_API_KEY` — Enable tailored cover notes & proposals (`generate-pitch`).
-- `ADZUNA_APP_ID` / `ADZUNA_APP_KEY` — Unlock supplemental Adzuna India/Global job results.
-
-For full n8n Cloud/VPS, Gmail SMTP, Meta WhatsApp Cloud API, and Supabase schema setup, open [n8n/Harshit_n8n_Global_Automation_Guide.pdf](n8n/Harshit_n8n_Global_Automation_Guide.pdf).
+- `N8N_JOB_WEBHOOK_URL` / `N8N_FREELANCE_WEBHOOK_URL` / `N8N_WEBHOOK_SECRET` — Live HTTPS n8n webhook dispatch & Email/WhatsApp notifications.
+- `GEMINI_API_KEY` — Optional AI-tailored cover notes & freelance pitches.
+- `ADZUNA_APP_ID` / `ADZUNA_APP_KEY` — Optional Adzuna India/Global job results.
 
 ---
 
@@ -81,12 +58,4 @@ For full n8n Cloud/VPS, Gmail SMTP, Meta WhatsApp Cloud API, and Supabase schema
 python -m http.server 8000
 ```
 
-Open `http://localhost:8000/`. (Serverless `/api/*` endpoints require `vercel dev` or a live Vercel deployment.)
-
----
-
-## Contact
-
-- **Email:** [harshitmishra1208@gmail.com](mailto:harshitmishra1208@gmail.com)
-- **LinkedIn:** [linkedin.com/in/harshit-mishra-51275b219](https://www.linkedin.com/in/harshit-mishra-51275b219)
-- **GitHub:** [github.com/har-001](https://github.com/har-001) | [github.com/harshit-001-it](https://github.com/harshit-001-it)
+Open `http://localhost:8000/` in your browser.

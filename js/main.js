@@ -242,14 +242,15 @@ function initSideHoverMenu() {
   layoutArcNodes();
   window.addEventListener('resize', layoutArcNodes);
 
-  rail.addEventListener('pointerenter', () => setOpen(true));
-  drawer.addEventListener('pointerenter', () => setOpen(true));
-  rail.addEventListener('pointerleave', () => {
-    closeTimer = setTimeout(() => setOpen(false), 560);
-  });
-  drawer.addEventListener('pointerleave', () => {
-    closeTimer = setTimeout(() => setOpen(false), 560);
-  });
+  // Geometric semicircle hit-zone: stays OPEN anywhere inside the arc, closes INSTANTLY outside!
+  grip.addEventListener('pointerenter', () => setOpen(true));
+  document.addEventListener('pointermove', (e) => {
+    if (!rail.classList.contains('open')) return;
+    const vh = window.innerHeight;
+    const hitR = window.innerWidth < 640 ? 275 : 335;
+    const dist = Math.hypot(e.clientX, e.clientY - vh * 0.5);
+    if (dist > hitR) setOpen(false);
+  }, { passive: true });
 
   // Gentle scroll tilt when scrolling mouse wheel over the open semicircle menu
   drawer.addEventListener('wheel', (e) => {

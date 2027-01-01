@@ -1427,12 +1427,13 @@
       triggerEnter(e);
     });
 
-    // Scroll down or swipe up on intro smoothly triggers reveal transition!
+    // Scroll down or swipe up on intro smoothly triggers reveal transition (guarded against load jitter!)
     let touchStartY = null;
     portalEl.addEventListener('wheel', (e) => {
       if (!isOpen || isExiting) return;
+      if (performance.now() - openStartTime < 1000) return;
       if (e.target && e.target.closest('#introEffectsRail')) return;
-      if (Math.abs(e.deltaY) > 18) {
+      if (Math.abs(e.deltaY) > 48) {
         triggerEnter(e);
       }
     }, { passive: true });
@@ -1442,30 +1443,52 @@
     }, { passive: true });
     portalEl.addEventListener('touchmove', (e) => {
       if (!isOpen || isExiting || touchStartY === null) return;
-      if (e.touches && e.touches[0] && Math.abs(touchStartY - e.touches[0].clientY) > 54) {
+      if (performance.now() - openStartTime < 800) return;
+      if (e.touches && e.touches[0] && Math.abs(touchStartY - e.touches[0].clientY) > 64) {
         touchStartY = null;
         triggerEnter();
       }
     }, { passive: true });
 
+    // Right-Edge Semi-Circle Radial Arc Menu (stays open strictly while cursor is inside arc, closes INSTANTLY on exit!)
     if (railEl && railGrip) {
-      let closeTimer = null;
-      railEl.addEventListener('pointerenter', () => {
-        if (closeTimer) clearTimeout(closeTimer);
-        railEl.classList.add('open');
-        railGrip.setAttribute('aria-expanded', 'true');
-      });
-      railEl.addEventListener('pointerleave', () => {
-        closeTimer = setTimeout(() => {
-          railEl.classList.remove('open');
-          railGrip.setAttribute('aria-expanded', 'false');
-        }, 180);
-      });
+      const arcItems = document.getElementById('introArcItems');
+      const arcNodes = arcItems ? Array.from(arcItems.querySelectorAll('.intro-arc-node')) : [];
+      const layoutRightArc = () => {
+        if (!arcNodes.length) return;
+        const isMob = window.innerWidth < 640;
+        const rx = isMob ? 132 : 210;
+        const ry = isMob ? 196 : 240;
+        const startDeg = -72;
+        const endDeg = 72;
+        const step = arcNodes.length > 1 ? (endDeg - startDeg) / (arcNodes.length - 1) : 0;
+        arcNodes.forEach((el, idx) => {
+          const rad = ((startDeg + idx * step) * Math.PI) / 180;
+          el.style.setProperty('--rarc-x', `${(-Math.cos(rad) * rx).toFixed(1)}px`);
+          el.style.setProperty('--rarc-y', `${(Math.sin(rad) * ry).toFixed(1)}px`);
+        });
+      };
+      layoutRightArc();
+      window.addEventListener('resize', layoutRightArc);
+
+      const setRailOpen = (open) => {
+        if (open) layoutRightArc();
+        railEl.classList.toggle('open', open);
+        railGrip.setAttribute('aria-expanded', String(open));
+      };
+
+      railGrip.addEventListener('pointerenter', () => setRailOpen(true));
+      document.addEventListener('pointermove', (e) => {
+        if (!isOpen || isExiting || !railEl.classList.contains('open')) return;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const hitR = vw < 640 ? 275 : 335;
+        const dist = Math.hypot(vw - e.clientX, e.clientY - vh * 0.5);
+        if (dist > hitR) setRailOpen(false);
+      }, { passive: true });
       railGrip.addEventListener('click', (e) => {
         e.stopPropagation();
-        const next = !railEl.classList.contains('open');
-        railEl.classList.toggle('open', next);
-        railGrip.setAttribute('aria-expanded', String(next));
+        setRailOpen(!railEl.classList.contains('open'));
       });
     }
 
