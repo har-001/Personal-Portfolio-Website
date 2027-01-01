@@ -17,7 +17,10 @@ document.addEventListener('DOMContentLoaded', () => {
   initMobileMenu();
   initThemeToggle();
   initImageSkeletons();
-  initFullPageSpace3D();
+  // Defer heavy background WebGL until idle so first paint is instant
+  const startBg3D = () => initFullPageSpace3D();
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(startBg3D, { timeout: 500 });
+  else setTimeout(startBg3D, 120);
   initPhysical3DIDCard();
   initCardBreakoutModal();
   initRevealAnimations();
@@ -186,7 +189,7 @@ function initSmoothAnchorScroll() {
       else scrollRaf = null;
     }
     scrollRaf = requestAnimationFrame(step);
-    try { history.replaceState(null, '', hash); } catch (err) {}
+    try { history.replaceState(null, '', hash); } catch (err) { }
   });
 }
 
@@ -207,8 +210,9 @@ function initSideHoverMenu() {
   function layoutArcNodes() {
     if (!nodes.length) return;
     const isMobile = window.innerWidth < 640;
-    const radiusX = isMobile ? 156 : 212;
-    const radiusY = isMobile ? 210 : 254;
+    const isTablet = window.innerWidth < 1024;
+    const radiusX = isMobile ? 132 : isTablet ? 186 : 216;
+    const radiusY = isMobile ? 196 : isTablet ? 236 : 254;
     const startDeg = -76;
     const endDeg = 76;
     const step = nodes.length > 1 ? (endDeg - startDeg) / (nodes.length - 1) : 0;
@@ -239,8 +243,12 @@ function initSideHoverMenu() {
   window.addEventListener('resize', layoutArcNodes);
 
   rail.addEventListener('pointerenter', () => setOpen(true));
+  drawer.addEventListener('pointerenter', () => setOpen(true));
   rail.addEventListener('pointerleave', () => {
-    closeTimer = setTimeout(() => setOpen(false), 220);
+    closeTimer = setTimeout(() => setOpen(false), 560);
+  });
+  drawer.addEventListener('pointerleave', () => {
+    closeTimer = setTimeout(() => setOpen(false), 560);
   });
 
   // Gentle scroll tilt when scrolling mouse wheel over the open semicircle menu
@@ -276,39 +284,41 @@ function initSideHoverMenu() {
    2C. UNIVERSAL IMAGE SKELETON SHIMMER LOADER
    ---------------------------------------------------------------- */
 function initImageSkeletons() {
-  function attach(img) {
-    if (!img || img.dataset.skelBound === '1') return;
-    img.dataset.skelBound = '1';
-    const parent = img.parentElement;
+  function attach(el) {
+    if (!el || el.dataset.skelBound === '1') return;
+    el.dataset.skelBound = '1';
+    const parent = el.parentElement;
+    const isFrame = el.tagName === 'IFRAME';
 
     const markLoaded = () => {
-      img.classList.add('is-loaded');
-      img.classList.remove('is-skeleton-loading');
+      el.classList.add('is-loaded');
+      el.classList.remove('is-skeleton-loading');
       if (parent && parent.classList.contains('img-skeleton-active')) {
         parent.classList.remove('img-skeleton-active');
       }
     };
 
-    if (img.complete && img.naturalWidth > 0) {
+    if (!isFrame && el.complete && el.naturalWidth > 0) {
       markLoaded();
       return;
     }
 
-    img.classList.add('has-skeleton', 'is-skeleton-loading');
+    el.classList.add('has-skeleton', 'is-skeleton-loading');
     if (parent) parent.classList.add('img-skeleton-active');
-    img.addEventListener('load', markLoaded, { once: true });
-    img.addEventListener('error', markLoaded, { once: true });
+    el.addEventListener('load', markLoaded, { once: true });
+    el.addEventListener('error', markLoaded, { once: true });
+    if (isFrame) setTimeout(markLoaded, 2600);
   }
 
-  document.querySelectorAll('img').forEach(attach);
+  document.querySelectorAll('img, iframe').forEach(attach);
 
   if (typeof MutationObserver !== 'undefined') {
     const obs = new MutationObserver((mutations) => {
       mutations.forEach((m) => {
         m.addedNodes.forEach((node) => {
           if (node.nodeType !== 1) return;
-          if (node.tagName === 'IMG') attach(node);
-          else if (node.querySelectorAll) node.querySelectorAll('img').forEach(attach);
+          if (node.tagName === 'IMG' || node.tagName === 'IFRAME') attach(node);
+          else if (node.querySelectorAll) node.querySelectorAll('img, iframe').forEach(attach);
         });
       });
     });
@@ -1948,21 +1958,44 @@ function renderSkills() {
     glider.style.opacity = '1';
   }
 
+  function getYouTubeTracks(skillName) {
+    const q = encodeURIComponent(`${skillName} full course roadmap tutorial`);
+    const p = encodeURIComponent(`${skillName} projects step by step`);
+    const map = {
+      'Python': [
+        { title: 'Corey Schafer — Python Tutorials', desc: 'Clean fundamentals, OOP, generators, and real engineering practices.', url: 'https://www.youtube.com/c/Coreyms' },
+        { title: 'freeCodeCamp — Python Full Course', desc: 'Beginner to intermediate hands-on playlist with exercises.', url: 'https://www.youtube.com/results?search_query=freecodecamp+python+full+course' }
+      ],
+      'Machine Learning': [
+        { title: 'StatQuest with Josh Starmer', desc: 'Crystal-clear visual intuition behind regression, trees, XGBoost, and metrics.', url: 'https://www.youtube.com/@statquest' },
+        { title: 'Krish Naik — ML Roadmap & End-to-End', desc: 'Practical Hindi/English ML pipelines, EDA, and deployment.', url: 'https://www.youtube.com/@krishnaik06' }
+      ],
+      'Neural Networks': [
+        { title: '3Blue1Brown — Neural Networks Series', desc: 'Visual math intuition for weights, backpropagation, and gradients.', url: 'https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi' },
+        { title: 'Andrej Karpathy — Zero to Hero', desc: 'Build neural nets and transformers completely from scratch.', url: 'https://www.youtube.com/@AndrejKarpathy' }
+      ],
+      'JavaScript': [
+        { title: 'Traversy Media — Modern JavaScript', desc: 'DOM, async/await, fetch APIs, and production frontend workflows.', url: 'https://www.youtube.com/@TraversyMedia' },
+        { title: 'Chai aur Code — JavaScript (Hindi)', desc: 'Deep conceptual JS series from basics to async internals.', url: 'https://www.youtube.com/@chaiaurcode' }
+      ]
+    };
+    return map[skillName] || [
+      { title: `${skillName} — Full Course Search`, desc: 'Curated long-form tutorials & crash courses on YouTube.', url: `https://www.youtube.com/results?search_query=${q}` },
+      { title: `${skillName} — Project Walkthroughs`, desc: 'Step-by-step portfolio projects & real-world implementations.', url: `https://www.youtube.com/results?search_query=${p}` }
+    ];
+  }
+
+  let activeSkillTab = 'roadmap';
+
   function renderWorkspace(skillName, catTitle) {
     const data = getSkillCurriculum(skillName, catTitle);
+    const ytTracks = getYouTubeTracks(skillName);
     const prog = loadProgress();
     const doneSet = new Set(prog[skillName] || []);
     const doneCount = doneSet.size;
     const pct = Math.round((doneCount / data.roadmap.length) * 100);
 
-    wsEl.innerHTML = `
-      <div class="skill-ws-top">
-        <div>
-          <span class="skill-ws-kicker">${catTitle} &bull; 5-Step Learning Track</span>
-          <h3 class="skill-ws-name">${skillName}</h3>
-        </div>
-        <button type="button" class="btn btn-secondary btn-sm" id="expandSkillModalBtn">Open Full View</button>
-      </div>
+    const roadmapHtml = `
       <div class="skill-progress-wrap">
         <div class="skill-progress-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
           <div class="skill-progress-fill" id="skillProgressFill" style="width:${pct}%"></div>
@@ -1973,7 +2006,7 @@ function renderSkills() {
         ${data.roadmap.map((step, i) => {
       const checked = doneSet.has(step.step);
       return `
-          <div class="skill-ws-step ${checked ? 'is-done' : ''}" style="animation-delay:${i * 42}ms">
+          <div class="skill-ws-step ${checked ? 'is-done' : ''}" style="animation-delay:${i * 36}ms">
             <label class="skill-ws-step-check">
               <input type="checkbox" data-step="${step.step}" ${checked ? 'checked' : ''} aria-label="Mark step ${step.step} complete" />
               <span class="skill-ws-num tabular-nums">${step.step}</span>
@@ -1984,7 +2017,21 @@ function renderSkills() {
             </label>
           </div>`;
     }).join('')}
-      </div>
+      </div>`;
+
+    const ytHtml = `
+      <div class="skill-yt-grid">
+        ${ytTracks.map((yt) => `
+          <a href="${yt.url}" target="_blank" rel="noopener noreferrer" class="skill-yt-card">
+            <span class="skill-yt-badge" aria-hidden="true">&#9654; YouTube</span>
+            <div class="skill-yt-title">${yt.title}</div>
+            <p class="skill-yt-desc">${yt.desc}</p>
+            <span class="skill-yt-cta">Open Playlist &#8599;</span>
+          </a>
+        `).join('')}
+      </div>`;
+
+    const docsHtml = `
       <div class="skill-ws-links">
         ${data.resources.map(r => `
           <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="skill-ws-doc-link">
@@ -1993,7 +2040,35 @@ function renderSkills() {
           </a>
         `).join('')}
       </div>
+      <div class="skill-practice-box">
+        <h4>Practice Builds</h4>
+        <ul>${data.projects.map(p => `<li>${p}</li>`).join('')}</ul>
+      </div>`;
+
+    wsEl.innerHTML = `
+      <div class="skill-ws-top">
+        <div>
+          <span class="skill-ws-kicker">${catTitle}</span>
+          <h3 class="skill-ws-name">${skillName}</h3>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="expandSkillModalBtn">Full View</button>
+      </div>
+      <div class="skill-ws-mode-tabs" role="tablist" aria-label="Skill learning view">
+        <button type="button" role="tab" aria-selected="${activeSkillTab === 'roadmap'}" class="skill-mode-tab ${activeSkillTab === 'roadmap' ? 'active' : ''}" data-ws-tab="roadmap">Roadmap</button>
+        <button type="button" role="tab" aria-selected="${activeSkillTab === 'youtube'}" class="skill-mode-tab ${activeSkillTab === 'youtube' ? 'active' : ''}" data-ws-tab="youtube">YouTube</button>
+        <button type="button" role="tab" aria-selected="${activeSkillTab === 'docs'}" class="skill-mode-tab ${activeSkillTab === 'docs' ? 'active' : ''}" data-ws-tab="docs">Docs &amp; Practice</button>
+      </div>
+      <div class="skill-ws-panel">
+        ${activeSkillTab === 'youtube' ? ytHtml : activeSkillTab === 'docs' ? docsHtml : roadmapHtml}
+      </div>
     `;
+
+    wsEl.querySelectorAll('[data-ws-tab]').forEach(tb => {
+      tb.addEventListener('click', () => {
+        activeSkillTab = tb.getAttribute('data-ws-tab') || 'roadmap';
+        renderWorkspace(skillName, catTitle);
+      });
+    });
 
     wsEl.querySelectorAll('input[type="checkbox"][data-step]').forEach(cb => {
       cb.addEventListener('change', () => {
@@ -2410,12 +2485,12 @@ function renderCaseStudies() {
           <p>${cs.objective} <strong>Evidence:</strong> ${cs.dataset}</p>
         </div>
         <div class="case-inline-block">
-          <h4>Preparation &amp; Methods</h4>
+          <h4>Workflow &amp; Methodology</h4>
           <p>${cs.preparation} ${cs.methods}</p>
         </div>
         ${cs.evaluationTable ? `
           <div class="case-inline-block">
-            <h4>Recorded Metrics (model_results.json)</h4>
+            <h4>Recorded Results (model_results.json)</h4>
             <table class="case-inline-table tabular-nums">
               <thead><tr><th>Model</th><th>Acc</th><th>Prec</th><th>Rec</th></tr></thead>
               <tbody>
@@ -2425,13 +2500,8 @@ function renderCaseStudies() {
           </div>
         ` : ''}
         <div class="case-inline-block">
-          <h4>Limitations &amp; Scope</h4>
+          <h4>Scope &amp; Takeaways</h4>
           <p>${cs.limitations}</p>
-        </div>
-        <div class="case-inline-block case-setup-row">
-          <h4>Local Setup</h4>
-          <button type="button" class="case-copy-btn" data-copy-cmd="${encodeURIComponent(cs.runSteps)}">Copy</button>
-          <pre class="case-code-block">${cs.runSteps}</pre>
         </div>
       </div>
       <div class="case-card-footer">
@@ -2443,19 +2513,6 @@ function renderCaseStudies() {
 
   grid.querySelectorAll('.case-report-btn').forEach(btn => {
     btn.addEventListener('click', () => openCaseStudyModal(btn.getAttribute('data-case-id')));
-  });
-
-  grid.querySelectorAll('.case-copy-btn').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const cmd = decodeURIComponent(btn.getAttribute('data-copy-cmd') || '');
-      try {
-        await navigator.clipboard.writeText(cmd);
-        btn.textContent = 'Copied';
-        setTimeout(() => { btn.textContent = 'Copy'; }, 1400);
-      } catch (e) {
-        btn.textContent = 'Select';
-      }
-    });
   });
 }
 
@@ -2670,7 +2727,6 @@ function renderCertificates() {
         select();
         if (window.innerWidth <= 960) openCertModal(parseInt(row.getAttribute('data-cert-id'), 10));
       });
-      row.addEventListener('mouseenter', select);
     });
   }
 

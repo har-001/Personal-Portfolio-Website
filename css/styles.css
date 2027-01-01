@@ -3364,6 +3364,15 @@ body.intro-active {
   overflow: hidden;
 }
 
+/* Zero-Flash Intro First (renders immediately before deferred JS boots) */
+html.intro-pending body {
+  overflow: hidden;
+}
+
+html.intro-pending .landing-portal {
+  display: block;
+}
+
 /* ---------- 1. Single-Screen Dotted Portrait Landing Portal ---------- */
 .landing-portal {
   position: fixed;
@@ -3693,6 +3702,11 @@ html[data-theme="light"] .atmos-night-veil {
   z-index: 2;
 }
 
+.side-menu-rail.open .side-arc-menu {
+  pointer-events: auto;
+  clip-path: circle(315px at 0% 50%);
+}
+
 /* Soft curved glass semicircle fan scrim separating radial menu cleanly from page text */
 .side-arc-menu::before {
   content: "";
@@ -3834,13 +3848,140 @@ html[data-theme="light"] .atmos-night-veil {
   background-size: 200% 100%;
 }
 
-img.has-skeleton {
+img.has-skeleton,
+iframe.has-skeleton {
   opacity: 0;
   transition: opacity 420ms var(--ease-studio);
 }
 
-img.is-loaded {
+img.is-loaded,
+iframe.is-loaded {
   opacity: 1;
+}
+
+.cert-stage-media.img-skeleton-active,
+.cert-row-media.img-skeleton-active {
+  min-height: 220px;
+}
+
+.cert-row-media.img-skeleton-active {
+  min-height: 36px;
+}
+
+/* Dedicated Roadmap / YouTube / Docs & Practice Skill Tabs */
+.skill-ws-mode-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-hairline);
+  margin: 12px 0 14px;
+}
+
+.skill-mode-tab {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.80rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.skill-mode-tab.active,
+.skill-mode-tab:hover {
+  background: var(--accent-soft);
+  color: var(--text-primary);
+}
+
+.skill-yt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.skill-yt-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-hairline);
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+
+.skill-yt-card:hover {
+  border-color: rgba(239, 68, 68, 0.55);
+  transform: translateY(-2px);
+}
+
+.skill-yt-badge {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.16);
+  color: #FCA5A5;
+}
+
+[data-theme="light"] .skill-yt-badge {
+  color: #B91C1C;
+  background: #FEE2E2;
+}
+
+.skill-yt-title {
+  font-weight: 600;
+  font-size: 0.90rem;
+  color: var(--text-primary);
+}
+
+.skill-yt-desc {
+  font-size: 0.80rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.skill-yt-cta {
+  margin-top: auto;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--accent-ink);
+}
+
+.skill-practice-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-hairline);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.skill-practice-box h4 {
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+}
+
+.skill-practice-box ul {
+  margin: 0 0 0 18px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+/* Multi-Device Responsive Hardening (Phone 375, Tablet 768/1024, Desktop 1440+) */
+@media (max-width: 1024px) {
+  .nav-capsule { display: none; }
+  .hamburger { display: flex; }
+  .hero-container { grid-template-columns: 1fr; gap: 36px; text-align: center; }
+  .hero-col-left { align-items: center; }
+  .hero-cta-group, .hero-credentials-strip { justify-content: center; }
+}
+
+@media (max-width: 768px) {
+  .skill-yt-grid { grid-template-columns: 1fr; }
+  .side-arc-menu::before { width: 460px; height: 460px; left: -210px; }
+  .side-menu-rail.open .side-arc-menu { clip-path: circle(260px at 0% 50%); }
 }
 
 @keyframes skelShimmer {

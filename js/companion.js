@@ -649,15 +649,31 @@
       };
     }
 
-    // Trigger Acrobatic Trick / Flip
+    // Trigger Acrobatic Trick / Flip + Spark Burst + Wave Reaction
+    let trickCount = 0;
+    const clickReactions = [
+      'Backflip complete!',
+      'Spark burst engaged!',
+      'Hello! Exploring portfolio?',
+      'AI systems ready!',
+      'Try hovering the left arc menu!',
+      'Click the 3D ID Card for HD view!'
+    ];
     function triggerTrick() {
+      trickCount += 1;
       trickProgress = 1.0;
-      phraseIndex = (phraseIndex + 1) % speechPhrases.length;
-      showSpeech(speechPhrases[phraseIndex]);
-
-      // Expand scanner ring wave
-      scanRing.scale.set(1, 1, 1);
-      scanRingMat.opacity = 0.85;
+      // Fire vibrant radial bokeh spark burst on every click too
+      for (let i = 0; i < TRAIL_COUNT; i++) {
+        const ang = (i / TRAIL_COUNT) * Math.PI * 2 + trickCount * 0.4;
+        trailPositions[i] = {
+          x: currentX + Math.cos(ang) * 34,
+          y: currentY + Math.sin(ang) * 34,
+          alpha: 1.0
+        };
+      }
+      showSpeech(clickReactions[trickCount % clickReactions.length], 2200);
+      scanRing.scale.set(1.2, 1.2, 1.2);
+      scanRingMat.opacity = 0.95;
     }
 
     // Initialize Active Character
@@ -769,13 +785,13 @@
       }
     }, { passive: true });
 
-    // Click Detection on Companion (Ignore interactive page controls so clicks never collide)
+    // Generous Click Detection on Companion (Ignore only real interactive buttons/inputs/modals)
     window.addEventListener('pointerdown', (e) => {
-      if (e.target && e.target.closest('a, button, input, textarea, select, label, .studio-card, .modal-overlay, .hub-modal-overlay, .resume-modal-overlay, .chatbot-drawer, .nav-container, .id-card-stage')) {
+      if (e.target && e.target.closest('a, button, input, textarea, select, label, .modal-overlay, .hub-modal-overlay, .resume-modal-overlay, .chatbot-drawer, .nav-container, .id-card-stage')) {
         return;
       }
       const dist = Math.hypot(e.clientX - currentX, e.clientY - currentY);
-      if (dist < 62 && masterGroup.visible) {
+      if (dist < 102 && masterGroup.visible) {
         triggerTrick();
       }
     });

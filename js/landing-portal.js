@@ -873,6 +873,7 @@
     exitToken++;
     clearExitTimers();
     emitEarlyReveal();
+    document.documentElement.classList.remove('intro-pending');
     portalEl.classList.remove('is-open', 'is-exiting', 'wordmark-ready', 'is-flashlight-idle', 'is-shaking');
     portalEl.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('intro-active');
@@ -940,8 +941,9 @@
     function step(now) {
       if (myToken !== exitToken) return;
       const p = clamp((now - start) / duration, 0, 1);
-      if (p > 0.36) emitEarlyReveal();
-      transCanvas.style.opacity = p > 0.78 ? String(Math.max(0, 1 - (p - 0.78) / 0.22)) : '1';
+      // Let the full burn/ink reveal sweep edge-to-edge before smoothly unveiling Hero
+      if (p > 0.58) emitEarlyReveal();
+      transCanvas.style.opacity = p > 0.86 ? String(Math.max(0, 1 - (p - 0.86) / 0.14)) : '1';
       const ease = p < 0.35 ? 2.1 * p * p : 1 - Math.pow(1 - p, 2.25);
       const radius = ease * maxR;
 
@@ -1092,8 +1094,8 @@
       if (myToken !== exitToken) return;
       const elapsed = now - start;
       const sp = clamp(elapsed / duration, 0, 1);
-      if (sp > 0.30) emitEarlyReveal();
-      transCanvas.style.opacity = sp > 0.78 ? String(Math.max(0, 1 - (sp - 0.78) / 0.22)) : '1';
+      if (sp > 0.52) emitEarlyReveal();
+      transCanvas.style.opacity = sp > 0.85 ? String(Math.max(0, 1 - (sp - 0.85) / 0.15)) : '1';
       transCtx.clearRect(0, 0, cw, ch);
       const crackP = clamp(elapsed / 420, 0, 1);
 
@@ -1176,10 +1178,10 @@
     function step(now) {
       if (myToken !== exitToken) return;
       const p = clamp((now - start) / duration, 0, 1);
-      if (p > 0.38) emitEarlyReveal();
-      transCanvas.style.opacity = p > 0.80 ? String(Math.max(0, 1 - (p - 0.80) / 0.20)) : '1';
+      if (p > 0.52) emitEarlyReveal();
+      transCanvas.style.opacity = p > 0.86 ? String(Math.max(0, 1 - (p - 0.86) / 0.14)) : '1';
       const ease = p < 0.5 ? 2.2 * p * p : 1 - Math.pow(-2 * p + 2, 2.3) / 2;
-      const edgeX = cw * 1.24 - ease * cw * 1.68;
+      const edgeX = cw * 1.32 - ease * cw * 2.04;
       const waveAmp = 24 + Math.sin(p * Math.PI) * 58;
       const phase = p * 3.2;
       const pts = buildWaveEdge(edgeX, waveAmp, phase);
@@ -1424,6 +1426,27 @@
       if (e.target && e.target.closest('#introEffectsRail, button, a')) return;
       triggerEnter(e);
     });
+
+    // Scroll down or swipe up on intro smoothly triggers reveal transition!
+    let touchStartY = null;
+    portalEl.addEventListener('wheel', (e) => {
+      if (!isOpen || isExiting) return;
+      if (e.target && e.target.closest('#introEffectsRail')) return;
+      if (Math.abs(e.deltaY) > 18) {
+        triggerEnter(e);
+      }
+    }, { passive: true });
+    portalEl.addEventListener('touchstart', (e) => {
+      if (e.target && e.target.closest('#introEffectsRail, button, a')) return;
+      touchStartY = e.touches && e.touches[0] ? e.touches[0].clientY : null;
+    }, { passive: true });
+    portalEl.addEventListener('touchmove', (e) => {
+      if (!isOpen || isExiting || touchStartY === null) return;
+      if (e.touches && e.touches[0] && Math.abs(touchStartY - e.touches[0].clientY) > 54) {
+        touchStartY = null;
+        triggerEnter();
+      }
+    }, { passive: true });
 
     if (railEl && railGrip) {
       let closeTimer = null;
