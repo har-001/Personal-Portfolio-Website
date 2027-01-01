@@ -12,9 +12,11 @@ const PORTFOLIO_URLS = {
 document.addEventListener('DOMContentLoaded', () => {
   initScrollProgress();
   initNavbar();
+  initSmoothAnchorScroll();
   initSideHoverMenu();
   initMobileMenu();
   initThemeToggle();
+  initImageSkeletons();
   initFullPageSpace3D();
   initPhysical3DIDCard();
   initCardBreakoutModal();
@@ -142,37 +144,119 @@ function initNavbar() {
 }
 
 /* ----------------------------------------------------------------
-   2B. LEFT-EDGE HOVER SIDE MENU (Liquid Glass Slide-Out Rail)
+   2A. SILKY SMOOTH EASED ANCHOR SCROLLING (Light 60fps Navigation Feel)
+   ---------------------------------------------------------------- */
+function initSmoothAnchorScroll() {
+  if (isReducedMotionPreferred()) return;
+  let scrollRaf = null;
+
+  function cancelScroll() {
+    if (scrollRaf) {
+      cancelAnimationFrame(scrollRaf);
+      scrollRaf = null;
+    }
+  }
+  window.addEventListener('wheel', cancelScroll, { passive: true });
+  window.addEventListener('touchstart', cancelScroll, { passive: true });
+
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href^="#"]');
+    if (!link) return;
+    const hash = link.getAttribute('href');
+    if (!hash || hash === '#') return;
+    const target = document.querySelector(hash);
+    if (!target) return;
+
+    e.preventDefault();
+    cancelScroll();
+    const startY = window.scrollY;
+    const navOffset = hash === '#hero' ? 0 : 72;
+    const targetY = Math.max(0, target.getBoundingClientRect().top + startY - navOffset);
+    const dist = targetY - startY;
+    if (Math.abs(dist) < 4) return;
+    const duration = Math.min(720, Math.max(360, Math.abs(dist) * 0.42));
+    const t0 = performance.now();
+
+    function step(now) {
+      const p = Math.min(1, (now - t0) / duration);
+      // Smooth cubic ease-in-out for a calm, weightless glide
+      const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      window.scrollTo(0, startY + dist * ease);
+      if (p < 1) scrollRaf = requestAnimationFrame(step);
+      else scrollRaf = null;
+    }
+    scrollRaf = requestAnimationFrame(step);
+    try { history.replaceState(null, '', hash); } catch (err) {}
+  });
+}
+
+/* ----------------------------------------------------------------
+   2B. LEFT-EDGE SEMI-CIRCLE RADIAL ARC MENU (Hover / Wheel-Scrollable)
    ---------------------------------------------------------------- */
 function initSideHoverMenu() {
   const rail = document.getElementById('sideMenuRail');
   const grip = document.getElementById('sideRailGrip');
   const drawer = document.getElementById('sideGlassDrawer');
+  const arcContainer = document.getElementById('sideArcItems');
   if (!rail || !grip || !drawer) return;
 
+  const nodes = arcContainer ? Array.from(arcContainer.querySelectorAll('.side-arc-node')) : [];
   let closeTimer = null;
+  let scrollAngleOffset = 0;
+
+  function layoutArcNodes() {
+    if (!nodes.length) return;
+    const isMobile = window.innerWidth < 640;
+    const radiusX = isMobile ? 156 : 212;
+    const radiusY = isMobile ? 210 : 254;
+    const startDeg = -76;
+    const endDeg = 76;
+    const step = nodes.length > 1 ? (endDeg - startDeg) / (nodes.length - 1) : 0;
+
+    nodes.forEach((el, idx) => {
+      const deg = startDeg + idx * step + scrollAngleOffset;
+      const rad = (deg * Math.PI) / 180;
+      const tx = Math.cos(rad) * radiusX;
+      const ty = Math.sin(rad) * radiusY;
+      el.style.setProperty('--arc-x', `${tx.toFixed(1)}px`);
+      el.style.setProperty('--arc-y', `${ty.toFixed(1)}px`);
+      el.style.setProperty('--arc-delay', `${idx * 26}ms`);
+    });
+  }
 
   function setOpen(open) {
     if (closeTimer) {
       clearTimeout(closeTimer);
       closeTimer = null;
     }
+    if (open) layoutArcNodes();
     rail.classList.toggle('open', open);
     grip.setAttribute('aria-expanded', open ? 'true' : 'false');
     drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
   }
 
+  layoutArcNodes();
+  window.addEventListener('resize', layoutArcNodes);
+
   rail.addEventListener('pointerenter', () => setOpen(true));
   rail.addEventListener('pointerleave', () => {
-    closeTimer = setTimeout(() => setOpen(false), 180);
+    closeTimer = setTimeout(() => setOpen(false), 220);
   });
+
+  // Gentle scroll tilt when scrolling mouse wheel over the open semicircle menu
+  drawer.addEventListener('wheel', (e) => {
+    if (!rail.classList.contains('open')) return;
+    e.preventDefault();
+    scrollAngleOffset = Math.max(-14, Math.min(14, scrollAngleOffset + (e.deltaY > 0 ? -4 : 4)));
+    layoutArcNodes();
+  }, { passive: false });
 
   grip.addEventListener('click', (e) => {
     e.stopPropagation();
     setOpen(!rail.classList.contains('open'));
   });
 
-  drawer.querySelectorAll('a, button').forEach(el => {
+  drawer.querySelectorAll('a, button').forEach((el) => {
     el.addEventListener('click', () => setOpen(false));
   });
 
@@ -186,6 +270,50 @@ function initSideHoverMenu() {
       grip.focus();
     }
   });
+}
+
+/* ----------------------------------------------------------------
+   2C. UNIVERSAL IMAGE SKELETON SHIMMER LOADER
+   ---------------------------------------------------------------- */
+function initImageSkeletons() {
+  function attach(img) {
+    if (!img || img.dataset.skelBound === '1') return;
+    img.dataset.skelBound = '1';
+    const parent = img.parentElement;
+
+    const markLoaded = () => {
+      img.classList.add('is-loaded');
+      img.classList.remove('is-skeleton-loading');
+      if (parent && parent.classList.contains('img-skeleton-active')) {
+        parent.classList.remove('img-skeleton-active');
+      }
+    };
+
+    if (img.complete && img.naturalWidth > 0) {
+      markLoaded();
+      return;
+    }
+
+    img.classList.add('has-skeleton', 'is-skeleton-loading');
+    if (parent) parent.classList.add('img-skeleton-active');
+    img.addEventListener('load', markLoaded, { once: true });
+    img.addEventListener('error', markLoaded, { once: true });
+  }
+
+  document.querySelectorAll('img').forEach(attach);
+
+  if (typeof MutationObserver !== 'undefined') {
+    const obs = new MutationObserver((mutations) => {
+      mutations.forEach((m) => {
+        m.addedNodes.forEach((node) => {
+          if (node.nodeType !== 1) return;
+          if (node.tagName === 'IMG') attach(node);
+          else if (node.querySelectorAll) node.querySelectorAll('img').forEach(attach);
+        });
+      });
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
 }
 
 /* ----------------------------------------------------------------

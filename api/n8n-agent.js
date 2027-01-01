@@ -1,9 +1,10 @@
 /**
- * Vercel Serverless Function: Real Live n8n Job & Freelance Agent API (/api/n8n-agent)
- * - Performs real live searches against Remotive, ArbeitNow, and Freelancer Active Projects APIs.
- * - Matches results against Harshit Mishra's verified resume profile.
- * - Supports 1-click dispatch to server-configured n8n Webhook URLs (N8N_JOB_WEBHOOK_URL / N8N_FREELANCE_WEBHOOK_URL)
- *   without ever faking external portal submissions when unconfigured.
+ * Vercel Serverless Function: Fast Live n8n Job & Freelance Agent API (/api/n8n-agent)
+ * - Zero-key live job feeds: Remotive + ArbeitNow + Jobicy (plus optional Adzuna API via ADZUNA_APP_ID/KEY).
+ * - Zero-key live freelance feed: Freelancer Active Projects API.
+ * - 3-minute in-memory response cache & crisp 5.5s timeouts for fast loads.
+ * - Optional Gemini AI tailored pitch generator (GEMINI_API_KEY) with honest template fallback.
+ * - Safe HTTPS webhook relay + 1-click webhook ping test (test-webhook).
  */
 
 const HARSHIT_PROFILE = {
@@ -20,9 +21,21 @@ const HARSHIT_PROFILE = {
     'python', 'java', 'c++', 'javascript', 'machine learning', 'ml', 'ai',
     'tensorflow', 'keras', 'scikit-learn', 'xgboost', 'opencv', 'nlp', 'llm',
     'pandas', 'numpy', 'matplotlib', 'react', 'next.js', 'flask', 'fastapi',
-    'streamlit', 'mysql', 'git', 'linux', 'data analytics'
+    'streamlit', 'mysql', 'git', 'linux', 'data analytics', 'power bi', 'sql'
   ]
 };
+
+const apiCache = new Map();
+const CACHE_TTL_MS = 180000;
+function getCached(key) {
+  const hit = apiCache.get(key);
+  if (!hit || Date.now() - hit.ts > CACHE_TTL_MS) return null;
+  return hit.data;
+}
+function setCached(key, data) {
+  if (apiCache.size > 40) apiCache.clear();
+  apiCache.set(key, { ts: Date.now(), data });
+}
 
 const n8nRateBuckets = new Map();
 function isRateLimited(ip) {
@@ -34,7 +47,7 @@ function isRateLimited(ip) {
   }
   entry.count += 1;
   n8nRateBuckets.set(ip, entry);
-  return entry.count > 24;
+  return entry.count > 30;
 }
 
 function scoreMatch(text) {
@@ -56,23 +69,44 @@ function classifyRole(title) {
 
 async function searchLiveJobs(query) {
   const cleanQ = (query || '').trim().slice(0, 80);
+  const cacheKey = `jobs:${cleanQ.toLowerCase()}`;
+  const cached = getCached(cacheKey);
+  if (cached) return { ...cached, cached: true };
+
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 9000);
+  const timeout = setTimeout(() => controller.abort(), 5500);
 
   const remUrl = cleanQ
-    ? `https://remotive.com/api/remote-jobs?search=${encodeURIComponent(cleanQ)}&limit=16`
-    : 'https://remotive.com/api/remote-jobs?category=software-dev&limit=16';
+    ? `https://remotive.com/api/remote-jobs?search=${encodeURIComponent(cleanQ)}&limit=14`
+    : 'https://remotive.com/api/remote-jobs?category=software-dev&limit=14';
   const arbUrl = 'https://www.arbeitnow.com/api/job-board-api';
+  const jobicyUrl = cleanQ
+    ? `https://jobicy.com/api/v2/remote-jobs?count=12&tag=${encodeURIComponent(cleanQ.split(/\s+/)[0])}`
+    : 'https://jobicy.com/api/v2/remote-jobs?count=12';
 
   const jobs = [];
   const errors = [];
+  const activeSources = ['Remotive', 'ArbeitNow', 'Jobicy'];
+
+  const tasks = [
+    fetch(remUrl, { signal: controller.signal }),
+    fetch(arbUrl, { signal: controller.signal }),
+    fetch(jobicyUrl, { signal: controller.signal })
+  ];
+
+  // Optional Adzuna API (India/Global) when ADZUNA_APP_ID & ADZUNA_APP_KEY are configured in env
+  const hasAdzuna = Boolean(process.env.ADZUNA_APP_ID && process.env.ADZUNA_APP_KEY);
+  if (hasAdzuna) {
+    activeSources.push('Adzuna IN');
+    const adzUrl = `https://api.adzuna.com/v1/api/jobs/in/search/1?app_id=${encodeURIComponent(process.env.ADZUNA_APP_ID)}&app_key=${encodeURIComponent(process.env.ADZUNA_APP_KEY)}&results_per_page=10&what=${encodeURIComponent(cleanQ || 'python developer')}`;
+    tasks.push(fetch(adzUrl, { signal: controller.signal }));
+  }
 
   try {
-    const [remRes, arbRes] = await Promise.allSettled([
-      fetch(remUrl, { signal: controller.signal }),
-      fetch(arbUrl, { signal: controller.signal })
-    ]);
+    const results = await Promise.allSettled(tasks);
     clearTimeout(timeout);
+
+    const [remRes, arbRes, jcRes, adzRes] = results;
 
     if (remRes.status === 'fulfilled' && remRes.value.ok) {
       const remJson = await remRes.value.json();
@@ -86,12 +120,10 @@ async function searchLiveJobs(query) {
           tags: (j.tags && j.tags.length ? j.tags : ['Remote']).slice(0, 4),
           match: scoreMatch(`${j.title} ${(j.tags || []).join(' ')}`),
           portalUrl: j.url,
-          source: 'Remotive API'
+          source: 'Remotive'
         });
       }
-    } else {
-      errors.push('remotive_unavailable');
-    }
+    } else errors.push('remotive_unavailable');
 
     if (arbRes.status === 'fulfilled' && arbRes.value.ok) {
       const arbJson = await arbRes.value.json();
@@ -111,11 +143,43 @@ async function searchLiveJobs(query) {
           tags: (j.tags && j.tags.length ? j.tags : ['Engineering']).slice(0, 4),
           match: scoreMatch(`${j.title} ${(j.tags || []).join(' ')}`),
           portalUrl: j.url,
-          source: 'ArbeitNow API'
+          source: 'ArbeitNow'
         });
       }
-    } else {
-      errors.push('arbeitnow_unavailable');
+    } else errors.push('arbeitnow_unavailable');
+
+    if (jcRes.status === 'fulfilled' && jcRes.value.ok) {
+      const jcJson = await jcRes.value.json();
+      for (const j of (jcJson.jobs || []).slice(0, 10)) {
+        jobs.push({
+          id: `jc-${j.id}`,
+          company: j.companyName || 'Remote Team',
+          title: j.jobTitle,
+          type: classifyRole(j.jobTitle),
+          location: j.jobGeo || 'Worldwide Remote',
+          tags: [j.jobType, ...(Array.isArray(j.jobIndustry) ? j.jobIndustry : [])].filter(Boolean).slice(0, 4),
+          match: scoreMatch(`${j.jobTitle} ${j.jobExcerpt || ''}`),
+          portalUrl: j.url,
+          source: 'Jobicy'
+        });
+      }
+    } else errors.push('jobicy_unavailable');
+
+    if (hasAdzuna && adzRes && adzRes.status === 'fulfilled' && adzRes.value.ok) {
+      const adzJson = await adzRes.value.json();
+      for (const j of (adzJson.results || []).slice(0, 10)) {
+        jobs.push({
+          id: `adz-${j.id}`,
+          company: (j.company && j.company.display_name) || 'Employer',
+          title: j.title,
+          type: classifyRole(j.title),
+          location: (j.location && j.location.display_name) || 'India',
+          tags: [j.category && j.category.label ? j.category.label : 'Tech'].slice(0, 3),
+          match: scoreMatch(`${j.title} ${j.description || ''}`),
+          portalUrl: j.redirect_url,
+          source: 'Adzuna IN'
+        });
+      }
     }
   } catch (err) {
     clearTimeout(timeout);
@@ -123,13 +187,19 @@ async function searchLiveJobs(query) {
   }
 
   jobs.sort((a, b) => b.match - a.match);
-  return { jobs, query: cleanQ, errors, sources: ['Remotive Live API', 'ArbeitNow Live API'] };
+  const out = { jobs, query: cleanQ, errors, sources: activeSources };
+  if (jobs.length) setCached(cacheKey, out);
+  return out;
 }
 
 async function searchLiveFreelance(query) {
   const cleanQ = (query || 'python').trim().slice(0, 80);
+  const cacheKey = `fl:${cleanQ.toLowerCase()}`;
+  const cached = getCached(cacheKey);
+  if (cached) return { ...cached, cached: true };
+
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 9000);
+  const timeout = setTimeout(() => controller.abort(), 5500);
   const url = `https://www.freelancer.com/api/projects/0.1/projects/active/?query=${encodeURIComponent(cleanQ)}&limit=12&compact=true`;
 
   const gigs = [];
@@ -151,7 +221,7 @@ async function searchLiveFreelance(query) {
         gigs.push({
           id: `fl-${p.id}`,
           projectId: p.id,
-          platform: 'Freelancer Live API',
+          platform: 'Freelancer',
           title: p.title,
           description: p.preview_description || 'Active project brief on Freelancer.',
           budgetLabel: minB ? `${cur.sign}${minB} - ${cur.sign}${maxB} ${cur.code}` : `${cur.code} Open`,
@@ -169,7 +239,9 @@ async function searchLiveFreelance(query) {
   }
 
   gigs.sort((a, b) => b.match - a.match);
-  return { gigs, query: cleanQ, errors, sources: ['Freelancer Active Projects API'] };
+  const out = { gigs, query: cleanQ, errors, sources: ['Freelancer Active API'] };
+  if (gigs.length) setCached(cacheKey, out);
+  return out;
 }
 
 function isSafeHttpsWebhook(rawUrl) {
@@ -198,7 +270,7 @@ function isSafeHttpsWebhook(rawUrl) {
 
 async function dispatchToN8n(webhookUrl, payload) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 9000);
+  const timeout = setTimeout(() => controller.abort(), 7000);
   try {
     const headers = { 'Content-Type': 'application/json' };
     if (process.env.N8N_WEBHOOK_SECRET) {
@@ -218,6 +290,34 @@ async function dispatchToN8n(webhookUrl, payload) {
   }
 }
 
+async function generatePitch(body) {
+  const title = String(body?.title || '').trim().slice(0, 180);
+  const details = String(body?.details || '').trim().slice(0, 1200);
+  const kind = body?.kind === 'freelance' ? 'freelance' : 'job';
+  const fallback = kind === 'freelance'
+    ? `Hi,\n\nI can deliver "${title}" cleanly using Python, ML/data pipelines, or full-stack web tooling. Recent verified work: ${HARSHIT_PROFILE.portfolioUrl}\nResume: ${HARSHIT_PROFILE.resumeUrl}\nGitHub: ${HARSHIT_PROFILE.githubPrimary}\n\nHappy to share a clear milestone breakdown and start right away.\n\nBest,\nHarshit Mishra`
+    : `Hello Hiring Team,\n\nI am Harshit Mishra, a final-year B.Tech IT student specializing in Python, Machine Learning, Data Analytics, FastAPI/Flask, and React.\n\nPortfolio: ${HARSHIT_PROFILE.portfolioUrl}\nResume: ${HARSHIT_PROFILE.resumeUrl}\nGitHub: ${HARSHIT_PROFILE.githubPrimary}\nContact: ${HARSHIT_PROFILE.email}\n\nLooking forward to contributing to "${title}".\n\nBest regards,\nHarshit Mishra`;
+
+  if (!process.env.GEMINI_API_KEY) {
+    return { ok: true, mode: 'template', text: fallback };
+  }
+
+  try {
+    const prompt = `Write a concise, honest, zero-hype ${kind === 'freelance' ? 'freelance bid proposal' : 'job cover note'} (under 140 words) from Harshit Mishra (B.Tech IT, Python, ML, TensorFlow, Scikit-learn, XGBoost, OpenCV, NLP, SQL, Power BI, FastAPI, React, portfolio: ${HARSHIT_PROFILE.portfolioUrl}, resume: ${HARSHIT_PROFILE.resumeUrl}) for: "${title}". Brief: ${details}. Do not invent fake years of experience or fake metrics.`;
+    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+    });
+    if (!resp.ok) return { ok: true, mode: 'template', text: fallback };
+    const json = await resp.json();
+    const out = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+    return { ok: true, mode: out ? 'gemini' : 'template', text: out ? out.trim() : fallback };
+  } catch (e) {
+    return { ok: true, mode: 'template', text: fallback };
+  }
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json');
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -229,7 +329,7 @@ module.exports = async function handler(req, res) {
 
   const clientIp = (req.headers['x-forwarded-for'] || 'unknown').split(',')[0].trim();
   if (isRateLimited(clientIp)) {
-    return res.status(429).json({ error: 'Rate limit exceeded. Please wait before running more workflow requests.' });
+    return res.status(429).json({ error: 'Rate limit exceeded. Please wait briefly.' });
   }
 
   let body = req.body;
@@ -239,14 +339,40 @@ module.exports = async function handler(req, res) {
 
   const action = typeof body?.action === 'string' ? body.action.trim() : '';
 
+  if (action === 'capabilities') {
+    return res.status(200).json({
+      sources: ['Remotive', 'ArbeitNow', 'Jobicy', 'Freelancer', ...(process.env.ADZUNA_APP_ID ? ['Adzuna IN'] : [])],
+      hasServerJobWebhook: Boolean(process.env.N8N_JOB_WEBHOOK_URL),
+      hasServerFreelanceWebhook: Boolean(process.env.N8N_FREELANCE_WEBHOOK_URL),
+      hasGeminiKey: Boolean(process.env.GEMINI_API_KEY),
+      hasAdzunaKey: Boolean(process.env.ADZUNA_APP_ID && process.env.ADZUNA_APP_KEY)
+    });
+  }
+
   if (action === 'search-jobs') {
-    const result = await searchLiveJobs(body?.query || '');
-    return res.status(200).json(result);
+    return res.status(200).json(await searchLiveJobs(body?.query || ''));
   }
 
   if (action === 'search-freelance') {
-    const result = await searchLiveFreelance(body?.query || 'python');
-    return res.status(200).json(result);
+    return res.status(200).json(await searchLiveFreelance(body?.query || 'python'));
+  }
+
+  if (action === 'generate-pitch') {
+    return res.status(200).json(await generatePitch(body));
+  }
+
+  if (action === 'test-webhook') {
+    const targetUrl = isSafeHttpsWebhook(body?.webhookUrlOverride) ||
+      (body?.kind === 'freelance' ? process.env.N8N_FREELANCE_WEBHOOK_URL : process.env.N8N_JOB_WEBHOOK_URL);
+    if (!targetUrl) {
+      return res.status(400).json({ ok: false, error: 'Provide a valid HTTPS n8n webhook URL first.' });
+    }
+    const ping = await dispatchToN8n(targetUrl, {
+      action: 'ping',
+      source: 'portfolio-ai-hub',
+      timestamp: new Date().toISOString()
+    });
+    return res.status(ping.ok ? 200 : 502).json(ping);
   }
 
   if (action === 'dispatch-apply' || action === 'dispatch-bid') {
@@ -255,7 +381,7 @@ module.exports = async function handler(req, res) {
     const messageText = typeof body?.message === 'string' ? body.message.trim().slice(0, 3000) : '';
 
     if (!targetTitle || !portalUrl) {
-      return res.status(400).json({ error: 'Missing required target title or portalUrl for workflow dispatch.' });
+      return res.status(400).json({ error: 'Missing required target title or portalUrl.' });
     }
 
     const packet = {
@@ -280,7 +406,7 @@ module.exports = async function handler(req, res) {
     if (!envUrl) {
       return res.status(503).json({
         status: 'unconfigured',
-        error: 'No HTTPS n8n webhook URL connected yet. Open n8n Webhook Settings or import the downloadable workflow JSON.',
+        error: 'No HTTPS n8n webhook URL connected.',
         autoFillPacket: packet
       });
     }
@@ -294,12 +420,8 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    return res.status(200).json({
-      ok: true,
-      webhookStatus: hookRes.status,
-      autoFillPacket: packet
-    });
+    return res.status(200).json({ ok: true, webhookStatus: hookRes.status, autoFillPacket: packet });
   }
 
-  return res.status(400).json({ error: 'Unsupported action. Use search-jobs, search-freelance, dispatch-apply, or dispatch-bid.' });
+  return res.status(400).json({ error: 'Unsupported action.' });
 };

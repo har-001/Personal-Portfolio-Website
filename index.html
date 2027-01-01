@@ -66,7 +66,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=v9-3dmodel" />
+  <link rel="stylesheet" href="css/styles.css?v=v10-smooth" />
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2303050A'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='600' fill='%23F8FAFC'>HM</text></svg>" />
 </head>
@@ -140,9 +140,6 @@
         </div>
       </div>
     </aside>
-
-    <div class="intro-whisper-hint" aria-hidden="true">Move cursor to turn 3D face &bull; Click face to morph photo
-      &bull; Hover right edge for modes &amp; reveals</div>
   </section>
 
   <!-- Sunset-to-Night Atmospheric Layer + Pond Water Ripples + 3D Canvases -->
@@ -161,34 +158,28 @@
   <canvas class="webgl-canvas" id="webglCanvas" aria-hidden="true"></canvas>
   <canvas class="companion-canvas" id="companionCanvas" aria-hidden="true"></canvas>
 
-  <!-- Left-Edge Hover Trigger Rail + Liquid Glass Slide-Out Side Menu -->
+  <!-- Left-Edge Hover Trigger Rail + Semi-Circle Radial Arc Menu -->
   <div class="side-menu-rail" id="sideMenuRail" aria-label="Edge quick navigation menu">
-    <button type="button" class="side-rail-grip" id="sideRailGrip" aria-label="Open side navigation menu"
+    <button type="button" class="side-rail-grip" id="sideRailGrip" aria-label="Open semicircle navigation menu"
       aria-expanded="false" aria-controls="sideGlassDrawer">
-      <span class="grip-line"></span>
-      <span class="grip-line"></span>
-      <span class="grip-line"></span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="18" y2="7"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="17" x2="18" y2="17"/></svg>
     </button>
-    <nav class="side-glass-drawer" id="sideGlassDrawer" aria-label="Quick section jump menu" aria-hidden="true">
-      <div class="side-drawer-header">
-        <span class="logo-mark" aria-hidden="true">HM</span>
-        <span>Navigate</span>
-      </div>
-      <div class="side-drawer-links">
-        <a href="#hero" class="side-link">Home</a>
-        <a href="#about" class="side-link">About</a>
-        <a href="#experience" class="side-link">Experience</a>
-        <a href="#education" class="side-link">Education</a>
-        <a href="#skills" class="side-link">Skills</a>
-        <a href="#projects" class="side-link">Projects</a>
-        <a href="#case-studies" class="side-link">Case Studies</a>
-        <a href="#certificates" class="side-link">Certificates</a>
-        <a href="#contact" class="side-link">Contact</a>
-      </div>
-      <div class="side-drawer-footer">
-        <a href="ai-hub.html" class="side-action-link">AI Hub &#8599;</a>
-        <button type="button" class="side-action-btn" data-replay-intro="true">Replay Intro</button>
-        <button type="button" class="side-action-btn" data-open-resume="true">View Resume</button>
+    <nav class="side-arc-menu" id="sideGlassDrawer" aria-label="Quick section jump menu" aria-hidden="true">
+      <svg class="side-arc-track" viewBox="0 0 320 480" fill="none" aria-hidden="true">
+        <path d="M 10 20 A 220 220 0 0 1 10 460" stroke="currentColor" stroke-width="1" stroke-dasharray="4 6" />
+        <path d="M 8 56 A 184 184 0 0 1 8 424" stroke="currentColor" stroke-width="1" opacity="0.45" />
+      </svg>
+      <div class="side-arc-items" id="sideArcItems">
+        <a href="#hero" class="side-link side-arc-node">Home</a>
+        <a href="#about" class="side-link side-arc-node">About</a>
+        <a href="#experience" class="side-link side-arc-node">Experience</a>
+        <a href="#education" class="side-link side-arc-node">Education</a>
+        <a href="#skills" class="side-link side-arc-node">Skills</a>
+        <a href="#projects" class="side-link side-arc-node">Projects</a>
+        <a href="#case-studies" class="side-link side-arc-node">Case Studies</a>
+        <a href="#certificates" class="side-link side-arc-node">Certificates</a>
+        <a href="#contact" class="side-link side-arc-node">Contact</a>
+        <a href="ai-hub.html" class="side-action-link side-arc-node">AI Hub &#8599;</a>
       </div>
     </nav>
   </div>
@@ -380,10 +371,6 @@
                 aria-label="Enable optional device orientation tilt" style="display:none;">
                 <span>Enable Tilt</span>
               </button>
-            </div>
-
-            <div class="card-hint-caption" id="cardHintText">
-              Scroll for Portal Zoom &bull; Drag to rotate &bull; Click HD
             </div>
           </div>
         </div>
@@ -1149,12 +1136,12 @@
 
   <!-- Engines & Application Scripts -->
   <script src="js/three.min.js" defer></script>
-  <script src="js/studio-three-fx.js?v=v9-3dmodel" defer></script>
-  <script src="js/landing-portal.js?v=v9-3dmodel" defer></script>
-  <script src="js/atmosphere-fx.js?v=v9-3dmodel" defer></script>
-  <script src="js/companion.js?v=v9-3dmodel" defer></script>
-  <script src="js/chatbot.js?v=v9-3dmodel" defer></script>
-  <script src="js/main.js?v=v9-3dmodel" defer></script>
+  <script src="js/studio-three-fx.js?v=v10-smooth" defer></script>
+  <script src="js/landing-portal.js?v=v10-smooth" defer></script>
+  <script src="js/atmosphere-fx.js?v=v10-smooth" defer></script>
+  <script src="js/companion.js?v=v10-smooth" defer></script>
+  <script src="js/chatbot.js?v=v10-smooth" defer></script>
+  <script src="js/main.js?v=v10-smooth" defer></script>
 </body>
 
 </html>

@@ -27,38 +27,32 @@ const CANDIDATE_DOSSIER = {
 
 document.addEventListener('DOMContentLoaded', () => {
   initHubThemeSync();
-  initHubSpaceCanvas();
-  initSentinelPatrol3D();
   initWebhookSettings();
   initHubControllers();
-  initLiveFeedStatusBadges();
+  // Defer heavy WebGL stages until browser is idle so AI Hub paints instantaneously!
+  const startStages = () => {
+    initHubSpaceCanvas();
+    initSentinelPatrol3D();
+  };
+  if (typeof requestIdleCallback === 'function') {
+    requestIdleCallback(startStages, { timeout: 600 });
+  } else {
+    setTimeout(startStages, 160);
+  }
 });
 
-async function initLiveFeedStatusBadges() {
-  const jobCard = document.querySelector('#jobAgentCard .workstation-status-tag');
-  const flCard = document.querySelector('#freelanceCard .workstation-status-tag');
+function readSessionCache(key, ttlMs = 300000) {
   try {
-    const [jRes, fRes] = await Promise.allSettled([
-      fetch('/api/n8n-agent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'search-jobs', query: 'python' })
-      }),
-      fetch('/api/n8n-agent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'search-freelance', query: 'python' })
-      })
-    ]);
-    if (jRes.status === 'fulfilled' && jRes.value.ok && jobCard) {
-      const jd = await jRes.value.json();
-      if (Array.isArray(jd.jobs) && jd.jobs.length) jobCard.textContent = `${jd.jobs.length} live jobs ready`;
-    }
-    if (fRes.status === 'fulfilled' && fRes.value.ok && flCard) {
-      const fd = await fRes.value.json();
-      if (Array.isArray(fd.gigs) && fd.gigs.length) flCard.textContent = `${fd.gigs.length} live gigs ready`;
-    }
-  } catch (e) {}
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    if (!obj || Date.now() - obj.ts > ttlMs) return null;
+    return obj.data;
+  } catch (e) { return null; }
+}
+
+function writeSessionCache(key, data) {
+  try { sessionStorage.setItem(key, JSON.stringify({ ts: Date.now(), data })); } catch (e) {}
 }
 
 function isHubLightTheme() {
@@ -120,6 +114,8 @@ function initWebhookSettings() {
   const jobInput = document.getElementById('n8nJobWebhookInput');
   const flInput = document.getElementById('n8nFreelanceWebhookInput');
   const saveBtn = document.getElementById('saveWebhookConfigBtn');
+  const testJobBtn = document.getElementById('testJobWebhookBtn');
+  const testFlBtn = document.getElementById('testFreelanceWebhookBtn');
   const statusEl = document.getElementById('webhookSaveStatus');
 
   const stored = readLocalWebhooks();
@@ -132,6 +128,28 @@ function initWebhookSettings() {
       drawer.style.display = hidden ? 'block' : 'none';
     });
   }
+
+  async function pingWebhook(kind, urlVal) {
+    if (statusEl) statusEl.textContent = `Testing ${kind} webhook...`;
+    try {
+      const resp = await fetch('/api/n8n-agent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'test-webhook', kind, webhookUrlOverride: (urlVal || '').trim() || undefined })
+      });
+      const data = await resp.json();
+      if (statusEl) {
+        statusEl.textContent = resp.ok && data.ok
+          ? `${kind} webhook connected (HTTP ${data.status || 200}).`
+          : `${kind} test failed: ${data.error || ('HTTP ' + (data.status || resp.status))}`;
+      }
+    } catch (err) {
+      if (statusEl) statusEl.textContent = `Could not reach /api/n8n-agent (check server deployment).`;
+    }
+  }
+
+  if (testJobBtn) testJobBtn.addEventListener('click', () => pingWebhook('job', jobInput ? jobInput.value : ''));
+  if (testFlBtn) testFlBtn.addEventListener('click', () => pingWebhook('freelance', flInput ? flInput.value : ''));
 
   if (saveBtn) {
     saveBtn.addEventListener('click', () => {
@@ -248,8 +266,8 @@ function initSentinelPatrol3D() {
   const keyLight = new THREE.DirectionalLight(0xfffaf0, isLightInit ? 0.78 : 1.08);
   keyLight.position.set(3.6, 5.2, 4.2);
   keyLight.castShadow = true;
-  keyLight.shadow.mapSize.width = 1024;
-  keyLight.shadow.mapSize.height = 1024;
+  keyLight.shadow.mapSize.width = 512;
+  keyLight.shadow.mapSize.height = 512;
   keyLight.shadow.camera.near = 0.5;
   keyLight.shadow.camera.far = 16;
   keyLight.shadow.camera.left = -4.2;
@@ -281,7 +299,7 @@ function initSentinelPatrol3D() {
     ? fx.createPlanarMirrorFloor(renderer, camera, {
         floorY: DECK_SURFACE_Y,
         radius: 3.4,
-        resolution: 512,
+        resolution: 256,
         isLight: isLightInit,
         lookTarget: new THREE.Vector3(0, 0.15, 0)
       })
@@ -712,6 +730,18 @@ function createIndependentJobAgent() {
     if (runBtn) runBtn.disabled = true;
 
     const queryTerm = (apiQueryInput ? apiQueryInput.value : 'python').trim() || 'python';
+    const cacheKey = `hub_jobs_${queryTerm.toLowerCase()}`;
+    const cachedJobs = readSessionCache(cacheKey);
+    if (cachedJobs && cachedJobs.length) {
+      jobs = cachedJobs;
+      setStep(null, ['trigger', 'fetch', 'score', 'ready']);
+      if (statusEl) statusEl.textContent = `[04] Loaded ${jobs.length} cached live roles for "${queryTerm}".`;
+      render();
+      isRunning = false;
+      if (runBtn) runBtn.disabled = false;
+      return;
+    }
+
     setStep('trigger', []);
     if (statusEl) statusEl.textContent = `[01] Searching live job APIs for "${queryTerm}"...`;
 
@@ -792,6 +822,7 @@ function createIndependentJobAgent() {
 
     setStep('score', ['trigger', 'fetch']);
     jobs = fetched.sort((a, b) => b.match - a.match);
+    if (jobs.length) writeSessionCache(cacheKey, jobs);
 
     setStep(null, ['trigger', 'fetch', 'score', 'ready']);
     if (statusEl) statusEl.textContent = `[04] Live Search Complete — ${jobs.length} roles found for "${queryTerm}" (${feedNote}).`;
@@ -905,6 +936,19 @@ function createIndependentFreelanceRadar() {
     if (runBtn) runBtn.disabled = true;
 
     const queryTerm = (queryInput ? queryInput.value : 'python').trim() || 'python';
+    const cacheKey = `hub_fl_${queryTerm.toLowerCase()}`;
+    const cachedGigs = readSessionCache(cacheKey);
+    if (cachedGigs && cachedGigs.length) {
+      loadedBriefs = cachedGigs;
+      setStep(null, ['trigger', 'scan', 'draft', 'bid']);
+      renderGigs();
+      selectBrief(loadedBriefs[0]);
+      if (statusEl) statusEl.textContent = `[04] Loaded ${loadedBriefs.length} cached live gigs for "${queryTerm}".`;
+      isRunning = false;
+      if (runBtn) runBtn.disabled = false;
+      return;
+    }
+
     setStep('trigger', []);
     if (statusEl) statusEl.textContent = `[01] Searching live Freelancer active projects for "${queryTerm}"...`;
 
@@ -966,6 +1010,7 @@ function createIndependentFreelanceRadar() {
     }
 
     loadedBriefs = gigs;
+    if (loadedBriefs.length) writeSessionCache(cacheKey, loadedBriefs);
     setStep('draft', ['trigger', 'scan']);
     renderGigs();
     if (loadedBriefs.length) {

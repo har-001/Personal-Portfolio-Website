@@ -67,6 +67,7 @@
   let isExiting = false;
   let exitToken = 0;
   let exitTimers = [];
+  let revealFired = false;
   let avatarImg = null;
   let avatarReady = false;
   let spriteCanvas = null;
@@ -860,10 +861,18 @@
     exitTimers = [];
   }
 
+  function emitEarlyReveal() {
+    if (revealFired) return;
+    revealFired = true;
+    document.body.classList.add('hero-entering');
+    window.dispatchEvent(new CustomEvent('portfolio-intro-revealing'));
+  }
+
   function finishExit() {
     if (!portalEl) return;
     exitToken++;
     clearExitTimers();
+    emitEarlyReveal();
     portalEl.classList.remove('is-open', 'is-exiting', 'wordmark-ready', 'is-flashlight-idle', 'is-shaking');
     portalEl.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('intro-active');
@@ -871,6 +880,7 @@
     if (focusPillEl) focusPillEl.classList.remove('visible');
     transCtx.clearRect(0, 0, cw, ch);
     transCanvas.style.display = 'none';
+    transCanvas.style.opacity = '';
     isOpen = false;
     isExiting = false;
     burnEmbers = [];
@@ -930,6 +940,8 @@
     function step(now) {
       if (myToken !== exitToken) return;
       const p = clamp((now - start) / duration, 0, 1);
+      if (p > 0.36) emitEarlyReveal();
+      transCanvas.style.opacity = p > 0.78 ? String(Math.max(0, 1 - (p - 0.78) / 0.22)) : '1';
       const ease = p < 0.35 ? 2.1 * p * p : 1 - Math.pow(1 - p, 2.25);
       const radius = ease * maxR;
 
@@ -1079,6 +1091,9 @@
     function step(now) {
       if (myToken !== exitToken) return;
       const elapsed = now - start;
+      const sp = clamp(elapsed / duration, 0, 1);
+      if (sp > 0.30) emitEarlyReveal();
+      transCanvas.style.opacity = sp > 0.78 ? String(Math.max(0, 1 - (sp - 0.78) / 0.22)) : '1';
       transCtx.clearRect(0, 0, cw, ch);
       const crackP = clamp(elapsed / 420, 0, 1);
 
@@ -1161,6 +1176,8 @@
     function step(now) {
       if (myToken !== exitToken) return;
       const p = clamp((now - start) / duration, 0, 1);
+      if (p > 0.38) emitEarlyReveal();
+      transCanvas.style.opacity = p > 0.80 ? String(Math.max(0, 1 - (p - 0.80) / 0.20)) : '1';
       const ease = p < 0.5 ? 2.2 * p * p : 1 - Math.pow(-2 * p + 2, 2.3) / 2;
       const edgeX = cw * 1.24 - ease * cw * 1.68;
       const waveAmp = 24 + Math.sin(p * Math.PI) * 58;
@@ -1293,6 +1310,8 @@
     clearExitTimers();
     isOpen = true;
     isExiting = false;
+    revealFired = false;
+    document.body.classList.remove('hero-entering');
     hasPointerMoved = false;
     morphTarget = 0;
     morphVal = 0;
