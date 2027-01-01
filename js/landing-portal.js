@@ -531,6 +531,7 @@
 
     threeOk = true;
     updateCameraFraming();
+    if (portalEl) portalEl.classList.add('has-3d-face');
     return true;
   }
 
@@ -1450,26 +1451,51 @@
       }
     }, { passive: true });
 
-    // Right-Edge Semi-Circle Radial Arc Menu (stays open strictly while cursor is inside arc, closes INSTANTLY on exit!)
+    // Right-Edge Semi-Circle Radial Arc Menu (full top-to-bottom rotary scroll + spotlight hover + instant close outside!)
     if (railEl && railGrip) {
+      const arcMenu = document.getElementById('introArcMenu');
       const arcItems = document.getElementById('introArcItems');
       const arcNodes = arcItems ? Array.from(arcItems.querySelectorAll('.intro-arc-node')) : [];
+      let rScrollIdx = Math.floor((arcNodes.length - 1) / 2);
+
       const layoutRightArc = () => {
         if (!arcNodes.length) return;
         const isMob = window.innerWidth < 640;
         const rx = isMob ? 132 : 210;
-        const ry = isMob ? 196 : 240;
-        const startDeg = -72;
-        const endDeg = 72;
-        const step = arcNodes.length > 1 ? (endDeg - startDeg) / (arcNodes.length - 1) : 0;
+        const ry = isMob ? 196 : 244;
+        const stepDeg = isMob ? 21 : 22;
         arcNodes.forEach((el, idx) => {
-          const rad = ((startDeg + idx * step) * Math.PI) / 180;
+          const deg = (idx - rScrollIdx) * stepDeg;
+          const clampedVis = Math.abs(deg) <= 84;
+          const rad = (deg * Math.PI) / 180;
+          const distNorm = Math.min(1, Math.abs(deg) / 86);
+          const scale = Math.max(0.76, 1.04 - distNorm * 0.28);
+          const op = clampedVis ? Math.max(0.24, 1 - distNorm * 0.68) : 0;
+
           el.style.setProperty('--rarc-x', `${(-Math.cos(rad) * rx).toFixed(1)}px`);
           el.style.setProperty('--rarc-y', `${(Math.sin(rad) * ry).toFixed(1)}px`);
+          el.style.setProperty('--rarc-scale', scale.toFixed(3));
+          el.style.setProperty('--rarc-op', op.toFixed(3));
+          el.classList.toggle('is-center', Math.abs(idx - rScrollIdx) < 0.45);
+          el.style.visibility = clampedVis ? 'visible' : 'hidden';
         });
       };
       layoutRightArc();
       window.addEventListener('resize', layoutRightArc);
+
+      // Capture-phase wheel scroll so ALL 8 items scroll cleanly top -> bottom even directly over buttons!
+      window.addEventListener('wheel', (e) => {
+        if (!isOpen || isExiting || !railEl.classList.contains('open')) return;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const hitR = vw < 640 ? 275 : 340;
+        if (Math.hypot(vw - e.clientX, e.clientY - vh * 0.5) <= hitR) {
+          e.preventDefault();
+          e.stopPropagation();
+          rScrollIdx = Math.max(0, Math.min(arcNodes.length - 1, rScrollIdx + (e.deltaY > 0 ? 0.65 : -0.65)));
+          layoutRightArc();
+        }
+      }, { passive: false, capture: true });
 
       const setRailOpen = (open) => {
         if (open) layoutRightArc();

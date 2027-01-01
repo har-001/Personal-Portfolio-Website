@@ -205,26 +205,33 @@ function initSideHoverMenu() {
 
   const nodes = arcContainer ? Array.from(arcContainer.querySelectorAll('.side-arc-node')) : [];
   let closeTimer = null;
-  let scrollAngleOffset = 0;
+  let scrollIdx = Math.floor((nodes.length - 1) / 2);
 
   function layoutArcNodes() {
     if (!nodes.length) return;
     const isMobile = window.innerWidth < 640;
     const isTablet = window.innerWidth < 1024;
     const radiusX = isMobile ? 132 : isTablet ? 186 : 216;
-    const radiusY = isMobile ? 196 : isTablet ? 236 : 254;
-    const startDeg = -76;
-    const endDeg = 76;
-    const step = nodes.length > 1 ? (endDeg - startDeg) / (nodes.length - 1) : 0;
+    const radiusY = isMobile ? 198 : isTablet ? 236 : 256;
+    const stepDeg = isMobile ? 17 : 18;
 
     nodes.forEach((el, idx) => {
-      const deg = startDeg + idx * step + scrollAngleOffset;
+      const deg = (idx - scrollIdx) * stepDeg;
+      const clampedVis = Math.abs(deg) <= 84;
       const rad = (deg * Math.PI) / 180;
       const tx = Math.cos(rad) * radiusX;
       const ty = Math.sin(rad) * radiusY;
+      const distNorm = Math.min(1, Math.abs(deg) / 86);
+      const scale = Math.max(0.76, 1.04 - distNorm * 0.28);
+      const op = clampedVis ? Math.max(0.24, 1 - distNorm * 0.68) : 0;
+
       el.style.setProperty('--arc-x', `${tx.toFixed(1)}px`);
       el.style.setProperty('--arc-y', `${ty.toFixed(1)}px`);
-      el.style.setProperty('--arc-delay', `${idx * 26}ms`);
+      el.style.setProperty('--arc-scale', scale.toFixed(3));
+      el.style.setProperty('--arc-op', op.toFixed(3));
+      el.style.setProperty('--arc-delay', '0ms');
+      el.classList.toggle('is-center', Math.abs(idx - scrollIdx) < 0.45);
+      el.style.visibility = clampedVis ? 'visible' : 'hidden';
     });
   }
 
@@ -252,13 +259,35 @@ function initSideHoverMenu() {
     if (dist > hitR) setOpen(false);
   }, { passive: true });
 
-  // Gentle scroll tilt when scrolling mouse wheel over the open semicircle menu
-  drawer.addEventListener('wheel', (e) => {
+  // Full top-to-bottom rotary wheel scrolling across ALL semicircle items (Home -> AI Hub)
+  window.addEventListener('wheel', (e) => {
     if (!rail.classList.contains('open')) return;
-    e.preventDefault();
-    scrollAngleOffset = Math.max(-14, Math.min(14, scrollAngleOffset + (e.deltaY > 0 ? -4 : 4)));
-    layoutArcNodes();
-  }, { passive: false });
+    const vh = window.innerHeight;
+    const hitR = window.innerWidth < 640 ? 275 : 340;
+    if (Math.hypot(e.clientX, e.clientY - vh * 0.5) <= hitR) {
+      e.preventDefault();
+      e.stopPropagation();
+      const delta = e.deltaY > 0 ? 0.65 : -0.65;
+      scrollIdx = Math.max(0, Math.min(nodes.length - 1, scrollIdx + delta));
+      layoutArcNodes();
+    }
+  }, { passive: false, capture: true });
+
+  // Touch swipe rotation on mobile/tablet
+  let arcTouchY = null;
+  drawer.addEventListener('touchstart', (e) => {
+    arcTouchY = e.touches && e.touches[0] ? e.touches[0].clientY : null;
+  }, { passive: true });
+  drawer.addEventListener('touchmove', (e) => {
+    if (!rail.classList.contains('open') || arcTouchY === null) return;
+    const y = e.touches && e.touches[0] ? e.touches[0].clientY : arcTouchY;
+    const dy = arcTouchY - y;
+    if (Math.abs(dy) > 10) {
+      scrollIdx = Math.max(0, Math.min(nodes.length - 1, scrollIdx + dy * 0.025));
+      arcTouchY = y;
+      layoutArcNodes();
+    }
+  }, { passive: true });
 
   grip.addEventListener('click', (e) => {
     e.stopPropagation();
