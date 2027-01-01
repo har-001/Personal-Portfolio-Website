@@ -164,7 +164,7 @@ function initSmoothAnchorScroll() {
 
   document.addEventListener('click', (e) => {
     const link = e.target.closest('a[href^="#"]');
-    if (!link) return;
+    if (!link || link.hasAttribute('data-replay-intro')) return;
     const hash = link.getAttribute('href');
     if (!hash || hash === '#') return;
     const target = document.querySelector(hash);
@@ -189,7 +189,6 @@ function initSmoothAnchorScroll() {
       else scrollRaf = null;
     }
     scrollRaf = requestAnimationFrame(step);
-    try { history.replaceState(null, '', hash); } catch (err) { }
   });
 }
 
@@ -211,26 +210,25 @@ function initSideHoverMenu() {
     if (!nodes.length) return;
     const isMobile = window.innerWidth < 640;
     const isTablet = window.innerWidth < 1024;
-    const radiusX = isMobile ? 132 : isTablet ? 186 : 216;
-    const radiusY = isMobile ? 198 : isTablet ? 236 : 256;
-    const stepDeg = isMobile ? 17 : 18;
+    const radiusX = isMobile ? 128 : isTablet ? 182 : 212;
+    const maxY = isMobile ? 215 : isTablet ? 255 : 272;
+    const stepY = isMobile ? 42 : 48;
 
     nodes.forEach((el, idx) => {
-      const deg = (idx - scrollIdx) * stepDeg;
-      const clampedVis = Math.abs(deg) <= 84;
-      const rad = (deg * Math.PI) / 180;
-      const tx = Math.cos(rad) * radiusX;
-      const ty = Math.sin(rad) * radiusY;
-      const distNorm = Math.min(1, Math.abs(deg) / 86);
-      const scale = Math.max(0.76, 1.04 - distNorm * 0.28);
-      const op = clampedVis ? Math.max(0.24, 1 - distNorm * 0.68) : 0;
+      const offset = idx - scrollIdx;
+      const ty = offset * stepY;
+      const clampedVis = Math.abs(ty) <= maxY;
+      const normY = Math.min(1, Math.abs(ty) / (maxY + 24));
+      const tx = 28 + Math.sqrt(Math.max(0.02, 1 - normY * normY)) * (radiusX - 28);
+      const scale = Math.max(0.80, 1.05 - normY * 0.24);
+      const op = clampedVis ? Math.max(0.32, 1 - normY * 0.62) : 0;
 
       el.style.setProperty('--arc-x', `${tx.toFixed(1)}px`);
       el.style.setProperty('--arc-y', `${ty.toFixed(1)}px`);
       el.style.setProperty('--arc-scale', scale.toFixed(3));
       el.style.setProperty('--arc-op', op.toFixed(3));
       el.style.setProperty('--arc-delay', '0ms');
-      el.classList.toggle('is-center', Math.abs(idx - scrollIdx) < 0.45);
+      el.classList.toggle('is-center', Math.abs(offset) < 0.45);
       el.style.visibility = clampedVis ? 'visible' : 'hidden';
     });
   }
@@ -254,16 +252,16 @@ function initSideHoverMenu() {
   document.addEventListener('pointermove', (e) => {
     if (!rail.classList.contains('open')) return;
     const vh = window.innerHeight;
-    const hitR = window.innerWidth < 640 ? 275 : 335;
+    const hitR = window.innerWidth < 640 ? 285 : 360;
     const dist = Math.hypot(e.clientX, e.clientY - vh * 0.5);
     if (dist > hitR) setOpen(false);
   }, { passive: true });
 
-  // Full top-to-bottom rotary wheel scrolling across ALL semicircle items (Home -> AI Hub)
+  // Full top-to-bottom rotary wheel scrolling across ALL semicircle items (Intro -> AI Hub)
   window.addEventListener('wheel', (e) => {
     if (!rail.classList.contains('open')) return;
     const vh = window.innerHeight;
-    const hitR = window.innerWidth < 640 ? 275 : 340;
+    const hitR = window.innerWidth < 640 ? 285 : 365;
     if (Math.hypot(e.clientX, e.clientY - vh * 0.5) <= hitR) {
       e.preventDefault();
       e.stopPropagation();

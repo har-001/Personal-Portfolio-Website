@@ -59,7 +59,10 @@
       try {
         var params = new URLSearchParams(window.location.search);
         var hash = window.location.hash;
-        if (params.get('skipIntro') !== '1' && (!hash || hash === '#hero')) {
+        var navEntry = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+        var isReload = Boolean(navEntry && navEntry.type === 'reload');
+        var shouldSkip = params.get('skipIntro') === '1' || (!isReload && hash && hash !== '#hero');
+        if (!shouldSkip) {
           document.documentElement.classList.add('intro-pending');
         }
       } catch (e2) {}
@@ -81,7 +84,7 @@
       rel="stylesheet" />
   </noscript>
 
-  <link rel="stylesheet" href="css/styles.css?v=v13-dial" />
+  <link rel="stylesheet" href="css/styles.css?v=v14-intro" />
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2303050A'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='600' fill='%23F8FAFC'>HM</text></svg>" />
 </head>
@@ -181,6 +184,7 @@
         <path d="M 8 56 A 184 184 0 0 1 8 424" stroke="currentColor" stroke-width="1" opacity="0.45" />
       </svg>
       <div class="side-arc-items" id="sideArcItems">
+        <button type="button" class="side-arc-node side-intro-link" data-replay-intro="true">Intro</button>
         <a href="#hero" class="side-link side-arc-node">Home</a>
         <a href="#about" class="side-link side-arc-node">About</a>
         <a href="#experience" class="side-link side-arc-node">Experience</a>
@@ -209,6 +213,7 @@
         <div class="nav-capsule" id="navCapsule">
           <div class="nav-active-glider" id="navActiveGlider" aria-hidden="true"></div>
           <ul class="nav-links" id="navLinks">
+            <li><button type="button" class="nav-link nav-intro-link" data-replay-intro="true">Intro</button></li>
             <li><a href="#hero" class="nav-link active">Home</a></li>
             <li><a href="#about" class="nav-link">About</a></li>
             <li><a href="#experience" class="nav-link">Experience</a></li>
@@ -256,6 +261,7 @@
         <span>AI Hub (NIVA &amp; n8n Agents)</span>
         <span>Open &#8594;</span>
       </a>
+      <button type="button" class="mobile-link mobile-intro-btn" data-replay-intro="true">Intro</button>
       <a href="#hero" class="mobile-link">Home</a>
       <a href="#about" class="mobile-link">About</a>
       <a href="#experience" class="mobile-link">Experience</a>
@@ -1147,12 +1153,12 @@
 
   <!-- Engines & Application Scripts -->
   <script src="js/three.min.js" defer></script>
-  <script src="js/studio-three-fx.js?v=v13-dial" defer></script>
-  <script src="js/landing-portal.js?v=v13-dial" defer></script>
-  <script src="js/atmosphere-fx.js?v=v13-dial" defer></script>
-  <script src="js/companion.js?v=v13-dial" defer></script>
-  <script src="js/chatbot.js?v=v13-dial" defer></script>
-  <script src="js/main.js?v=v13-dial" defer></script>
+  <script src="js/studio-three-fx.js?v=v14-intro" defer></script>
+  <script src="js/landing-portal.js?v=v14-intro" defer></script>
+  <script src="js/atmosphere-fx.js?v=v14-intro" defer></script>
+  <script src="js/companion.js?v=v14-intro" defer></script>
+  <script src="js/chatbot.js?v=v14-intro" defer></script>
+  <script src="js/main.js?v=v14-intro" defer></script>
 </body>
 
 </html>
