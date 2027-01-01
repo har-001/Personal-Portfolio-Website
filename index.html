@@ -66,7 +66,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=v7-cinematic" />
+  <link rel="stylesheet" href="css/styles.css?v=v8-reels" />
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2303050A'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='600' fill='%23F8FAFC'>HM</text></svg>" />
 </head>
@@ -74,35 +74,52 @@
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
-  <!-- ===== DEDICATED SINGLE-SCREEN LANDING PORTAL (Giant Wordmark + Portrait + Right-Edge Effects Rail) ===== -->
+  <!-- ===== DEDICATED SINGLE-SCREEN LANDING PORTAL (Reel-Inspired Word Mosaic + Depth Wordmark + 3D Cursor-Following Face) ===== -->
   <section class="landing-portal" id="landingPortal" aria-label="Interactive Portfolio Landing Intro"
     aria-hidden="true">
     <canvas class="intro-ambient-canvas" id="introAmbientCanvas" aria-hidden="true"></canvas>
+    <canvas class="intro-word-mosaic-canvas" id="introWordMosaicCanvas" aria-hidden="true"></canvas>
 
-    <!-- Giant Textured Gradient Wordmark Behind Portrait With Role Embedded Inside -->
+    <!-- Dual-Rim Studio Backlight Behind 3D Portrait (Cool Left / Warm Amber Right) -->
+    <div class="intro-rim-aura" id="introRimAura" aria-hidden="true"></div>
+
+    <!-- Giant Blended Kinetic Wordmark Behind 3D Portrait -->
     <div class="intro-wordmark-backdrop" id="introWordmarkBackdrop" aria-hidden="true">
-      <div class="intro-wordmark-lockup">
-        <div class="intro-word-line" id="introWordLine1"></div>
+      <div class="intro-wordmark-lockup" id="introWordmarkLockup">
+        <div class="intro-word-line intro-word-upper" id="introWordLine1"></div>
         <div class="intro-word-inner-band">DATA ANALYTICS &bull; AI &amp; ML &bull; FULL-STACK DEV</div>
-        <div class="intro-word-line" id="introWordLine2"></div>
+        <div class="intro-word-line intro-word-lower" id="introWordLine2"></div>
       </div>
     </div>
 
     <canvas class="intro-portrait-canvas" id="introPortraitCanvas" aria-hidden="true"></canvas>
     <canvas class="intro-ink-mask-canvas" id="introInkMaskCanvas" aria-hidden="true"></canvas>
+    <div class="intro-focus-word-pill" id="introFocusWordPill" aria-hidden="true">Python</div>
+    <svg class="intro-crack-svg" id="introCrackSvg" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"></svg>
     <div class="intro-shard-layer" id="introShardLayer" aria-hidden="true"></div>
-    <div class="intro-silk-layer" id="introSilkLayer" aria-hidden="true"></div>
+    <div class="intro-silk-layer" id="introSilkLayer" aria-hidden="true">
+      <div class="intro-silk-shadow"></div>
+      <div class="intro-silk-fabric"></div>
+      <div class="intro-silk-fold"></div>
+    </div>
     <canvas class="intro-transition-canvas" id="introTransitionCanvas" aria-hidden="true"></canvas>
 
     <!-- Tiny Right-Edge Hover Effects Rail (No Skip / No Enter Portfolio Buttons) -->
     <aside class="intro-effects-rail" id="introEffectsRail" aria-label="Portal effects and reveal transitions">
-      <button type="button" class="intro-rail-grip" id="introRailGrip" aria-label="Open landing effects menu" aria-expanded="false">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <button type="button" class="intro-rail-grip" id="introRailGrip" aria-label="Open landing effects menu"
+        aria-expanded="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
       </button>
       <div class="intro-rail-drawer" role="menu">
         <div class="intro-rail-section-title">Photo Mode</div>
         <div class="intro-rail-group">
-          <button type="button" class="portal-mode-pill active" data-intro-mode="flashlight" aria-pressed="true">Flashlight</button>
+          <button type="button" class="portal-mode-pill active" data-intro-mode="sculpture" aria-pressed="true">3D Face</button>
+          <button type="button" class="portal-mode-pill" data-intro-mode="flashlight" aria-pressed="false">Flashlight</button>
           <button type="button" class="portal-mode-pill" data-intro-mode="scatter" aria-pressed="false">Scatter</button>
           <button type="button" class="portal-mode-pill" data-intro-mode="ink" aria-pressed="false">Ink Photo</button>
         </div>
@@ -119,7 +136,7 @@
       </div>
     </aside>
 
-    <div class="intro-whisper-hint" aria-hidden="true">Hover right edge for effects &bull; Double-click or press Enter to reveal</div>
+    <div class="intro-whisper-hint" aria-hidden="true">Move cursor to turn 3D face &bull; Click face to morph photo &bull; Hover right edge for modes &amp; reveals</div>
   </section>
 
   <!-- Sunset-to-Night Atmospheric Layer + Pond Water Ripples + 3D Canvases -->
@@ -308,7 +325,11 @@
                   <span>Inspect HD</span>
                 </button>
                 <button type="button" class="stage-action-btn" id="cardResetBtn" aria-label="Reset 3D card orientation">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="1 4 1 10 7 10" />
+                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+                  </svg>
                   <span>Reset</span>
                 </button>
               </div>
@@ -571,11 +592,13 @@
         <div class="editorial-left-sticky">
           <div class="section-heading reveal">
             <h2>Technical Skills &amp; Study Tracks</h2>
-            <p>Browse Harshit's engineering stack by domain or select any skill to explore an immediate 5-step study curriculum, official docs, and hands-on exercises.</p>
+            <p>Browse Harshit's engineering stack by domain or select any skill to explore an immediate 5-step study
+              curriculum, official docs, and hands-on exercises.</p>
           </div>
           <div class="skill-cat-tabs-wrap vertical-tabs-wrap reveal" id="skillCatTabsWrap">
             <div class="skill-tab-glider" id="skillTabGlider" aria-hidden="true"></div>
-            <div class="skill-cat-tabs vertical-tabs" id="skillCategoryTabs" role="tablist" aria-label="Skill categories"></div>
+            <div class="skill-cat-tabs vertical-tabs" id="skillCategoryTabs" role="tablist"
+              aria-label="Skill categories"></div>
           </div>
         </div>
 
@@ -598,7 +621,8 @@
         <div class="editorial-left-sticky">
           <div class="section-heading reveal">
             <h2>Verified Projects</h2>
-            <p>Source repositories audited across @har-001 and @harshit-001-it. Only live Vercel deployments carry a live preview link; NIVA and n8n agents live in the dedicated AI Hub.</p>
+            <p>Source repositories audited across @har-001 and @harshit-001-it. Only live Vercel deployments carry a
+              live preview link; NIVA and n8n agents live in the dedicated AI Hub.</p>
           </div>
           <div class="project-filters vertical-filters reveal" id="projectFilters"></div>
         </div>
@@ -650,14 +674,16 @@
         <div class="editorial-left-sticky">
           <div class="section-heading reveal">
             <h2>Certifications &amp; Letters</h2>
-            <p>Verified completion documents stored in the repository archive. Hover or select any credential to inspect the live document right beside it.</p>
+            <p>Verified completion documents stored in the repository archive. Hover or select any credential to inspect
+              the live document right beside it.</p>
           </div>
           <div class="cert-filter-stack reveal" id="certFilters"></div>
         </div>
 
         <div class="editorial-right-content">
           <div class="cert-archive-layout reveal" id="certificatesArchive">
-            <div class="cert-ledger-list studio-card" id="certificatesGrid" role="listbox" aria-label="Verified credentials"></div>
+            <div class="cert-ledger-list studio-card" id="certificatesGrid" role="listbox"
+              aria-label="Verified credentials"></div>
             <div class="cert-stage-preview studio-card" id="certLiveStage"></div>
           </div>
         </div>
@@ -1037,8 +1063,13 @@
   <!-- ===== UNIFIED RIGHT-EDGE ICON-ONLY UTILITY DOCK (Ask AI + Interactive Companion) ===== -->
   <div class="right-utility-dock" id="rightUtilityDock">
     <div class="chatbot-launcher" id="chatbotRoot">
-      <button type="button" class="chatbot-toggle-btn icon-only-dock-btn" id="chatbotToggleBtn" aria-label="Open Ask AI Portfolio Assistant" title="Ask Portfolio AI" aria-expanded="false" aria-controls="chatbotDrawer">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <button type="button" class="chatbot-toggle-btn icon-only-dock-btn" id="chatbotToggleBtn"
+        aria-label="Open Ask AI Portfolio Assistant" title="Ask Portfolio AI" aria-expanded="false"
+        aria-controls="chatbotDrawer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
       </button>
 
       <aside class="chatbot-drawer" id="chatbotDrawer" role="dialog" aria-label="Harshit Mishra Portfolio Assistant">
@@ -1076,8 +1107,16 @@
     </div>
 
     <div class="companion-dock" id="companionDock">
-      <button type="button" class="dock-toggle-btn icon-only-dock-btn" id="dockToggleBtn" aria-label="Companion character and actions" title="3D Companion" aria-expanded="false">
-        <svg id="activeCompanionIconSvg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></svg>
+      <button type="button" class="dock-toggle-btn icon-only-dock-btn" id="dockToggleBtn"
+        aria-label="Companion character and actions" title="3D Companion" aria-expanded="false">
+        <svg id="activeCompanionIconSvg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="10" rx="2" />
+          <circle cx="12" cy="5" r="2" />
+          <path d="M12 7v4" />
+          <line x1="8" y1="16" x2="8" y2="16" />
+          <line x1="16" y1="16" x2="16" y2="16" />
+        </svg>
         <span class="sr-only" id="activeCompanionIcon">D1</span>
       </button>
       <div class="dock-menu" id="dockMenu">
@@ -1104,12 +1143,12 @@
 
   <!-- Engines & Application Scripts -->
   <script src="js/three.min.js" defer></script>
-  <script src="js/studio-three-fx.js?v=v7-cinematic" defer></script>
-  <script src="js/landing-portal.js?v=v7-cinematic" defer></script>
-  <script src="js/atmosphere-fx.js?v=v7-cinematic" defer></script>
-  <script src="js/companion.js?v=v7-cinematic" defer></script>
-  <script src="js/chatbot.js?v=v7-cinematic" defer></script>
-  <script src="js/main.js?v=v7-cinematic" defer></script>
+  <script src="js/studio-three-fx.js?v=v8-reels" defer></script>
+  <script src="js/landing-portal.js?v=v8-reels" defer></script>
+  <script src="js/atmosphere-fx.js?v=v8-reels" defer></script>
+  <script src="js/companion.js?v=v8-reels" defer></script>
+  <script src="js/chatbot.js?v=v8-reels" defer></script>
+  <script src="js/main.js?v=v8-reels" defer></script>
 </body>
 
 </html>
