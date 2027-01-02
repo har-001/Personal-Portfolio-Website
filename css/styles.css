@@ -4278,12 +4278,417 @@ body.hero-entering .navbar {
   top: 5px;
   left: 5px;
   height: 38px;
-  border-radius: 9999px;
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-border);
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(56, 189, 248, 0.10));
+  border: 1px solid rgba(56, 189, 248, 0.48);
+  box-shadow: 0 6px 20px rgba(14, 165, 233, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   pointer-events: none;
   opacity: 0;
-  transition: transform 260ms var(--ease-studio), width 260ms var(--ease-studio), opacity 180ms ease;
+  transition:
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease;
+}
+
+[data-theme="light"] .skill-tab-glider {
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(56, 189, 248, 0.08));
+  border-color: rgba(2, 132, 199, 0.40);
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.12);
+}
+
+.skill-list-panel {
+  position: relative;
+}
+
+.skill-item-glider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(14, 165, 233, 0.08));
+  border: 1px solid rgba(56, 189, 248, 0.44);
+  box-shadow: 0 4px 16px rgba(14, 165, 233, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 0;
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+
+.skill-item-btn {
+  position: relative;
+  z-index: 1;
+  transition: color 220ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.skill-item-btn.selected {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--accent-ink);
+}
+
+.skill-item-btn:hover {
+  transform: translateX(3px);
+}
+
+.skill-item-enter {
+  animation: skillListIn 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes skillListIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.skill-ws-mode-tabs {
+  position: relative;
+}
+
+.skill-mode-glider {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.26), rgba(56, 189, 248, 0.12));
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.16);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 0;
+  transition:
+    transform 400ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+
+.skill-mode-tab {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+  border: 0;
+  cursor: pointer;
+}
+
+.skill-mode-tab.active {
+  color: var(--text-primary);
+}
+
+.skill-workspace-panel.ws-swap-in {
+  animation: wsSmoothIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes wsSmoothIn {
+  from { opacity: 0.35; transform: translateY(10px) scale(0.992); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.skill-panel-swap {
+  animation: panelMorphIn 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes panelMorphIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.skill-progress-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 10px 0 14px;
+}
+
+.skill-save-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  transition: color 220ms ease;
+}
+
+.skill-save-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.55);
+}
+
+.skill-save-status.is-dirty {
+  color: #FCD34D;
+}
+
+.skill-save-status.is-dirty::before {
+  background: #F59E0B;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.65);
+}
+
+.skill-save-status.is-saved {
+  color: #6EE7B7;
+}
+
+.skill-save-status.is-saved::before {
+  background: #10B981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.65);
+}
+
+[data-theme="light"] .skill-save-status.is-dirty { color: #B45309; }
+[data-theme="light"] .skill-save-status.is-saved { color: #047857; }
+
+.skill-save-btn-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-skill-save,
+.btn-skill-reset {
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease, border-color 220ms ease, opacity 200ms ease, box-shadow 220ms ease;
+}
+
+.btn-skill-save {
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.40);
+  color: var(--accent-ink);
+}
+
+.btn-skill-save.has-unsaved {
+  background: linear-gradient(135deg, #0EA5E9, #38BDF8);
+  border-color: rgba(186, 230, 253, 0.75);
+  color: #030712;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.38);
+}
+
+.btn-skill-save.has-unsaved:hover {
+  transform: translateY(-1px) scale(1.03);
+}
+
+.btn-skill-save:active,
+.btn-skill-reset:active {
+  transform: scale(0.95);
+}
+
+.btn-skill-save.just-saved {
+  animation: savePulse 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes savePulse {
+  0% { transform: scale(0.94); }
+  50% { transform: scale(1.08); box-shadow: 0 0 24px rgba(16, 185, 129, 0.55); }
+  100% { transform: scale(1); }
+}
+
+.btn-skill-reset {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-secondary);
+}
+
+.btn-skill-reset:not(:disabled):hover {
+  border-color: rgba(248, 113, 113, 0.52);
+  color: #FCA5A5;
+  background: rgba(239, 68, 68, 0.10);
+}
+
+[data-theme="light"] .btn-skill-reset:not(:disabled):hover {
+  color: #B91C1C;
+  background: #FEE2E2;
+}
+
+.btn-skill-save:disabled,
+.btn-skill-reset:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.skill-ws-step.just-checked {
+  animation: checkPop 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes checkPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.018); }
+  100% { transform: scale(1); }
+}
+
+/* Silky Sliding Project Filters + Cursor-Tracked Spotlight Cards */
+.project-filters-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.project-filter-glider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(56, 189, 248, 0.10));
+  border: 1px solid rgba(56, 189, 248, 0.48);
+  box-shadow: 0 6px 20px rgba(14, 165, 233, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 0;
+  transition:
+    transform 440ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 400ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 400ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+
+.vertical-filters .filter-btn {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  border-color: var(--border-hairline);
+  transition: color 220ms ease, border-color 220ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vertical-filters .filter-btn.active {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--accent-ink);
+}
+
+.vertical-filters .filter-btn:hover {
+  transform: translateX(3px);
+}
+
+.projects-grid {
+  transition: opacity 150ms ease, transform 160ms ease;
+}
+
+.projects-grid.is-swapping {
+  opacity: 0;
+  transform: translateY(8px) scale(0.99);
+}
+
+.project-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms ease,
+    box-shadow 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.project-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(56, 189, 248, 0.14),
+    rgba(251, 191, 36, 0.04) 40%,
+    transparent 70%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms ease;
+  z-index: 0;
+}
+
+.project-card.featured-project::before {
+  background: radial-gradient(
+    460px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(56, 189, 248, 0.20),
+    rgba(251, 191, 36, 0.09) 42%,
+    transparent 72%
+  );
+}
+
+.project-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.project-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(56, 189, 248, 0.48);
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.36), 0 0 28px rgba(56, 189, 248, 0.12);
+}
+
+.project-card:hover::before {
+  opacity: 1;
+}
+
+.project-card:hover .project-icon-box {
+  transform: scale(1.08) rotate(-3deg);
+  border-color: rgba(56, 189, 248, 0.50);
+}
+
+.project-icon-box {
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease;
+}
+
+.project-card .btn-live-preview {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease;
+}
+
+.project-card .btn-live-preview:hover {
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25);
+}
+
+.project-card .tech-tag {
+  transition: border-color 200ms ease, color 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.project-card:hover .tech-tag {
+  border-color: rgba(56, 189, 248, 0.28);
+}
+
+.proj-card-enter {
+  animation: projCardRise 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes projCardRise {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.968);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.skill-progress-fill {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-strong), var(--accent), #7DD3FC);
+  border-radius: 9999px;
+  transition: width 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.skill-progress-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+  animation: progressSheen 2.2s linear infinite;
+}
+
+@keyframes progressSheen {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
 }
 
 .skill-cat-tabs {
@@ -5259,8 +5664,24 @@ body.hero-entering .navbar {
 
 .filter-count {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--text-muted);
+  font-size: 0.70rem;
+  color: var(--text-secondary);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  line-height: 1.2;
+}
+
+.filter-btn.active .filter-count {
+  color: var(--accent-ink);
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.34);
+}
+
+[data-theme="light"] .filter-count {
+  background: rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 23, 42, 0.10);
 }
 
 /* ---------- 5. New Certificate Archive Ledger + Live Right Preview Stage ---------- */

@@ -2004,26 +2004,65 @@ function renderSkills() {
 
   let activeCatIdx = 0;
   let activeSkillName = categories[0].skills[0];
-  const PROGRESS_KEY = 'harshit_skill_progress_v1';
+  const PROGRESS_KEY = 'harshit_skill_progress_v2';
 
-  function loadProgress() {
+  // Drop legacy auto-saved v1 ticks so refresh cleanly resets unsaved progress
+  try { localStorage.removeItem('harshit_skill_progress_v1'); } catch (e) { }
+
+  function loadSavedProgress() {
     try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}'); } catch (e) { return {}; }
   }
-  function saveProgress(map) {
+  function persistSavedProgress(map) {
     try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(map)); } catch (e) { }
+  }
+  function cloneProgress(map) {
+    const out = {};
+    Object.keys(map || {}).forEach(k => {
+      out[k] = Array.isArray(map[k]) ? [...map[k]].sort() : [];
+    });
+    return out;
+  }
+  function sameSteps(a, b) {
+    const sa = Array.isArray(a) ? [...a].sort() : [];
+    const sb = Array.isArray(b) ? [...b].sort() : [];
+    return sa.length === sb.length && sa.every((v, i) => v === sb[i]);
+  }
+
+  let savedProgress = loadSavedProgress();
+  let workingProgress = cloneProgress(savedProgress);
+
+  function moveGlider(wrapEl, gliderEl, itemEl, padOffset) {
+    if (!wrapEl || !gliderEl || !itemEl) return;
+    const wRect = wrapEl.getBoundingClientRect();
+    const tRect = itemEl.getBoundingClientRect();
+    if (!wRect.width || !tRect.width) return;
+    const pad = typeof padOffset === 'number' ? padOffset : 0;
+    gliderEl.style.width = `${tRect.width}px`;
+    gliderEl.style.height = `${tRect.height}px`;
+    gliderEl.style.transform = `translate3d(${tRect.left - wRect.left - pad}px, ${tRect.top - wRect.top - pad}px, 0)`;
+    gliderEl.style.opacity = '1';
   }
 
   function moveSkillGlider(tabEl) {
-    const wrap = document.getElementById('skillCatTabsWrap');
-    const glider = document.getElementById('skillTabGlider');
-    if (!wrap || !glider || !tabEl) return;
-    const wRect = wrap.getBoundingClientRect();
-    const tRect = tabEl.getBoundingClientRect();
-    if (!wRect.width || !tRect.width) return;
-    glider.style.width = `${tRect.width}px`;
-    glider.style.height = `${tRect.height}px`;
-    glider.style.transform = `translate(${tRect.left - wRect.left - 5}px, ${tRect.top - wRect.top - 5}px)`;
+    moveGlider(document.getElementById('skillCatTabsWrap'), document.getElementById('skillTabGlider'), tabEl, 5);
+  }
+
+  function moveSkillItemGlider(btnEl) {
+    const glider = document.getElementById('skillItemGlider');
+    if (!listEl || !glider || !btnEl) return;
+    const lRect = listEl.getBoundingClientRect();
+    const bRect = btnEl.getBoundingClientRect();
+    if (!lRect.width || !bRect.width) return;
+    glider.style.width = `${bRect.width}px`;
+    glider.style.height = `${bRect.height}px`;
+    glider.style.transform = `translate3d(${bRect.left - lRect.left}px, ${bRect.top - lRect.top + listEl.scrollTop}px, 0)`;
     glider.style.opacity = '1';
+  }
+
+  function moveModeGlider(tabEl) {
+    const modeWrap = wsEl.querySelector('.skill-ws-mode-tabs');
+    const modeGlider = wsEl.querySelector('.skill-mode-glider');
+    moveGlider(modeWrap, modeGlider, tabEl, 4);
   }
 
   function getYouTubeTracks(skillName) {
@@ -2054,64 +2093,193 @@ function renderSkills() {
   }
 
   let activeSkillTab = 'roadmap';
+  let mountedSkillKey = '';
 
-  function renderWorkspace(skillName, catTitle) {
-    const data = getSkillCurriculum(skillName, catTitle);
-    const ytTracks = getYouTubeTracks(skillName);
-    const prog = loadProgress();
-    const doneSet = new Set(prog[skillName] || []);
+  function syncSaveBar(skillName, totalSteps) {
+    const fill = document.getElementById('skillProgressFill');
+    const lbl = document.getElementById('skillProgressLabel');
+    const statusEl = document.getElementById('skillSaveStatus');
+    const saveBtn = document.getElementById('skillSaveBtn');
+    const resetBtn = document.getElementById('skillResetBtn');
+
+    const curSteps = workingProgress[skillName] || [];
+    const savedSteps = savedProgress[skillName] || [];
+    const isDirty = !sameSteps(curSteps, savedSteps);
+    const hasAny = curSteps.length > 0 || savedSteps.length > 0;
+    const pct = Math.round((curSteps.length / totalSteps) * 100);
+
+    if (fill) fill.style.width = `${pct}%`;
+    if (lbl) lbl.textContent = `${curSteps.length}/${totalSteps} steps`;
+
+    if (statusEl) {
+      statusEl.classList.remove('is-dirty', 'is-saved');
+      if (isDirty) {
+        statusEl.textContent = 'Unsaved — click Save to keep';
+        statusEl.classList.add('is-dirty');
+      } else if (savedSteps.length > 0) {
+        statusEl.textContent = 'Saved locally';
+        statusEl.classList.add('is-saved');
+      } else {
+        statusEl.textContent = 'Resets on refresh unless saved';
+      }
+    }
+    if (saveBtn) {
+      saveBtn.classList.toggle('has-unsaved', isDirty);
+      saveBtn.disabled = !isDirty;
+    }
+    if (resetBtn) {
+      resetBtn.disabled = !hasAny;
+    }
+  }
+
+  function buildWorkspacePanelHtml(skillName, catTitle, data, ytTracks) {
+    const doneSet = new Set(workingProgress[skillName] || []);
     const doneCount = doneSet.size;
     const pct = Math.round((doneCount / data.roadmap.length) * 100);
 
-    const roadmapHtml = `
-      <div class="skill-progress-wrap">
-        <div class="skill-progress-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
-          <div class="skill-progress-fill" id="skillProgressFill" style="width:${pct}%"></div>
-        </div>
-        <span class="skill-progress-label tabular-nums" id="skillProgressLabel">${doneCount}/${data.roadmap.length} steps</span>
-      </div>
-      <div class="skill-ws-steps">
-        ${data.roadmap.map((step, i) => {
-      const checked = doneSet.has(step.step);
+    if (activeSkillTab === 'youtube') {
       return `
-          <div class="skill-ws-step ${checked ? 'is-done' : ''}" style="animation-delay:${i * 36}ms">
-            <label class="skill-ws-step-check">
-              <input type="checkbox" data-step="${step.step}" ${checked ? 'checked' : ''} aria-label="Mark step ${step.step} complete" />
-              <span class="skill-ws-num tabular-nums">${step.step}</span>
-              <div>
-                <div class="skill-ws-step-title">${step.title}</div>
-                <p class="skill-ws-step-desc">${step.desc}</p>
-              </div>
-            </label>
-          </div>`;
-    }).join('')}
-      </div>`;
+        <div class="skill-yt-grid skill-panel-swap">
+          ${ytTracks.map((yt, i) => `
+            <a href="${yt.url}" target="_blank" rel="noopener noreferrer" class="skill-yt-card" style="animation-delay:${i * 55}ms">
+              <span class="skill-yt-badge" aria-hidden="true">&#9654; YouTube</span>
+              <div class="skill-yt-title">${yt.title}</div>
+              <p class="skill-yt-desc">${yt.desc}</p>
+              <span class="skill-yt-cta">Open Playlist &#8599;</span>
+            </a>
+          `).join('')}
+        </div>`;
+    }
 
-    const ytHtml = `
-      <div class="skill-yt-grid">
-        ${ytTracks.map((yt) => `
-          <a href="${yt.url}" target="_blank" rel="noopener noreferrer" class="skill-yt-card">
-            <span class="skill-yt-badge" aria-hidden="true">&#9654; YouTube</span>
-            <div class="skill-yt-title">${yt.title}</div>
-            <p class="skill-yt-desc">${yt.desc}</p>
-            <span class="skill-yt-cta">Open Playlist &#8599;</span>
-          </a>
-        `).join('')}
-      </div>`;
+    if (activeSkillTab === 'docs') {
+      return `
+        <div class="skill-panel-swap">
+          <div class="skill-ws-links">
+            ${data.resources.map((r, i) => `
+              <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="skill-ws-doc-link" style="animation-delay:${i * 42}ms">
+                <span>${r.name}</span>
+                <span aria-hidden="true">&#8599;</span>
+              </a>
+            `).join('')}
+          </div>
+          <div class="skill-practice-box">
+            <h4>Practice Builds</h4>
+            <ul>${data.projects.map(p => `<li>${p}</li>`).join('')}</ul>
+          </div>
+        </div>`;
+    }
 
-    const docsHtml = `
-      <div class="skill-ws-links">
-        ${data.resources.map(r => `
-          <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="skill-ws-doc-link">
-            <span>${r.name}</span>
-            <span aria-hidden="true">&#8599;</span>
-          </a>
-        `).join('')}
-      </div>
-      <div class="skill-practice-box">
-        <h4>Practice Builds</h4>
-        <ul>${data.projects.map(p => `<li>${p}</li>`).join('')}</ul>
+    return `
+      <div class="skill-panel-swap">
+        <div class="skill-progress-wrap">
+          <div class="skill-progress-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+            <div class="skill-progress-fill" id="skillProgressFill" style="width:${pct}%"></div>
+          </div>
+          <span class="skill-progress-label tabular-nums" id="skillProgressLabel">${doneCount}/${data.roadmap.length} steps</span>
+        </div>
+        <div class="skill-progress-actions">
+          <span class="skill-save-status" id="skillSaveStatus">Resets on refresh unless saved</span>
+          <div class="skill-save-btn-group">
+            <button type="button" class="btn-skill-save" id="skillSaveBtn" disabled>Save</button>
+            <button type="button" class="btn-skill-reset" id="skillResetBtn" disabled>Reset</button>
+          </div>
+        </div>
+        <div class="skill-ws-steps">
+          ${data.roadmap.map((step, i) => {
+        const checked = doneSet.has(step.step);
+        return `
+            <div class="skill-ws-step ${checked ? 'is-done' : ''}" style="animation-delay:${i * 42}ms">
+              <label class="skill-ws-step-check">
+                <input type="checkbox" data-step="${step.step}" ${checked ? 'checked' : ''} aria-label="Mark step ${step.step} complete" />
+                <span class="skill-ws-num tabular-nums">${step.step}</span>
+                <div>
+                  <div class="skill-ws-step-title">${step.title}</div>
+                  <p class="skill-ws-step-desc">${step.desc}</p>
+                </div>
+              </label>
+            </div>`;
+      }).join('')}
+        </div>
       </div>`;
+  }
+
+  function bindPanelEvents(skillName, data) {
+    wsEl.querySelectorAll('input[type="checkbox"][data-step]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        const set = new Set(workingProgress[skillName] || []);
+        const sid = cb.getAttribute('data-step');
+        if (cb.checked) set.add(sid);
+        else set.delete(sid);
+        workingProgress[skillName] = Array.from(set).sort();
+
+        const row = cb.closest('.skill-ws-step');
+        if (row) {
+          row.classList.toggle('is-done', cb.checked);
+          if (cb.checked) {
+            row.classList.remove('just-checked');
+            void row.offsetWidth;
+            row.classList.add('just-checked');
+          }
+        }
+        syncSaveBar(skillName, data.roadmap.length);
+      });
+    });
+
+    const saveBtn = document.getElementById('skillSaveBtn');
+    if (saveBtn) {
+      saveBtn.addEventListener('click', () => {
+        const cur = workingProgress[skillName] || [];
+        if (cur.length > 0) savedProgress[skillName] = [...cur].sort();
+        else delete savedProgress[skillName];
+        persistSavedProgress(savedProgress);
+        saveBtn.classList.remove('just-saved');
+        void saveBtn.offsetWidth;
+        saveBtn.classList.add('just-saved');
+        syncSaveBar(skillName, data.roadmap.length);
+      });
+    }
+
+    const resetBtn = document.getElementById('skillResetBtn');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        delete workingProgress[skillName];
+        delete savedProgress[skillName];
+        persistSavedProgress(savedProgress);
+        wsEl.querySelectorAll('input[type="checkbox"][data-step]').forEach(cb => {
+          cb.checked = false;
+          const row = cb.closest('.skill-ws-step');
+          if (row) row.classList.remove('is-done', 'just-checked');
+        });
+        syncSaveBar(skillName, data.roadmap.length);
+      });
+    }
+
+    syncSaveBar(skillName, data.roadmap.length);
+  }
+
+  function renderWorkspace(skillName, catTitle, onlyTabSwap) {
+    const data = getSkillCurriculum(skillName, catTitle);
+    const ytTracks = getYouTubeTracks(skillName);
+    const nextKey = `${catTitle}::${skillName}`;
+
+    // Keep header & sliding mode glider mounted when switching tabs for silky 60fps morphing!
+    if (onlyTabSwap && mountedSkillKey === nextKey && wsEl.querySelector('.skill-ws-panel')) {
+      wsEl.querySelectorAll('[data-ws-tab]').forEach(tb => {
+        const on = tb.getAttribute('data-ws-tab') === activeSkillTab;
+        tb.classList.toggle('active', on);
+        tb.setAttribute('aria-selected', String(on));
+        if (on) moveModeGlider(tb);
+      });
+      const panelEl = wsEl.querySelector('.skill-ws-panel');
+      panelEl.innerHTML = buildWorkspacePanelHtml(skillName, catTitle, data, ytTracks);
+      bindPanelEvents(skillName, data);
+      return;
+    }
+
+    mountedSkillKey = nextKey;
+    wsEl.classList.remove('ws-swap-in');
+    void wsEl.offsetWidth;
+    wsEl.classList.add('ws-swap-in');
 
     wsEl.innerHTML = `
       <div class="skill-ws-top">
@@ -2122,41 +2290,28 @@ function renderSkills() {
         <button type="button" class="btn btn-secondary btn-sm" id="expandSkillModalBtn">Full View</button>
       </div>
       <div class="skill-ws-mode-tabs" role="tablist" aria-label="Skill learning view">
+        <div class="skill-mode-glider" aria-hidden="true"></div>
         <button type="button" role="tab" aria-selected="${activeSkillTab === 'roadmap'}" class="skill-mode-tab ${activeSkillTab === 'roadmap' ? 'active' : ''}" data-ws-tab="roadmap">Roadmap</button>
         <button type="button" role="tab" aria-selected="${activeSkillTab === 'youtube'}" class="skill-mode-tab ${activeSkillTab === 'youtube' ? 'active' : ''}" data-ws-tab="youtube">YouTube</button>
         <button type="button" role="tab" aria-selected="${activeSkillTab === 'docs'}" class="skill-mode-tab ${activeSkillTab === 'docs' ? 'active' : ''}" data-ws-tab="docs">Docs &amp; Practice</button>
       </div>
       <div class="skill-ws-panel">
-        ${activeSkillTab === 'youtube' ? ytHtml : activeSkillTab === 'docs' ? docsHtml : roadmapHtml}
+        ${buildWorkspacePanelHtml(skillName, catTitle, data, ytTracks)}
       </div>
     `;
 
+    requestAnimationFrame(() => moveModeGlider(wsEl.querySelector('[data-ws-tab].active')));
+
     wsEl.querySelectorAll('[data-ws-tab]').forEach(tb => {
       tb.addEventListener('click', () => {
-        activeSkillTab = tb.getAttribute('data-ws-tab') || 'roadmap';
-        renderWorkspace(skillName, catTitle);
+        const nextTab = tb.getAttribute('data-ws-tab') || 'roadmap';
+        if (nextTab === activeSkillTab) return;
+        activeSkillTab = nextTab;
+        renderWorkspace(skillName, catTitle, true);
       });
     });
 
-    wsEl.querySelectorAll('input[type="checkbox"][data-step]').forEach(cb => {
-      cb.addEventListener('change', () => {
-        const cur = loadProgress();
-        const set = new Set(cur[skillName] || []);
-        const sid = cb.getAttribute('data-step');
-        if (cb.checked) set.add(sid);
-        else set.delete(sid);
-        cur[skillName] = Array.from(set);
-        saveProgress(cur);
-
-        const row = cb.closest('.skill-ws-step');
-        if (row) row.classList.toggle('is-done', cb.checked);
-        const fill = document.getElementById('skillProgressFill');
-        const lbl = document.getElementById('skillProgressLabel');
-        const nextPct = Math.round((set.size / data.roadmap.length) * 100);
-        if (fill) fill.style.width = `${nextPct}%`;
-        if (lbl) lbl.textContent = `${set.size}/${data.roadmap.length} steps`;
-      });
-    });
+    bindPanelEvents(skillName, data);
 
     const expandBtn = document.getElementById('expandSkillModalBtn');
     if (expandBtn) {
@@ -2173,7 +2328,6 @@ function renderSkills() {
     `).join('');
 
     requestAnimationFrame(() => moveSkillGlider(tabsEl.querySelector('.skill-cat-tab.active')));
-    window.addEventListener('resize', () => moveSkillGlider(tabsEl.querySelector('.skill-cat-tab.active')));
 
     const curCat = categories[activeCatIdx];
     if (!curCat.skills.includes(activeSkillName)) {
@@ -2185,17 +2339,22 @@ function renderSkills() {
         <span class="skill-list-title">${curCat.title}</span>
         <span class="skill-list-count tabular-nums">${curCat.skills.length} skills</span>
       </div>
-      ${curCat.skills.map(skill => `
-        <button type="button" class="skill-item-btn ${skill === activeSkillName ? 'selected' : ''}" data-skill="${skill}">
+      <div class="skill-item-glider" id="skillItemGlider" aria-hidden="true"></div>
+      ${curCat.skills.map((skill, i) => `
+        <button type="button" class="skill-item-btn skill-item-enter ${skill === activeSkillName ? 'selected' : ''}" style="animation-delay:${i * 28}ms" data-skill="${skill}">
           <span>${skill}</span>
           <span class="skill-item-arrow" aria-hidden="true">&#8594;</span>
         </button>
       `).join('')}
     `;
 
+    requestAnimationFrame(() => moveSkillItemGlider(listEl.querySelector('.skill-item-btn.selected')));
+
     tabsEl.querySelectorAll('.skill-cat-tab').forEach(tab => {
       tab.addEventListener('click', () => {
-        activeCatIdx = parseInt(tab.getAttribute('data-cat-idx'), 10);
+        const nextIdx = parseInt(tab.getAttribute('data-cat-idx'), 10);
+        if (nextIdx === activeCatIdx) return;
+        activeCatIdx = nextIdx;
         activeSkillName = categories[activeCatIdx].skills[0];
         renderTabsAndList();
       });
@@ -2203,15 +2362,24 @@ function renderSkills() {
 
     listEl.querySelectorAll('.skill-item-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        activeSkillName = btn.getAttribute('data-skill');
+        const nextSkill = btn.getAttribute('data-skill');
+        if (nextSkill === activeSkillName) return;
+        activeSkillName = nextSkill;
         listEl.querySelectorAll('.skill-item-btn').forEach(b => b.classList.remove('selected'));
         btn.classList.add('selected');
-        renderWorkspace(activeSkillName, curCat.title);
+        moveSkillItemGlider(btn);
+        renderWorkspace(activeSkillName, curCat.title, false);
       });
     });
 
-    renderWorkspace(activeSkillName, curCat.title);
+    renderWorkspace(activeSkillName, curCat.title, false);
   }
+
+  window.addEventListener('resize', () => {
+    moveSkillGlider(tabsEl.querySelector('.skill-cat-tab.active'));
+    moveSkillItemGlider(listEl.querySelector('.skill-item-btn.selected'));
+    moveModeGlider(wsEl.querySelector('[data-ws-tab].active'));
+  });
 
   renderTabsAndList();
 }
@@ -2391,24 +2559,62 @@ function renderProjects() {
   ];
 
   const categories = ['All', 'AI & ML', 'Web & 3D', 'Systems & DB'];
+  const filtersWrap = document.getElementById('projectFiltersWrap');
+  const filterGlider = document.getElementById('projectFilterGlider');
+  let activeProjCat = 'All';
+  let projSwapTimer = null;
+
+  function moveProjectGlider(btnEl) {
+    if (!filtersWrap || !filterGlider || !btnEl) return;
+    const wRect = filtersWrap.getBoundingClientRect();
+    const bRect = btnEl.getBoundingClientRect();
+    if (!wRect.width || !bRect.width) return;
+    filterGlider.style.width = `${bRect.width}px`;
+    filterGlider.style.height = `${bRect.height}px`;
+    filterGlider.style.transform = `translate3d(${bRect.left - wRect.left}px, ${bRect.top - wRect.top}px, 0)`;
+    filterGlider.style.opacity = '1';
+  }
+
+  function bindCardSpotlight() {
+    gridEl.querySelectorAll('.project-card').forEach(card => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(1)}px`);
+        card.style.setProperty('--my', `${(e.clientY - r.top).toFixed(1)}px`);
+      }, { passive: true });
+    });
+  }
+
   if (filtersEl) {
-    filtersEl.innerHTML = categories.map((cat, idx) => `
-      <button type="button" class="filter-btn ${idx === 0 ? 'active' : ''}" data-cat="${cat}">${cat}</button>
-    `).join('');
+    filtersEl.innerHTML = categories.map((cat, idx) => {
+      const cnt = cat === 'All' ? projects.length : projects.filter(p => p.category === cat).length;
+      return `
+        <button type="button" class="filter-btn ${idx === 0 ? 'active' : ''}" data-cat="${cat}">
+          <span>${cat}</span>
+          <span class="filter-count tabular-nums">${cnt}</span>
+        </button>`;
+    }).join('');
+
+    requestAnimationFrame(() => moveProjectGlider(filtersEl.querySelector('.filter-btn.active')));
+    window.addEventListener('resize', () => moveProjectGlider(filtersEl.querySelector('.filter-btn.active')));
 
     filtersEl.querySelectorAll('.filter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        const nextCat = btn.getAttribute('data-cat');
+        if (nextCat === activeProjCat) return;
+        activeProjCat = nextCat;
         filtersEl.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        drawProjects(btn.getAttribute('data-cat'));
+        moveProjectGlider(btn);
+        drawProjects(nextCat, true);
       });
     });
   }
 
-  function drawProjects(cat) {
+  function paintProjects(cat) {
     const list = cat === 'All' ? projects : projects.filter(p => p.category === cat);
-    gridEl.innerHTML = list.map(p => `
-      <article class="project-card studio-card ${p.featured ? 'featured-project' : ''}">
+    gridEl.innerHTML = list.map((p, idx) => `
+      <article class="project-card studio-card proj-card-enter ${p.featured ? 'featured-project' : ''}" style="animation-delay:${idx * 52}ms">
         <div>
           ${p.featured ? '<div class="project-featured-badge"><span class="live-pulse-dot" aria-hidden="true"></span><span>Featured &bull; Live Deployment</span></div>' : ''}
           <div class="project-card-header">
@@ -2433,9 +2639,23 @@ function renderProjects() {
         </div>
       </article>
     `).join('');
+    bindCardSpotlight();
   }
 
-  drawProjects('All');
+  function drawProjects(cat, animateSwap) {
+    if (projSwapTimer) { clearTimeout(projSwapTimer); projSwapTimer = null; }
+    if (animateSwap && !isReducedMotionPreferred()) {
+      gridEl.classList.add('is-swapping');
+      projSwapTimer = setTimeout(() => {
+        paintProjects(cat);
+        gridEl.classList.remove('is-swapping');
+      }, 145);
+    } else {
+      paintProjects(cat);
+    }
+  }
+
+  drawProjects('All', false);
 }
 
 /* ----------------------------------------------------------------
