@@ -387,12 +387,12 @@
             col = col * (0.95 + beamLift * 0.48) + vec3(0.08, 0.06, 0.03) * beamLift;
             alpha *= beamLift;
           } else if (uUnifiedSpot > 0.5) {
-            // Unified 3D Face + Full-Screen Flashlight: natural cinematic exposure without blowing out highlights!
+            // True bright halogen 3D face strictly revealed inside full-screen cursor flashlight
             float bd = length(vUv - uBeamUv);
-            float spot = 1.0 - smoothstep(uBeamRadius * 0.22, uBeamRadius * 1.45, bd);
-            float glow = pow(spot, 0.9);
-            col = col * (0.58 + glow * 0.48) + vec3(0.032, 0.024, 0.012) * glow;
-            col += rimCol * fresnel * (0.38 + glow * 0.85);
+            float spot = 1.0 - smoothstep(uBeamRadius * 0.16, uBeamRadius * 1.15, bd);
+            float glow = pow(spot, 0.8);
+            col = col * (0.94 + glow * 0.34) + vec3(0.055, 0.042, 0.020) * glow;
+            col += rimCol * fresnel * (0.55 + glow * 0.95);
           }
 
           gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));
@@ -578,9 +578,9 @@
       if (d.x > cw + 10) d.x = -10;
 
       const bd = Math.hypot(d.x - spotX, d.y - spotY);
-      const boost = activeMode === 'sculpture' ? Math.max(0, 1 - bd / (beamR * 1.15)) : 0;
-      const a = Math.min(0.95, d.alpha * (0.38 + boost * 1.25));
-      const rr = d.r * (1 + boost * 0.65);
+      const boost = (activeMode === 'sculpture' && hasPointerMoved) ? Math.max(0, 1 - bd / (beamR * 1.0)) : 0;
+      const a = Math.min(1, d.alpha * (0.65 + boost * 1.15));
+      const rr = d.r * (1.05 + boost * 0.55);
 
       bgCtx.fillStyle = d.warm
         ? `rgba(253, 224, 130, ${a.toFixed(3)})`
@@ -591,44 +591,22 @@
     }
   }
 
-  function drawWordMosaicLayer(elapsedSec, isUnifiedSpot, beamR) {
+  function drawWordMosaicLayer(elapsedSec, isUnifiedSpot) {
     mosaicCtx.clearRect(0, 0, cw, ch);
     if (!mosaicTex) return;
 
     const rm = reducedMotion();
-    const pullT = rm ? 1 : clamp(elapsedSec / 2.2, 0, 1);
+    const pullT = rm ? 1 : clamp(elapsedSec / 2.0, 0, 1);
     const pullEase = 1 - Math.pow(1 - pullT, 3);
-    const scale = 1.16 - pullEase * 0.16;
-    const appear = Math.min(1, elapsedSec * 1.5);
+    const scale = 1.14 - pullEase * 0.14;
 
-    // Ghostly ambient layer across full screen
     mosaicCtx.save();
     mosaicCtx.translate(cw * 0.5 - normX * 12, ch * 0.5 - normY * 8);
     mosaicCtx.scale(scale, scale);
-    mosaicCtx.globalAlpha = (isUnifiedSpot ? 0.24 : 0.62) * appear;
+    // Bright crisp mosaic; true #000000 flashlight overlay hides everything outside cursor beam!
+    mosaicCtx.globalAlpha = isUnifiedSpot ? 0.98 : 0.68 * Math.min(1, elapsedSec * 1.4);
     mosaicCtx.drawImage(mosaicTex, -cw * 0.5, -ch * 0.5, cw, ch);
     mosaicCtx.restore();
-
-    // Full-viewport flashlight pass: illuminates hidden background words brightly wherever the beam shines!
-    if (isUnifiedSpot) {
-      mosaicCtx.save();
-      mosaicCtx.beginPath();
-      mosaicCtx.arc(spotX, spotY, beamR * 1.05, 0, Math.PI * 2);
-      mosaicCtx.clip();
-      mosaicCtx.translate(cw * 0.5 - normX * 12, ch * 0.5 - normY * 8);
-      mosaicCtx.scale(scale, scale);
-      mosaicCtx.globalAlpha = 0.96 * appear;
-      mosaicCtx.drawImage(mosaicTex, -cw * 0.5, -ch * 0.5, cw, ch);
-      mosaicCtx.restore();
-
-      // Soft feathered radial attenuation rim around the illuminated words
-      const maskG = mosaicCtx.createRadialGradient(spotX, spotY, beamR * 0.16, spotX, spotY, beamR * 1.05);
-      maskG.addColorStop(0, 'rgba(255, 249, 230, 0.08)');
-      maskG.addColorStop(0.55, 'rgba(56, 189, 248, 0.025)');
-      maskG.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      mosaicCtx.fillStyle = maskG;
-      mosaicCtx.fillRect(0, 0, cw, ch);
-    }
   }
 
   function updateWordmarkParallax() {
@@ -788,20 +766,21 @@
     const isUnifiedSpot = activeMode === 'sculpture';
     const isScatter = activeMode === 'scatter';
     const isInk = activeMode === 'ink';
+    const isSpotDark = isUnifiedSpot && !hasPointerMoved;
     portalEl.classList.remove('is-flashlight-idle');
+    portalEl.classList.toggle('is-spot-dark', isSpotDark);
 
-    // Full-screen smooth studio spotlight target: sweeps gently across stage until pointer moves, then tracks cursor anywhere!
-    const targetSpotX = hasPointerMoved
-      ? ptrX
-      : cw * 0.5 + (rm ? 0 : Math.sin(now * 0.00075) * Math.min(260, cw * 0.22));
-    const targetSpotY = hasPointerMoved
-      ? ptrY
-      : ch * 0.47 + (rm ? 0 : Math.cos(now * 0.00062) * Math.min(120, ch * 0.13));
-    if (!spotX && !spotY) { spotX = targetSpotX; spotY = targetSpotY; }
-    spotX += (targetSpotX - spotX) * (rm ? 1 : 0.14);
-    spotY += (targetSpotY - spotY) * (rm ? 1 : 0.14);
+    // Lock flashlight tightly to cursor anywhere across the full viewport; snap instantly on first move!
+    if (hasPointerMoved) {
+      if (!spotX && !spotY) { spotX = ptrX; spotY = ptrY; }
+      spotX += (ptrX - spotX) * (rm ? 1 : 0.24);
+      spotY += (ptrY - spotY) * (rm ? 1 : 0.24);
+    } else {
+      spotX = cw * 0.5;
+      spotY = ch * 0.5;
+    }
 
-    const beamR = (cw < 640 ? 270 : 410) + beamPulse * 120;
+    const beamR = (cw < 640 ? 235 : 350) + beamPulse * 110;
     if (spotLayerEl) {
       spotLayerEl.style.opacity = isUnifiedSpot ? '1' : '0';
       spotLayerEl.style.setProperty('--spot-x', `${spotX.toFixed(1)}px`);
@@ -810,7 +789,7 @@
     }
 
     drawAmbientDust(beamR);
-    drawWordMosaicLayer(elapsedSec, isUnifiedSpot, beamR);
+    drawWordMosaicLayer(elapsedSec, isUnifiedSpot);
     updateWordmarkParallax();
 
     ctx2d.clearRect(0, 0, cw, ch);
@@ -822,12 +801,12 @@
     }
     if (glCanvas) glCanvas.style.visibility = 'visible';
 
-    // Volumetric halogen cone illuminating the whole 100vw x 100vh stage around the cursor/orbit beam
-    if (isUnifiedSpot) {
-      const g = ctx2d.createRadialGradient(spotX, spotY, 8, spotX, spotY, beamR * 0.95);
-      g.addColorStop(0, 'rgba(255, 250, 236, 0.10)');
-      g.addColorStop(0.42, 'rgba(251, 191, 36, 0.045)');
-      g.addColorStop(0.72, 'rgba(56, 189, 248, 0.028)');
+    // Bright halogen center lift strictly inside the beam (solid #000000 mask sits above everything outside!)
+    if (isUnifiedSpot && hasPointerMoved) {
+      const g = ctx2d.createRadialGradient(spotX, spotY, 6, spotX, spotY, beamR * 0.85);
+      g.addColorStop(0, 'rgba(255, 252, 240, 0.24)');
+      g.addColorStop(0.35, 'rgba(253, 224, 130, 0.10)');
+      g.addColorStop(0.68, 'rgba(56, 189, 248, 0.04)');
       g.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx2d.fillStyle = g;
       ctx2d.fillRect(0, 0, cw, ch);
@@ -1362,8 +1341,9 @@
     spotX = 0;
     spotY = 0;
     portalEl.classList.remove('is-exiting', 'wordmark-ready', 'is-flashlight-idle', 'is-shaking');
-    portalEl.classList.add('is-open');
+    portalEl.classList.add('is-open', 'is-spot-dark');
     portalEl.setAttribute('aria-hidden', 'false');
+    document.documentElement.classList.remove('intro-pending');
     document.body.classList.add('intro-active');
     document.documentElement.style.overflow = 'hidden';
     if (glCanvas) glCanvas.style.visibility = 'visible';
@@ -1450,6 +1430,10 @@
       ptrY = e.clientY;
       normX = cw ? (e.clientX / cw - 0.5) * 2 : 0;
       normY = ch ? (e.clientY / ch - 0.5) * 2 : 0;
+      if (!hasPointerMoved) {
+        spotX = e.clientX;
+        spotY = e.clientY;
+      }
       hasPointerMoved = true;
 
       if (activeMode !== 'ink') updateFocusWordPill();

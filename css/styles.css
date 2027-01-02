@@ -3436,7 +3436,7 @@ html.intro-pending .intro-word-inner-band {
   inset: 0;
   z-index: 12000;
   display: none;
-  background: #020408;
+  background: #000000;
   overflow: hidden;
   touch-action: none;
 }
@@ -5167,6 +5167,7 @@ body.hero-entering .navbar {
 .landing-portal.is-exiting .intro-portrait-canvas,
 .landing-portal.is-exiting .intro-instant-photo,
 .landing-portal.is-exiting .intro-global-spotlight,
+.landing-portal.is-exiting .intro-torch-reticle,
 .landing-portal.is-exiting .intro-wordmark-backdrop,
 .landing-portal.is-exiting .intro-word-mosaic-canvas,
 .landing-portal.is-exiting .intro-rim-aura,
@@ -5179,19 +5180,57 @@ body.hero-entering .navbar {
   transition: opacity 160ms ease-out, transform 240ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
-/* Full-screen volumetric flashlight overlay illuminating the entire intro stage */
+/* True pitch-black full-viewport flashlight cutout: solid #000000 everywhere except bright beam at cursor */
 .intro-global-spotlight {
   position: absolute;
   inset: 0;
-  z-index: 6;
+  z-index: 12;
   pointer-events: none;
   background:
-    radial-gradient(circle var(--spot-r, 410px) at var(--spot-x, 50%) var(--spot-y, 47%),
-      rgba(255, 248, 224, 0.14) 0%,
-      rgba(251, 191, 36, 0.05) 36%,
-      rgba(15, 23, 42, 0.18) 64%,
-      rgba(2, 4, 9, 0.62) 100%);
-  transition: opacity 320ms ease;
+    radial-gradient(circle var(--spot-r, 350px) at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgba(255, 253, 244, 0.16) 0%,
+      rgba(255, 247, 214, 0.08) 28%,
+      rgba(0, 0, 0, 0.28) 58%,
+      rgba(0, 0, 0, 0.92) 84%,
+      #000000 96%,
+      #000000 100%);
+  transition: opacity 220ms ease;
+}
+
+/* Pure pitch-black screen before pointer moves (even on Frame-0 before JS boots!) */
+html.intro-pending .intro-global-spotlight,
+.landing-portal.is-spot-dark .intro-global-spotlight {
+  background: #000000;
+}
+
+.intro-torch-reticle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: rgba(255, 250, 232, 0.92);
+  box-shadow:
+    0 0 0 12px rgba(251, 191, 36, 0.16),
+    0 0 28px 8px rgba(251, 191, 36, 0.42),
+    0 0 60px 18px rgba(56, 189, 248, 0.18);
+  z-index: 13;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+html.intro-pending .intro-torch-reticle,
+.landing-portal.is-spot-dark .intro-torch-reticle {
+  opacity: 1;
+  animation: torchPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes torchPulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.72; }
+  50% { transform: scale(1.18); opacity: 1; }
 }
 
 /* Realistic Impact Fracture Crack SVG (Glass Shatter Phase 1) */

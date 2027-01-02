@@ -7,7 +7,6 @@ Interactive portfolio and AI/n8n Automation Hub built with HTML, CSS, JavaScript
 - [Live Portfolio](https://personal-portfolio-website-26gf.vercel.app/)
 - [AI & n8n Automation Hub](https://personal-portfolio-website-26gf.vercel.app/ai-hub.html)
 - [Resume PDF](https://personal-portfolio-website-26gf.vercel.app/Harshit_Mishra_Resume%20New.pdf)
-- [Global n8n Automation Guide PDF](n8n/Harshit_n8n_Global_Automation_Guide.pdf)
 
 ---
 
@@ -47,8 +46,7 @@ Personal-Portfolio-Website/
 │   └── main.js                          # Navigation, arc menu, 3D card, skills & certs
 ├── n8n/
 │   ├── job-auto-apply-workflow.json     # Job webhook + Email/WhatsApp alert workflow
-│   ├── freelance-auto-bid-workflow.json # Bid webhook + Email/WhatsApp alert workflow
-│   └── Harshit_n8n_Global_Automation_Guide.pdf
+│   └── freelance-auto-bid-workflow.json # Bid webhook + Email/WhatsApp alert workflow
 ├── Certificates/                        # Certificate PDF & image files
 ├── data/portfolio-knowledge.json        # Grounded chatbot knowledge base
 ├── Harshit_Mishra_Resume New.pdf        # Updated Resume PDF
@@ -66,8 +64,6 @@ Copy [.env.example](.env.example) for reference or set keys in **Vercel Project 
 - `N8N_JOB_WEBHOOK_URL` / `N8N_FREELANCE_WEBHOOK_URL` / `N8N_WEBHOOK_SECRET` — Live HTTPS n8n webhooks for dispatch & Email/WhatsApp notifications.
 - `GEMINI_API_KEY` — Tailored cover notes & proposals.
 - `ADZUNA_APP_ID` / `ADZUNA_APP_KEY` — Supplemental Adzuna India/Global job search.
-
-Setup steps are documented in the [Global n8n Automation Guide PDF](n8n/Harshit_n8n_Global_Automation_Guide.pdf).
 
 ---
 
